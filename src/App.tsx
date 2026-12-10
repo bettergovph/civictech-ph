@@ -22,6 +22,7 @@ import { HomePage } from './pages/HomePage';
 import { InfoPage } from './pages/InfoPage';
 import { NewsletterPage } from './pages/NewsletterPage';
 import type { ProfileSection } from './pages/ProfilePage';
+import type { ArchiveFilter, WriteTab } from './pages/WritePage';
 import { SubmitPage } from './pages/SubmitPage';
 
 // Staff-only studios are split into their own chunks so readers never download them.
@@ -46,7 +47,7 @@ type RouteState =
   | { kind: 'submit' }
   | { kind: 'auth'; mode: 'login' | 'signup' }
   | { kind: 'profile'; section?: ProfileSection }
-  | { kind: 'write' }
+  | { kind: 'write'; tab?: WriteTab; filter?: ArchiveFilter }
   | { kind: 'sso-callback' }
   | { kind: 'category'; slug: CategorySlug | 'all' }
   | { kind: 'article'; slug: string }
@@ -72,7 +73,11 @@ function getRouteFromPath(): RouteState {
   if (path === '/profile/roles') return { kind: 'profile', section: 'roles' };
   if (path === '/profile/banners') return { kind: 'profile', section: 'banners' };
   if (path === '/profile/newsletter') return { kind: 'profile', section: 'newsletter' };
-  if (path === '/write') return { kind: 'write' };
+  if (path === '/write') return { kind: 'write', tab: 'write' };
+  if (path === '/archive') return { kind: 'write', tab: 'archive', filter: 'all' };
+  if (path === '/archive/pending') return { kind: 'write', tab: 'archive', filter: 'pending_review' };
+  if (path === '/archive/draft') return { kind: 'write', tab: 'archive', filter: 'draft' };
+  if (path === '/archive/published') return { kind: 'write', tab: 'archive', filter: 'published' };
   if (path === '/contact') return { kind: 'contact' };
   if (path === '/newsletter') return { kind: 'newsletter' };
   if (path === '/login') return { kind: 'auth', mode: 'login' };
@@ -268,12 +273,28 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
       return;
     }
     if (route.kind === 'write') {
+      const archivePath =
+        route.tab === 'archive'
+          ? route.filter === 'pending_review'
+            ? '/archive/pending'
+            : route.filter === 'draft'
+              ? '/archive/draft'
+              : route.filter === 'published'
+                ? '/archive/published'
+                : '/archive'
+          : '/write';
       applyDocumentSeo(
         {
-          path: '/write',
+          path: archivePath,
           title: {
-            en: 'Newsroom Studio — CivicTech Journal',
-            fil: 'Newsroom Studio — CivicTech Journal',
+            en:
+              route.tab === 'archive'
+                ? 'Newsroom Archive — CivicTech Journal'
+                : 'Newsroom Studio — CivicTech Journal',
+            fil:
+              route.tab === 'archive'
+                ? 'Arkibo ng Newsroom — CivicTech Journal'
+                : 'Newsroom Studio — CivicTech Journal',
           },
           description: {
             en: 'Publish and manage CivicTech Journal by BetterGov.ph articles.',
@@ -364,7 +385,20 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
     else if (next.kind === 'profile') {
       targetPath = next.section ? `/profile/${next.section}` : '/profile';
     }
-    else if (next.kind === 'write') targetPath = '/write';
+    else if (next.kind === 'write') {
+      if (next.tab === 'archive') {
+        targetPath =
+          next.filter === 'pending_review'
+            ? '/archive/pending'
+            : next.filter === 'draft'
+              ? '/archive/draft'
+              : next.filter === 'published'
+                ? '/archive/published'
+                : '/archive';
+      } else {
+        targetPath = '/write';
+      }
+    }
     else if (next.kind === 'auth') targetPath = next.mode === 'login' ? '/login' : '/signup';
     else if (next.kind === 'info') targetPath = `/${next.slug}`;
     else if (next.kind === 'category') {
@@ -411,6 +445,9 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
       <RouteFallback>
         <WritePage
           lang={lang}
+          initialTab={route.tab}
+          initialArchiveFilter={route.filter}
+          onRouteTabChange={(tab, filter) => navigate({ kind: 'write', tab, filter })}
           onLangChange={handleLangChange}
           onBackHome={() => navigate({ kind: 'home' })}
           onOpenCivicTools={() => navigate({ kind: 'civictools' })}
