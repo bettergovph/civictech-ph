@@ -1623,23 +1623,27 @@ function WriteStudio({
                           {isEn ? 'Request Changes' : 'Ibalik sa Draft'}
                         </button>
                       )}
-                      {art.status === 'published' && (
-                        <button
-                          type="button"
-                          onClick={() => onOpenArticle(art.slug)}
-                          style={{
-                            padding: 0,
-                            border: 'none',
-                            background: 'transparent',
-                            color: '#111',
-                            cursor: 'pointer',
-                            fontWeight: 600,
-                            fontSize: 12,
-                          }}
-                        >
-                          {isEn ? 'View →' : 'Tingnan →'}
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => onOpenArticle(art.slug)}
+                        style={{
+                          padding: 0,
+                          border: 'none',
+                          background: 'transparent',
+                          color: '#111',
+                          cursor: 'pointer',
+                          fontWeight: 600,
+                          fontSize: 12,
+                        }}
+                      >
+                        {art.status === 'published'
+                          ? isEn
+                            ? 'View →'
+                            : 'Tingnan →'
+                          : isEn
+                            ? 'Preview →'
+                            : 'Silipin →'}
+                      </button>
                       {role === 'admin' && (
                         <button
                           type="button"

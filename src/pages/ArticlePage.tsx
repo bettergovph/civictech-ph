@@ -1,4 +1,4 @@
-import { useUser } from '@clerk/react';
+import { useAuth, useUser } from '@clerk/react';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { NewsletterBand } from '../components/NewsletterBand';
@@ -22,6 +22,50 @@ import type { InfoPageSlug } from '../data/infoPages';
 
 const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
+
+function ClerkArticleSlugFetcher({
+  articleSlug,
+  setD1Article,
+  setD1Status,
+  setLoading,
+}: {
+  articleSlug: string;
+  setD1Article: (article: CachedArticleItem) => void;
+  setD1Status: (status: string) => void;
+  setLoading: (loading: boolean) => void;
+}) {
+  const { isLoaded, isSignedIn, getToken } = useAuth();
+
+  useEffect(() => {
+    if (!isLoaded) return;
+    let ignore = false;
+    (async () => {
+      try {
+        const token = isSignedIn ? await getToken() : null;
+        const res = await fetch(`/api/articles?slug=${encodeURIComponent(articleSlug)}`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        const data = (res.ok ? await res.json() : null) as {
+          ok?: boolean;
+          article?: (D1ApiArticle & { status?: string }) | null;
+        } | null;
+        if (!ignore && data?.article) {
+          setD1Article(mapD1RowToArticle(data.article));
+          setD1Status(data.article.status || 'published');
+        }
+      } catch {
+        // ignore in local Vite dev
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    })();
+    return () => {
+      ignore = true;
+    };
+  }, [articleSlug, isLoaded, isSignedIn, getToken, setD1Article, setD1Status, setLoading]);
+
+  return null;
+}
 
 function AdminArticleEditButton({ slug, lang }: { slug: string; lang: Lang }) {
   const { user } = useUser();
@@ -102,6 +146,7 @@ export function ArticlePage({
   const [d1Article, setD1Article] = useState<CachedArticleItem | null>(
     () => readCachedD1Articles()?.find((a) => a.slug === articleSlug) ?? null
   );
+  const [d1Status, setD1Status] = useState<string | null>(null);
   const [d1List, setD1List] = useState<CachedArticleItem[]>(() => readCachedD1Articles() ?? []);
   const [loading, setLoading] = useState<boolean>(() => !staticArticle && !d1Article);
   const [readProgress, setReadProgress] = useState(0);
@@ -129,15 +174,23 @@ export function ArticlePage({
     let ignore = false;
     const cached = readCachedD1Articles()?.find((a) => a.slug === articleSlug) ?? null;
     setD1Article(cached);
+    setD1Status(null);
     setLoading(!staticArticle && !cached);
+
+    if (HAS_CLERK) {
+      return () => {
+        ignore = true;
+      };
+    }
 
     fetch(`/api/articles?slug=${encodeURIComponent(articleSlug)}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: { ok?: boolean; article?: D1ApiArticle | null } | null) => {
+      .then((data: { ok?: boolean; article?: (D1ApiArticle & { status?: string }) | null } | null) => {
         if (ignore) return;
         const a = data?.article;
         if (a) {
           setD1Article(mapD1RowToArticle(a));
+          setD1Status(a.status || 'published');
         }
       })
       .catch(() => {
@@ -435,7 +488,38 @@ export function ArticlePage({
       />
 
       <main id="main-content" className="article-container">
+        {HAS_CLERK && (
+          <ClerkArticleSlugFetcher
+            articleSlug={articleSlug}
+            setD1Article={setD1Article}
+            setD1Status={setD1Status}
+            setLoading={setLoading}
+          />
+        )}
         <article>
+          {d1Status && d1Status !== 'published' && (
+            <div
+              role="status"
+              style={{
+                marginBottom: 20,
+                padding: '12px 16px',
+                border: d1Status === 'pending_review' ? '1px solid #F59E0B' : '1px solid #D4D4D4',
+                borderLeft: d1Status === 'pending_review' ? '4px solid #B45309' : '4px solid #666',
+                background: d1Status === 'pending_review' ? '#FFFBEB' : '#F8F9FA',
+                color: d1Status === 'pending_review' ? '#78350F' : '#333',
+                fontSize: 13,
+                fontWeight: 600,
+              }}
+            >
+              {d1Status === 'pending_review'
+                ? lang === 'en'
+                  ? 'EDITORIAL PREVIEW · PENDING REVIEW — Not yet published publicly.'
+                  : 'PREVIEW NG EDITOR · NAGHIHINTAY NG REVIEW — Hindi pa naka-publish.'
+                : lang === 'en'
+                  ? 'EDITORIAL PREVIEW · DRAFT — Not yet published publicly.'
+                  : 'PREVIEW NG EDITOR · DRAFT — Hindi pa naka-publish.'}
+            </div>
+          )}
           {/* Hero: headline block beside 16:9 media on wide screens, stacked below 1100px */}
           <header className="article-hero">
             <div className="article-hero-text">
