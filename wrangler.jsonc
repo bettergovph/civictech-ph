@@ -42,6 +42,10 @@
     }
   ],
   "workers_dev": false,
+  // News desk: every 4 hours. It does nothing unless NEWS_DESK_ENABLED is "true" (see docs/NEWS_DESK.md).
+  "triggers": {
+    "crons": ["0 */4 * * *"]
+  },
   "vars": {
     "SITE_URL": "https://civictech.ph",
     "CLERK_AUTHORIZED_PARTIES": "https://civictech.ph"

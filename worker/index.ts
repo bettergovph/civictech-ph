@@ -14,6 +14,7 @@ import * as users from '../functions/api/users';
 import { onRequestGet as articlePage } from '../functions/article/[slug]';
 import { articlesSitemap, rssFeed } from '../functions/feeds';
 import { serveMedia } from './media';
+import { runNewsDesk } from '../functions/_lib/newsDesk/pipeline';
 
 export interface Env {
   DB: D1Database;
@@ -32,6 +33,11 @@ export interface Env {
   NEWSLETTER_SIGNING_SECRET?: string;
   CONTACT_TO_EMAIL?: string;
   SITE_URL?: string;
+  /** News desk (see docs/NEWS_DESK.md): runs only when NEWS_DESK_ENABLED is "true". */
+  ANTHROPIC_API_KEY?: string;
+  NEWS_DESK_ENABLED?: string | boolean;
+  NEWS_DESK_MODEL?: string;
+  NEWS_DESK_MAX_DRAFTS?: string;
 }
 
 type Handler = (context: { request: Request; env: Env }) => Promise<Response>;
@@ -101,5 +107,12 @@ export default {
       } else response = Response.json({ ok: false, error: 'The request could not be completed.' }, { status: 500 });
     }
     return secureResponse(response, head, api);
+  },
+
+  /** Cron trigger (wrangler.jsonc): drafts civic-tech briefs from biasd.news into the review queue. */
+  // Awaited, not waitUntil: work in waitUntil is cut off about 30 s after the handler returns,
+  // while a scheduled handler itself may run up to 15 minutes.
+  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
+    await runNewsDesk(env);
   },
 };

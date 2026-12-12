@@ -48,7 +48,7 @@ function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
 
-function slugify(text: string): string {
+export function slugify(text: string): string {
   return text
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -58,7 +58,7 @@ function slugify(text: string): string {
     .slice(0, 72);
 }
 
-async function findUniqueSlug(db: D1Database, baseSlug: string): Promise<string> {
+export async function findUniqueSlug(db: D1Database, baseSlug: string): Promise<string> {
   try {
     const existing = await db
       .prepare('SELECT slug FROM articles WHERE slug = ?')
@@ -97,7 +97,7 @@ function canReviewQueue(role: string): boolean {
 type ArticleStatus = 'draft' | 'pending_review' | 'ready_to_publish' | 'published';
 
 let ensuredReviewCols = false;
-async function ensureReviewColumns(db: D1Database) {
+export async function ensureReviewColumns(db: D1Database) {
   if (ensuredReviewCols) return;
   for (const sql of [
     "ALTER TABLE articles ADD COLUMN review_note TEXT NOT NULL DEFAULT ''",
