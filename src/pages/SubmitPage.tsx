@@ -55,7 +55,6 @@ export function SubmitPage({
     getToken: () => Promise<string | null>;
   }>({ isSignedIn: false, role: '', getToken: async () => null });
   const isPrivileged = authInfo.role === 'admin' || authInfo.role === 'editor';
-  const [showDirectAddForm, setShowDirectAddForm] = useState(false);
 
   const [entries, setEntries] = useState<DirectoryEntry[]>(DIRECTORY_ENTRIES);
   const [kind, setKind] = useState<'Civic Tech Project' | 'Civil Society Organization (CSO)'>(
@@ -269,65 +268,34 @@ export function SubmitPage({
           </a>
         </p>
 
-        <div
-          className="category-desk-band"
-          style={{
-            marginBottom: 28,
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'flex-start',
-            gap: 16,
-          }}
-        >
-          <div style={{ flex: '1 1 420px' }}>
-            <p
-              style={{
-                margin: '0 0 10px',
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-                color: ACCENT,
-              }}
-            >
-              {t.submit.kicker}
-            </p>
-            <h1
-              className="directory-title"
-              style={{
-                margin: 0,
-                fontFamily: 'var(--font-sans)',
-                fontWeight: 600,
-                fontSize: 35,
-                lineHeight: 1.1,
-              }}
-            >
-              {t.submit.title}
-            </h1>
-            <p style={{ margin: '12px 0 0', fontSize: 16, lineHeight: 1.5, color: '#444' }}>
-              {t.submit.lead}
-            </p>
-          </div>
-          {isPrivileged && (
-            <button
-              type="button"
-              onClick={() => setShowDirectAddForm((v) => !v)}
-              style={{
-                background: '#fff',
-                color: '#111',
-                border: '1px solid #111',
-                padding: '0 16px',
-                minHeight: 42,
-                fontWeight: 600,
-                fontSize: 13,
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}
-            >
-              + {isEn ? 'Add Tool / CSO' : 'Magdagdag ng Tool / CSO'}
-            </button>
-          )}
+        <div className="category-desk-band" style={{ marginBottom: 28 }}>
+          <p
+            style={{
+              margin: '0 0 10px',
+              fontSize: 12,
+              fontWeight: 600,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              color: ACCENT,
+            }}
+          >
+            {t.submit.kicker}
+          </p>
+          <h1
+            className="directory-title"
+            style={{
+              margin: 0,
+              fontFamily: 'var(--font-sans)',
+              fontWeight: 600,
+              fontSize: 35,
+              lineHeight: 1.1,
+            }}
+          >
+            {t.submit.title}
+          </h1>
+          <p style={{ margin: '12px 0 0', fontSize: 16, lineHeight: 1.5, color: '#444' }}>
+            {t.submit.lead}
+          </p>
         </div>
 
         {isPrivileged && (
@@ -336,8 +304,8 @@ export function SubmitPage({
             role={authInfo.role}
             getToken={authInfo.getToken}
             editingEntry={null}
-            showCreateForm={showDirectAddForm}
-            onCloseForm={() => setShowDirectAddForm(false)}
+            showCreateForm={false}
+            onCloseForm={() => {}}
             onReloadDirectory={reloadDirectory}
           />
         )}
