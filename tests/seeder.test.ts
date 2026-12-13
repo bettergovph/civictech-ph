@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fetchRecentStoriesWindow, type StorySummary } from '../functions/_lib/newsDesk/biasd';
 import { evaluateStoryForSeeder, filterStoriesForSeeder } from '../functions/_lib/seederFilter';
+import { getPlatformProxy } from 'wrangler';
+import { handleBookmarksDelete, handleBookmarksGet, handleBookmarksPost } from '../functions/api/bookmarks';
 import { handleSeederGet } from '../functions/api/seeder';
+import type { Env } from '../worker/index';
 
 const NOW = Date.parse('2026-12-13T08:00:00Z');
 const hoursAgo = (h: number) => new Date(NOW - h * 3_600_000).toISOString();
@@ -222,5 +225,63 @@ test('GET /api/seeder enforces staff roles (writer, reviewer, editor, admin) and
     assert.equal(body.rejectedCount, 1);
     assert.equal(body.topics.length, 1);
     assert.equal(body.topics[0].storyId, 'good-1');
+  }
+});
+
+test('GET/POST/DELETE /api/bookmarks enforces staff roles and persists bookmarks in D1', async () => {
+  const platform = await getPlatformProxy<Env>();
+  try {
+    const writerUser = async () => ({ userId: 'u-writer', email: 'writer@example.ph', name: 'Writer One', role: 'writer' });
+    const readerUser = async () => ({ userId: 'u-reader', email: 'reader@example.ph', name: 'Reader', role: '' });
+
+    const unauth = await handleBookmarksGet(new Request('https://civictech.ph/api/bookmarks'), platform.env, async () => null);
+    assert.equal(unauth.status, 401);
+
+    const forbidden = await handleBookmarksGet(new Request('https://civictech.ph/api/bookmarks'), platform.env, readerUser);
+    assert.equal(forbidden.status, 403);
+
+    const postRes = await handleBookmarksPost(
+      new Request('https://civictech.ph/api/bookmarks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          storyId: 'bm-story-1',
+          headline: 'Budget watchdogs allowed in as bicam meet starts',
+          category: 'budget',
+          outlets: ['inquirer', 'gma-news'],
+          outletCount: 2,
+          lastSeenAt: hoursAgo(3),
+          reasons: ['budget: GAA / bicam / national budget'],
+        }),
+      }),
+      platform.env,
+      writerUser
+    );
+    assert.equal(postRes.status, 200);
+
+    const listRes = await handleBookmarksGet(new Request('https://civictech.ph/api/bookmarks'), platform.env, writerUser);
+    assert.equal(listRes.status, 200);
+    const listBody = (await listRes.json()) as {
+      ok: boolean;
+      bookmarks: Array<{ storyId: string; headline: string; category: string; bookmarkedByName: string }>;
+    };
+    assert.equal(listBody.ok, true);
+    const saved = listBody.bookmarks.find((b) => b.storyId === 'bm-story-1');
+    assert.ok(saved);
+    assert.equal(saved.category, 'budget');
+    assert.equal(saved.bookmarkedByName, 'Writer One');
+
+    const delRes = await handleBookmarksDelete(
+      new Request('https://civictech.ph/api/bookmarks?storyId=bm-story-1', { method: 'DELETE' }),
+      platform.env,
+      writerUser
+    );
+    assert.equal(delRes.status, 200);
+
+    const afterDelRes = await handleBookmarksGet(new Request('https://civictech.ph/api/bookmarks'), platform.env, writerUser);
+    const afterDelBody = (await afterDelRes.json()) as { bookmarks: Array<{ storyId: string }> };
+    assert.equal(afterDelBody.bookmarks.some((b) => b.storyId === 'bm-story-1'), false);
+  } finally {
+    await platform.dispose();
   }
 });

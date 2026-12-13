@@ -63,15 +63,19 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
   const [storyDetails, setStoryDetails] = useState<Record<string, SeederStoryDetail>>({});
   const [loadingDetailId, setLoadingDetailId] = useState<string | null>(null);
   const [detailError, setDetailError] = useState<string>('');
+  const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(() => new Set());
+  const [togglingBookmarkId, setTogglingBookmarkId] = useState<string | null>(null);
 
   const loadTopics = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
       const token = await getToken();
-      const res = await fetch('/api/seeder', {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
+      const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+      const [res, bmRes] = await Promise.all([
+        fetch('/api/seeder', { headers }),
+        fetch('/api/bookmarks', { headers }).catch(() => null),
+      ]);
       const data = (await res.json()) as {
         ok?: boolean;
         error?: string;
@@ -83,6 +87,14 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
       };
       if (!res.ok || !data.ok) {
         throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      if (bmRes && bmRes.ok) {
+        const bmData = (await bmRes.json().catch(() => ({}))) as {
+          bookmarks?: Array<{ storyId?: string }>;
+        };
+        setBookmarkedIds(
+          new Set((bmData.bookmarks ?? []).map((b) => b.storyId).filter((id): id is string => Boolean(id)))
+        );
       }
       const loaded = data.topics ?? [];
       setTopics(loaded);
@@ -106,6 +118,47 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
   useEffect(() => {
     void loadTopics();
   }, [loadTopics]);
+
+  const handleToggleBookmark = async (topic: SeederTopic) => {
+    const isSaved = bookmarkedIds.has(topic.storyId);
+    setTogglingBookmarkId(topic.storyId);
+    try {
+      const token = await getToken();
+      const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = isSaved
+        ? await fetch(`/api/bookmarks?storyId=${encodeURIComponent(topic.storyId)}`, {
+            method: 'DELETE',
+            headers,
+          })
+        : await fetch('/api/bookmarks', {
+            method: 'POST',
+            headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              storyId: topic.storyId,
+              headline: topic.headline,
+              category: selectedCategory,
+              outlets: topic.outlets,
+              outletCount: topic.outletCount,
+              lastSeenAt: topic.lastSeenAt,
+              reasons: topic.reasons,
+            }),
+          });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || `HTTP ${res.status}`);
+      }
+      setBookmarkedIds((prev) => {
+        const next = new Set(prev);
+        if (isSaved) next.delete(topic.storyId);
+        else next.add(topic.storyId);
+        return next;
+      });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not update bookmark.');
+    } finally {
+      setTogglingBookmarkId(null);
+    }
+  };
 
   const handleToggleSources = async (storyId: string) => {
     if (expandedId === storyId) {
@@ -373,29 +426,55 @@ export function SeederPanel({ lang, getToken }: SeederPanelProps) {
                   <span style={{ fontSize: 12, color: '#666' }}>
                     {isEn ? 'Outlets:' : 'Mga outlet:'} {outletList || '—'}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => void handleToggleSources(topic.storyId)}
-                    style={{
-                      minHeight: 32,
-                      padding: '0 12px',
-                      border: '1px solid #111',
-                      background: isExpanded ? '#111' : '#fff',
-                      color: isExpanded ? '#fff' : '#111',
-                      fontFamily: 'inherit',
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {isExpanded
-                      ? isEn
-                        ? 'Hide sources'
-                        : 'Itago ang mga source'
-                      : isEn
-                        ? 'Inspect sources'
-                        : 'Tingnan ang mga source'}
-                  </button>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      disabled={togglingBookmarkId === topic.storyId}
+                      onClick={() => void handleToggleBookmark(topic)}
+                      style={{
+                        minHeight: 32,
+                        padding: '0 12px',
+                        border: '1px solid #14415A',
+                        background: bookmarkedIds.has(topic.storyId) ? ACCENT : '#fff',
+                        color: bookmarkedIds.has(topic.storyId) ? '#fff' : ACCENT,
+                        fontFamily: 'inherit',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: togglingBookmarkId === topic.storyId ? 'wait' : 'pointer',
+                      }}
+                    >
+                      {bookmarkedIds.has(topic.storyId)
+                        ? isEn
+                          ? 'Bookmarked'
+                          : 'Naka-bookmark'
+                        : isEn
+                          ? 'Bookmark'
+                          : 'I-bookmark'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleSources(topic.storyId)}
+                      style={{
+                        minHeight: 32,
+                        padding: '0 12px',
+                        border: '1px solid #111',
+                        background: isExpanded ? '#111' : '#fff',
+                        color: isExpanded ? '#fff' : '#111',
+                        fontFamily: 'inherit',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {isExpanded
+                        ? isEn
+                          ? 'Hide sources'
+                          : 'Itago ang mga source'
+                        : isEn
+                          ? 'Inspect sources'
+                          : 'Tingnan ang mga source'}
+                    </button>
+                  </div>
                 </div>
 
                 {isExpanded && (

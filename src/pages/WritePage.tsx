@@ -2,6 +2,7 @@ import { useAuth, useUser } from '@clerk/react';
 import { useCallback, useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { ArticleAuthorTransfer } from '../components/ArticleAuthorTransfer';
+import { BookmarksPanel } from '../components/BookmarksPanel';
 import { MediaLibraryModal } from '../components/MediaLibraryModal';
 import { RichBody } from '../components/RichBody';
 import { SeederPanel } from '../components/SeederPanel';
@@ -38,7 +39,7 @@ interface D1ArticleRow {
   created_at: string;
 }
 
-export type WriteTab = 'write' | 'archive' | 'seeder';
+export type WriteTab = 'write' | 'archive' | 'seeder' | 'bookmarks';
 export type ArchiveFilter = 'all' | 'pending_review' | 'ready_to_publish' | 'draft' | 'published';
 
 interface WritePageProps {
@@ -774,6 +775,31 @@ function WriteStudio({
             >
               Seeder
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'bookmarks'}
+              disabled={transferringAuthor}
+              onClick={() => {
+                setActiveTab('bookmarks');
+                onRouteTabChange?.('bookmarks');
+              }}
+              style={{
+                minHeight: 40,
+                padding: '0 18px',
+                border: 'none',
+                borderLeft: '1px solid #111',
+                background: activeTab === 'bookmarks' ? ACCENT : '#fff',
+                color: activeTab === 'bookmarks' ? '#fff' : '#111',
+                fontFamily: 'inherit',
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
+              }}
+            >
+              Bookmarks
+            </button>
           </div>
           )}
         </div>
@@ -1432,6 +1458,8 @@ function WriteStudio({
         </form>
       ) : activeTab === 'seeder' ? (
         <SeederPanel lang={lang} getToken={getToken} />
+      ) : activeTab === 'bookmarks' ? (
+        <BookmarksPanel lang={lang} getToken={getToken} />
       ) : (
         <section aria-label={isEn ? 'Newsroom Archive' : 'Arkibo ng Newsroom'}>
           <div

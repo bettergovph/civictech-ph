@@ -2,6 +2,7 @@ import { secureApiRequest, RequestError } from './requestSecurity';
 import * as newsletterConfirm from '../functions/api/newsletter/confirm';
 import * as articles from '../functions/api/articles';
 import * as banners from '../functions/api/banners';
+import * as bookmarks from '../functions/api/bookmarks';
 import * as contact from '../functions/api/contact';
 import * as keys from '../functions/api/keys';
 import * as mcp from '../functions/api/mcp';
@@ -45,6 +46,7 @@ type Handler = (context: { request: Request; env: Env }) => Promise<Response>;
 const routes: Record<string, Record<string, Handler>> = {
   '/api/articles': { GET: articles.onRequestGet, POST: articles.onRequestPost, PATCH: articles.onRequestPatch, DELETE: articles.onRequestDelete },
   '/api/banners': { GET: banners.onRequestGet, PUT: banners.onRequestPut },
+  '/api/bookmarks': { GET: bookmarks.onRequestGet, POST: bookmarks.onRequestPost, DELETE: bookmarks.onRequestDelete },
   '/api/contact': { POST: contact.onRequestPost },
   '/api/keys': { GET: keys.onRequestGet, POST: keys.onRequestPost, DELETE: keys.onRequestDelete },
   '/api/mcp': { GET: mcp.onRequestGet, POST: mcp.onRequestPost, OPTIONS: mcp.onRequestOptions },
