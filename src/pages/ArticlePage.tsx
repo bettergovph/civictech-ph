@@ -769,62 +769,64 @@ export function ArticlePage({
                 </p>
               </section>
 
-              {latestStories.length > 0 && (
-                <section className="article-latest" aria-labelledby="article-latest-heading">
-                  <h2 id="article-latest-heading" className="article-rail-heading">
-                    {lang === 'en' ? 'Latest stories' : 'Pinakabagong balita'}
-                  </h2>
-                  <ol className="article-latest-list">
-                    {latestStories.map((story) => (
-                      <li key={story.slug}>
-                        <a
-                          href={`/article/${story.slug}`}
-                          onClick={handleArticleClick(story.slug)}
-                          className="article-latest-item story-card"
-                        >
-                          <span className="article-latest-text">
-                            <span className="article-latest-kicker">{story.kicker[lang]}</span>
-                            <span className="article-latest-title story-title">{story.title[lang]}</span>
-                            <span className="article-latest-date">{story.date[lang]}</span>
-                          </span>
-                          <span className="ph ph--photo article-latest-thumb">
-                            <img
-                              src={resolveArticleImage(story.photoUrl, story.slug)}
-                              alt=""
-                              loading="lazy"
-                              onError={handleVideoThumbError}
-                            />
-                          </span>
-                        </a>
-                      </li>
-                    ))}
-                  </ol>
-                </section>
-              )}
+              <div className="article-rail-end-sticky">
+                {latestStories.length > 0 && (
+                  <section className="article-latest" aria-labelledby="article-latest-heading">
+                    <h2 id="article-latest-heading" className="article-rail-heading">
+                      {lang === 'en' ? 'Latest stories' : 'Pinakabagong balita'}
+                    </h2>
+                    <ol className="article-latest-list">
+                      {latestStories.map((story) => (
+                        <li key={story.slug}>
+                          <a
+                            href={`/article/${story.slug}`}
+                            onClick={handleArticleClick(story.slug)}
+                            className="article-latest-item story-card"
+                          >
+                            <span className="article-latest-text">
+                              <span className="article-latest-kicker">{story.kicker[lang]}</span>
+                              <span className="article-latest-title story-title">{story.title[lang]}</span>
+                              <span className="article-latest-date">{story.date[lang]}</span>
+                            </span>
+                            <span className="ph ph--photo article-latest-thumb">
+                              <img
+                                src={resolveArticleImage(story.photoUrl, story.slug)}
+                                alt=""
+                                loading="lazy"
+                                onError={handleVideoThumbError}
+                              />
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </section>
+                )}
 
-              <section className="article-cta" aria-labelledby="article-cta-heading">
-                <h2 id="article-cta-heading" className="article-cta-eyebrow">
-                  {showsBudgetCta
-                    ? t.article.exploreEyebrow
-                    : lang === 'en'
-                      ? 'Civic Tech & CSO Directory'
-                      : 'Direktoryo ng Civic Tech at CSO'}
-                </h2>
-                <p className="article-cta-desc">
-                  {showsBudgetCta
-                    ? t.article.exploreDesc
-                    : lang === 'en'
-                      ? 'Explore civic technology projects and civil society organizations across the Philippines.'
-                      : 'Tuklasin ang mga proyekto ng civic technology at mga CSO sa buong Pilipinas.'}
-                </p>
-                <a href="/civictools" onClick={handleOpenCivicTools} className="article-cta-link">
-                  {showsBudgetCta
-                    ? t.article.exploreCta
-                    : lang === 'en'
-                      ? 'Browse the directory →'
-                      : 'Tingnan ang direktoryo →'}
-                </a>
-              </section>
+                <section className="article-cta" aria-labelledby="article-cta-heading">
+                  <h2 id="article-cta-heading" className="article-cta-eyebrow">
+                    {showsBudgetCta
+                      ? t.article.exploreEyebrow
+                      : lang === 'en'
+                        ? 'Civic Tech & CSO Directory'
+                        : 'Direktoryo ng Civic Tech at CSO'}
+                  </h2>
+                  <p className="article-cta-desc">
+                    {showsBudgetCta
+                      ? t.article.exploreDesc
+                      : lang === 'en'
+                        ? 'Explore civic technology projects and civil society organizations across the Philippines.'
+                        : 'Tuklasin ang mga proyekto ng civic technology at mga CSO sa buong Pilipinas.'}
+                  </p>
+                  <a href="/civictools" onClick={handleOpenCivicTools} className="article-cta-link">
+                    {showsBudgetCta
+                      ? t.article.exploreCta
+                      : lang === 'en'
+                        ? 'Browse the directory →'
+                        : 'Tingnan ang direktoryo →'}
+                  </a>
+                </section>
+              </div>
             </aside>
           </div>
         </article>

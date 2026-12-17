@@ -599,6 +599,12 @@ a:hover .ph--photo img {
   border-top: 1px solid var(--rule);
 }
 
+.article-rail-end-sticky {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
 .article-rail-heading {
   margin: 0 0 16px;
   padding-bottom: 10px;
@@ -881,8 +887,19 @@ a:hover .ph--photo img {
     border-top: 0;
   }
 
-  /* The rail is shorter than most stories; its last module follows the reader. */
-  .article-cta {
+  /* On mid-size screens (< 1400px, e.g. 13" tablets), keep only the Directory CTA sticky so it stays above the fold. */
+  @media (max-width: 1399px) {
+    .article-cta {
+      position: sticky;
+      top: 104px;
+    }
+  }
+}
+
+@media (min-width: 1400px) {
+  /* On 14"+ desktop screens, Latest stories + Directory CTA and category sidebars stick together. */
+  .article-rail-end-sticky,
+  .category-sidebar {
     position: sticky;
     top: 104px;
   }

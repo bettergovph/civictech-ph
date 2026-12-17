@@ -365,7 +365,7 @@ export function CategoryPage({
           </div>
 
           {/* Right rail: Latest across CivicTech Journal + Other sections */}
-          <aside style={{ flex: '1 1 300px', minWidth: 0 }}>
+          <aside className="category-sidebar" style={{ flex: '1 1 300px', minWidth: 0 }}>
             {!isAll && moreStories.length > 0 && (
               <>
                 <p
