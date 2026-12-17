@@ -31,6 +31,7 @@ interface D1ArticleRow {
   body_en: string;
   author_name: string;
   photo_url: string;
+  photo_caption?: string;
   status: ArticleStatus;
   is_featured?: number;
   is_long_read?: number;
@@ -90,6 +91,7 @@ function WriteStudio({
   const [deck, setDeck] = useState('');
   const [content, setContent] = useState('');
   const [photoUrl, setPhotoUrl] = useState('');
+  const [photoCaption, setPhotoCaption] = useState('');
   const [status, setStatus] = useState<ArticleStatus>('pending_review');
   const [editingOriginalStatus, setEditingOriginalStatus] = useState<ArticleStatus | null>(null);
   const [reviewNote, setReviewNote] = useState('');
@@ -286,6 +288,7 @@ function WriteStudio({
     setDeck('');
     setContent('');
     setPhotoUrl('');
+    setPhotoCaption('');
     setStatus(canReview ? 'published' : 'pending_review');
     setReviewNote('');
     setActiveReviewNote(null);
@@ -311,6 +314,7 @@ function WriteStudio({
     setDeck(art.deck_en);
     setContent(art.body_en);
     setPhotoUrl(art.photo_url || '');
+    setPhotoCaption(art.photo_caption || '');
     // Writers editing a published article must go through re-approval.
     setStatus(!canReview && art.status === 'published' ? 'pending_review' : art.status);
     setReviewNote(art.review_note || '');
@@ -404,6 +408,7 @@ function WriteStudio({
           authorName: currentAuthorName,
           authorBio,
           photoUrl,
+          photoCaption,
           status,
           ...(canReview && editingSlug && status === 'draft' ? { reviewNote } : {}),
           isFeatured: canReview ? isFeatured : false,
@@ -1104,6 +1109,80 @@ function WriteStudio({
             </div>
           </div>
 
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
+              gap: 16,
+            }}
+          >
+            <div>
+              <label htmlFor="write-slug" style={labelStyle}>
+                {editingSlug
+                  ? 'URL Slug'
+                  : isEn
+                    ? 'URL Slug (optional)'
+                    : 'URL Slug (opsyonal)'}
+              </label>
+              <input
+                id="write-slug"
+                type="text"
+                value={customSlug}
+                onChange={(e) => setCustomSlug(e.target.value)}
+                placeholder={
+                  isEn
+                    ? 'e.g. 2027-national-budget-cuts (leave blank to auto-generate)'
+                    : 'hal. 2027-national-budget-cuts (iwanang blangko para awtomatikong gawin)'
+                }
+                style={inputStyle}
+              />
+              {(() => {
+                const previewSlug =
+                  (customSlug.trim() || (editingSlug ? editingSlug : title.trim()) || 'your-article-slug')
+                    .normalize('NFKD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '')
+                    .slice(0, 72) || 'story';
+                return (
+                  <p style={{ margin: '5px 0 0', fontSize: 12, color: '#666', wordBreak: 'break-all' }}>
+                    {isEn ? 'Preview:' : 'Silip:'}{' '}
+                    <code>/article/{previewSlug}</code>
+                    {editingSlug && previewSlug !== editingSlug && (
+                      <span style={{ display: 'block', marginTop: 3, color: '#0A44BD' }}>
+                        {isEn
+                          ? `Saving will redirect /article/${editingSlug} → /article/${previewSlug} (301).`
+                          : `Kapag na-save, ire-redirect ang /article/${editingSlug} → /article/${previewSlug} (301).`}
+                      </span>
+                    )}
+                  </p>
+                );
+              })()}
+            </div>
+
+            {category !== 'videos' && (
+              <div>
+                <label htmlFor="write-photo-caption" style={labelStyle}>
+                  {isEn ? 'Cover photo caption / credit (optional)' : 'Caption / credit ng larawan (opsyonal)'}
+                </label>
+                <input
+                  id="write-photo-caption"
+                  type="text"
+                  maxLength={300}
+                  value={photoCaption}
+                  onChange={(e) => setPhotoCaption(e.target.value)}
+                  placeholder={
+                    isEn
+                      ? 'e.g. Photo: Senate Public Relations / BetterGov.PH'
+                      : 'hal. Larawan: Senate Public Relations / BetterGov.PH'
+                  }
+                  style={inputStyle}
+                />
+              </div>
+            )}
+          </div>
+
           {category === 'events' && (
             <div
               style={{
@@ -1170,53 +1249,6 @@ function WriteStudio({
               placeholder={isEn ? 'Enter article headline…' : 'Ilagay ang pamagat…'}
               style={inputStyle}
             />
-          </div>
-
-          <div>
-            <label htmlFor="write-slug" style={labelStyle}>
-              {editingSlug
-                ? isEn
-                  ? 'URL Slug'
-                  : 'URL Slug'
-                : isEn
-                  ? 'URL Slug (optional)'
-                  : 'URL Slug (opsyonal)'}
-            </label>
-            <input
-              id="write-slug"
-              type="text"
-              value={customSlug}
-              onChange={(e) => setCustomSlug(e.target.value)}
-              placeholder={
-                isEn
-                  ? 'e.g. 2027-national-budget-cuts (leave blank to auto-generate from headline)'
-                  : 'hal. 2027-national-budget-cuts (iwanang blangko para awtomatikong gawin)'
-              }
-              style={inputStyle}
-            />
-            {(() => {
-              const previewSlug =
-                (customSlug.trim() || (editingSlug ? editingSlug : title.trim()) || 'your-article-slug')
-                  .normalize('NFKD')
-                  .replace(/[\u0300-\u036f]/g, '')
-                  .toLowerCase()
-                  .replace(/[^a-z0-9]+/g, '-')
-                  .replace(/^-+|-+$/g, '')
-                  .slice(0, 72) || 'story';
-              return (
-                <p style={{ margin: '5px 0 0', fontSize: 12, color: '#666', wordBreak: 'break-all' }}>
-                  {isEn ? 'Preview:' : 'Silip:'}{' '}
-                  <code>/article/{previewSlug}</code>
-                  {editingSlug && previewSlug !== editingSlug && (
-                    <span style={{ display: 'block', marginTop: 3, color: '#0A44BD' }}>
-                      {isEn
-                        ? `Saving will redirect /article/${editingSlug} → /article/${previewSlug} (301).`
-                        : `Kapag na-save, ire-redirect ang /article/${editingSlug} → /article/${previewSlug} (301).`}
-                    </span>
-                  )}
-                </p>
-              );
-            })()}
           </div>
 
           <div>

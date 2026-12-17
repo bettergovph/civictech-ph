@@ -98,13 +98,14 @@ function canReviewQueue(role: string): boolean {
 
 type ArticleStatus = 'draft' | 'pending_review' | 'ready_to_publish' | 'published';
 
-let ensuredReviewCols = false;
+const ensuredReviewColsDbs = new WeakSet<D1Database>();
 export async function ensureReviewColumns(db: D1Database) {
-  if (ensuredReviewCols) return;
+  if (ensuredReviewColsDbs.has(db)) return;
   for (const sql of [
     "ALTER TABLE articles ADD COLUMN review_note TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN reviewed_by TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN reviewed_at TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE articles ADD COLUMN photo_caption TEXT NOT NULL DEFAULT ''",
   ]) {
     try {
       await db.prepare(sql).run();
@@ -112,7 +113,7 @@ export async function ensureReviewColumns(db: D1Database) {
       // Column already exists
     }
   }
-  ensuredReviewCols = true;
+  ensuredReviewColsDbs.add(db);
 }
 
 function resolveWritableStatus(
@@ -147,7 +148,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
   if (slug) {
     await ensureReviewColumns(env.DB);
     const selectSingleSql = `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-              body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
+              body_en, body_fil, author_name, author_bio, photo_url, photo_caption, status, is_featured, is_long_read,
               event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
        FROM articles
        WHERE slug = ?`;
@@ -194,7 +195,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
     const stmt = canReviewQueue(user.role)
       ? env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                  body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
+                  body_en, body_fil, author_name, author_bio, photo_url, photo_caption, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
                   (SELECT COUNT(*) FROM article_comments c
                    WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
@@ -205,7 +206,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
         )
       : env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                  body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
+                  body_en, body_fil, author_name, author_bio, photo_url, photo_caption, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
                   (SELECT COUNT(*) FROM article_comments c
                    WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
@@ -226,10 +227,11 @@ export async function onRequestGet({ request, env }: PagesContext) {
     return json({ ok: true, articles });
   }
 
+  await ensureReviewColumns(env.DB);
   const stmt = category
     ? env.DB.prepare(
         `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
+                body_en, body_fil, author_name, author_bio, photo_url, photo_caption, status, is_featured, is_long_read,
                 event_date, event_location, event_url, created_at
          FROM articles
          WHERE status = 'published' AND category = ?
@@ -238,7 +240,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
       ).bind(category)
     : env.DB.prepare(
         `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
+                body_en, body_fil, author_name, author_bio, photo_url, photo_caption, status, is_featured, is_long_read,
                 event_date, event_location, event_url, created_at
          FROM articles
          WHERE status = 'published'
@@ -283,6 +285,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
     content?: string;
     authorName?: string;
     photoUrl?: string;
+    photoCaption?: string;
     status?: 'published' | 'draft';
   };
   try {
@@ -332,6 +335,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
   const authorName = (body.authorName || user.name || 'CivicTech Journal Newsroom').trim();
   const authorBio = String((body as { authorBio?: string }).authorBio || '').trim();
   const photoUrl = (body.photoUrl || '/images/congress-session.jpg').trim();
+  const photoCaption = String(body.photoCaption || '').trim().slice(0, 300);
   const statusCheck = resolveWritableStatus(body.status, user.role);
   if (!statusCheck.ok) {
     return json({ ok: false, error: statusCheck.error }, 403);
@@ -354,6 +358,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
   }
 
   try {
+    await ensureReviewColumns(env.DB);
     if (isFeatured) {
       await env.DB.prepare('UPDATE articles SET is_featured = 0 WHERE is_featured = 1').run();
     }
@@ -369,9 +374,9 @@ export async function onRequestPost({ request, env }: PagesContext) {
     await env.DB.prepare(
       `INSERT INTO articles (
          slug, category, kicker_en, kicker_fil, title_en, title_fil,
-         deck_en, deck_fil, body_en, body_fil, author_name, author_email, author_bio, photo_url, status,
+         deck_en, deck_fil, body_en, body_fil, author_name, author_email, author_bio, photo_url, photo_caption, status,
          is_featured, is_long_read, event_date, event_location, event_url
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         slug,
@@ -388,6 +393,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
         user.email || user.userId,
         authorBio,
         photoUrl,
+        photoCaption,
         status,
         isFeatured ? 1 : 0,
         isLongRead ? 1 : 0,
@@ -426,6 +432,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     kicker?: string;
     content?: string;
     photoUrl?: string;
+    photoCaption?: string;
     status?: ArticleStatus;
     reviewAction?: 'approve' | 'mark_ready' | 'request_changes';
     reviewNote?: string;
@@ -548,6 +555,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   const category = (body.category || 'open-data').trim();
   const content = (body.content || '').trim();
   const photoUrl = (body.photoUrl || '/images/congress-session.jpg').trim();
+  const photoCaption = String(body.photoCaption || '').trim().slice(0, 300);
   const statusCheck = resolveWritableStatus(body.status, user.role);
   if (!statusCheck.ok) {
     return json({ ok: false, error: statusCheck.error }, 403);
@@ -630,7 +638,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   await env.DB.prepare(
     `UPDATE articles
      SET slug = ?, category = ?, kicker_en = ?, kicker_fil = ?, title_en = ?, title_fil = ?,
-         deck_en = ?, deck_fil = ?, body_en = ?, body_fil = ?, photo_url = ?,
+         deck_en = ?, deck_fil = ?, body_en = ?, body_fil = ?, photo_url = ?, photo_caption = ?,
          status = ?, is_featured = ?, is_long_read = ?,
          event_date = ?, event_location = ?, event_url = ?,
          review_note = COALESCE(?, review_note),
@@ -653,6 +661,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
       content,
       content,
       photoUrl,
+      photoCaption,
       status,
       isFeatured ? 1 : 0,
       isLongRead ? 1 : 0,

@@ -1,0 +1,1 @@
+ALTER TABLE articles ADD COLUMN photo_caption TEXT NOT NULL DEFAULT '';

@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS articles (
   author_email TEXT NOT NULL DEFAULT '',
   author_bio TEXT NOT NULL DEFAULT '',
   photo_url TEXT NOT NULL DEFAULT '/images/congress-session.jpg',
+  photo_caption TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'published',
   is_featured INTEGER NOT NULL DEFAULT 0,
   is_long_read INTEGER NOT NULL DEFAULT 0,
