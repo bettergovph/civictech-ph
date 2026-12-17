@@ -10,6 +10,7 @@ import {
   resolveArticleImage,
   siteOrigin,
 } from '../_lib/site';
+import { resolveRedirectSlug, type RedirectD1Database } from '../_lib/articleRedirects';
 
 interface Env {
   DB?: D1Database;
@@ -65,7 +66,31 @@ export async function onRequestGet(context: PagesContext) {
   } catch {
     return next();
   }
-  if (!article) return next();
+  if (!article) {
+    try {
+      const redirectedSlug = await resolveRedirectSlug(
+        env.DB as unknown as RedirectD1Database,
+        slug
+      );
+      if (redirectedSlug) {
+        const target = await env.DB.prepare(
+          `SELECT slug FROM articles WHERE slug = ? AND status = 'published'`
+        )
+          .bind(redirectedSlug)
+          .first<{ slug: string }>();
+        if (target) {
+          const reqUrl = new URL(request.url);
+          return Response.redirect(
+            `${reqUrl.origin}/article/${encodeURIComponent(target.slug)}${reqUrl.search}`,
+            301
+          );
+        }
+      }
+    } catch {
+      // Ignore redirect lookup errors and fall through to SPA
+    }
+    return next();
+  }
 
   const origin = siteOrigin(env);
   const canonicalUrl = `${origin}/article/${encodeURIComponent(article.slug)}`;

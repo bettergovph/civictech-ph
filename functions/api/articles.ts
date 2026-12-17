@@ -1,5 +1,6 @@
 import { lookupAuthorAvatar, resolveAuthorAvatarMap } from '../_lib/authorAvatars';
 import { getClerkUser, verifyApiOrClerkRequest } from '../_lib/clerkAuth';
+import { recordSlugRename, resolveRedirectSlug, type RedirectD1Database } from '../_lib/articleRedirects';
 import { countOpenComments, deleteArticleComments, ensureArticleCommentsTable } from './article-comments';
 
 interface D1PreparedStatement {
@@ -145,15 +146,18 @@ export async function onRequestGet({ request, env }: PagesContext) {
 
   if (slug) {
     await ensureReviewColumns(env.DB);
-    const row = await env.DB.prepare(
-      `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
+    const selectSingleSql = `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
               body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
               event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
        FROM articles
-       WHERE slug = ?`
-    )
-      .bind(slug)
-      .first<Record<string, unknown>>();
+       WHERE slug = ?`;
+    let row = await env.DB.prepare(selectSingleSql).bind(slug).first<Record<string, unknown>>();
+    if (!row) {
+      const redirectedSlug = await resolveRedirectSlug(env.DB as unknown as RedirectD1Database, slug);
+      if (redirectedSlug) {
+        row = await env.DB.prepare(selectSingleSql).bind(redirectedSlug).first<Record<string, unknown>>();
+      }
+    }
     if (!row) return json({ ok: false, error: 'Article not found.' }, 404);
     const user = await verifyApiOrClerkRequest(request, env);
     const owner = String(row.author_email || '').trim().toLowerCase();
@@ -415,6 +419,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
 
   let body: {
     slug?: string;
+    newSlug?: string;
     title?: string;
     deck?: string;
     category?: string;
@@ -574,17 +579,36 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Event URL must start with http:// or https://.' }, 400);
   }
 
-  if (!canEditAny(user.role)) {
-    const existing = await env.DB.prepare('SELECT author_email FROM articles WHERE slug = ?')
-      .bind(slug)
-      .first<{ author_email?: string }>();
-    if (!existing) {
-      return json({ ok: false, error: 'Article not found.' }, 404);
+  let targetSlug = slug;
+  if (typeof body.newSlug === 'string') {
+    const normalized = slugify(body.newSlug);
+    if (!normalized) {
+      return json({ ok: false, error: 'Please provide a valid URL slug.' }, 400);
     }
+    targetSlug = normalized;
+  }
+
+  const existing = await env.DB.prepare('SELECT author_email FROM articles WHERE slug = ?')
+    .bind(slug)
+    .first<{ author_email?: string }>();
+  if (!existing) {
+    return json({ ok: false, error: 'Article not found.' }, 404);
+  }
+
+  if (!canEditAny(user.role)) {
     const owner = (existing.author_email || '').trim().toLowerCase();
     const callerEmail = (user.email || user.userId).trim().toLowerCase();
     if (!owner || owner !== callerEmail) {
       return json({ ok: false, error: 'Writers can only edit their own articles.' }, 403);
+    }
+  }
+
+  if (targetSlug !== slug) {
+    const collision = await env.DB.prepare('SELECT slug FROM articles WHERE slug = ?')
+      .bind(targetSlug)
+      .first<{ slug: string }>();
+    if (collision) {
+      return json({ ok: false, error: 'That URL slug is already in use by another article.' }, 409);
     }
   }
 
@@ -605,7 +629,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
 
   await env.DB.prepare(
     `UPDATE articles
-     SET category = ?, kicker_en = ?, kicker_fil = ?, title_en = ?, title_fil = ?,
+     SET slug = ?, category = ?, kicker_en = ?, kicker_fil = ?, title_en = ?, title_fil = ?,
          deck_en = ?, deck_fil = ?, body_en = ?, body_fil = ?, photo_url = ?,
          status = ?, is_featured = ?, is_long_read = ?,
          event_date = ?, event_location = ?, event_url = ?,
@@ -618,6 +642,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
      WHERE slug = ?`
   )
     .bind(
+      targetSlug,
       category,
       kicker,
       kicker,
@@ -644,7 +669,11 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     )
     .run();
 
-  return json({ ok: true, slug, status });
+  if (targetSlug !== slug) {
+    await recordSlugRename(env.DB as unknown as RedirectD1Database, slug, targetSlug);
+  }
+
+  return json({ ok: true, slug: targetSlug, status });
 }
 
 export async function onRequestDelete({ request, env }: PagesContext) {
