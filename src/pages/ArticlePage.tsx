@@ -594,8 +594,10 @@ export function ArticlePage({
               <div className="ph ph--photo" style={{ aspectRatio: '16 / 9', width: '100%' }}>
                 {heroMedia}
               </div>
-              {(isLead || article.photoLabel[lang]) && (
-                <figcaption>{isLead ? t.article.heroCaption : article.photoLabel[lang]}</figcaption>
+              {(article.photoCaption || isLead || article.photoLabel[lang]) && (
+                <figcaption>
+                  {article.photoCaption || (isLead ? t.article.heroCaption : article.photoLabel[lang])}
+                </figcaption>
               )}
             </figure>
           </header>
