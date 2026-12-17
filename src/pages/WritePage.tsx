@@ -86,7 +86,7 @@ function WriteStudio({
   const [originalAuthorName, setOriginalAuthorName] = useState<string>('');
   const [updateAuthor, setUpdateAuthor] = useState(false);
   const [category, setCategory] = useState<CategorySlug>('open-data');
-  const [kicker, setKicker] = useState('Open Data · Report');
+  const [kicker, setKicker] = useState('');
   const [title, setTitle] = useState('');
   const [deck, setDeck] = useState('');
   const [content, setContent] = useState('');
@@ -283,7 +283,7 @@ function WriteStudio({
     setOriginalAuthorName('');
     setUpdateAuthor(false);
     setCategory('open-data');
-    setKicker('Open Data · Report');
+    setKicker('');
     setTitle('');
     setDeck('');
     setContent('');
