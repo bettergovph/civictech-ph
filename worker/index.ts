@@ -1,6 +1,7 @@
 import { secureApiRequest, RequestError } from './requestSecurity';
 import * as newsletterConfirm from '../functions/api/newsletter/confirm';
 import * as articles from '../functions/api/articles';
+import * as articleComments from '../functions/api/article-comments';
 import * as banners from '../functions/api/banners';
 import * as bookmarks from '../functions/api/bookmarks';
 import * as contact from '../functions/api/contact';
@@ -48,6 +49,12 @@ export interface Env {
 type Handler = (context: { request: Request; env: Env }) => Promise<Response>;
 const routes: Record<string, Record<string, Handler>> = {
   '/api/articles': { GET: articles.onRequestGet, POST: articles.onRequestPost, PATCH: articles.onRequestPatch, DELETE: articles.onRequestDelete },
+  '/api/article-comments': {
+    GET: articleComments.onRequestGet,
+    POST: articleComments.onRequestPost,
+    PATCH: articleComments.onRequestPatch,
+    DELETE: articleComments.onRequestDelete,
+  },
   '/api/banners': { GET: banners.onRequestGet, PUT: banners.onRequestPut },
   '/api/bookmarks': { GET: bookmarks.onRequestGet, POST: bookmarks.onRequestPost, DELETE: bookmarks.onRequestDelete },
   '/api/contact': { POST: contact.onRequestPost },

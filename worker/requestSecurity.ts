@@ -63,7 +63,7 @@ export async function secureApiRequest(request: Request, env: Env, path: string)
     const strings = ['email', 'name', 'topic', 'message', 'lang', 'action', 'firstName', 'turnstileToken', 'title', 'deck',
       'content', 'category', 'kicker', 'slug', 'authorName', 'authorBio', 'photoUrl', 'status', 'eventDate', 'eventLocation', 'eventUrl',
       'subject', 'html', 'text', 'testEmail', 'base64', 'mimeType', 'filename', 'userId', 'role', 'label', 'transferToUserId',
-      'location', 'background', 'availability', 'adminNotes'];
+      'location', 'background', 'availability', 'adminNotes', 'quote', 'quotePrefix', 'comment', 'parentId', 'commentId'];
     for (const field of strings) {
       if (body[field] !== undefined && typeof body[field] !== 'string') throw new RequestError(`Invalid ${field}.`, 400);
     }

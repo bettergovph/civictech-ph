@@ -1,5 +1,6 @@
 import { lookupAuthorAvatar, resolveAuthorAvatarMap } from '../_lib/authorAvatars';
 import { getClerkUser, verifyApiOrClerkRequest } from '../_lib/clerkAuth';
+import { countOpenComments, deleteArticleComments, ensureArticleCommentsTable } from './article-comments';
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
@@ -181,6 +182,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
 
   if (includeDrafts) {
     await ensureReviewColumns(env.DB);
+    await ensureArticleCommentsTable(env.DB);
     const user = await verifyApiOrClerkRequest(request, env);
     if (!user || (!canWrite(user.role) && !canReviewQueue(user.role))) {
       return json({ ok: false, error: 'Writer, reviewer, editor, or admin role required.' }, 403);
@@ -189,7 +191,9 @@ export async function onRequestGet({ request, env }: PagesContext) {
       ? env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                   body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
-                  event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
+                  event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
+                  (SELECT COUNT(*) FROM article_comments c
+                   WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
            FROM articles
            ORDER BY CASE status WHEN 'ready_to_publish' THEN 0 WHEN 'pending_review' THEN 1 WHEN 'draft' THEN 2 ELSE 3 END,
                     is_featured DESC, created_at DESC
@@ -198,7 +202,9 @@ export async function onRequestGet({ request, env }: PagesContext) {
       : env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                   body_en, body_fil, author_name, author_bio, photo_url, status, is_featured, is_long_read,
-                  event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
+                  event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
+                  (SELECT COUNT(*) FROM article_comments c
+                   WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
            FROM articles
            WHERE LOWER(author_email) = LOWER(?)
            ORDER BY CASE status WHEN 'draft' THEN 0 WHEN 'pending_review' THEN 1 WHEN 'ready_to_publish' THEN 2 ELSE 3 END,
@@ -418,6 +424,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     status?: ArticleStatus;
     reviewAction?: 'approve' | 'mark_ready' | 'request_changes';
     reviewNote?: string;
+    acknowledgeOpenComments?: boolean;
     isFeatured?: boolean;
     isLongRead?: boolean;
     updateAuthor?: boolean;
@@ -490,6 +497,17 @@ export async function onRequestPatch({ request, env }: PagesContext) {
         403
       );
     }
+    const openComments = await countOpenComments(env.DB, slug);
+    if (body.reviewAction !== 'request_changes' && openComments > 0 && body.acknowledgeOpenComments !== true) {
+      return json(
+        {
+          ok: false,
+          error: `This article still has ${openComments} unresolved review comment${openComments === 1 ? '' : 's'}. Resolve them first, or confirm to continue anyway.`,
+          openComments,
+        },
+        409
+      );
+    }
     const nextStatus: ArticleStatus =
       body.reviewAction === 'approve'
         ? 'published'
@@ -512,7 +530,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
       .bind(nextStatus, nextNote, reviewer, slug)
       .first<{ slug: string }>();
     if (!updated) return json({ ok: false, error: 'Article not found.' }, 404);
-    return json({ ok: true, slug, status: nextStatus, reviewNote: nextNote, reviewedBy: reviewer });
+    return json({ ok: true, slug, status: nextStatus, reviewNote: nextNote, reviewedBy: reviewer, openComments });
   }
 
   if (!canWrite(user.role)) {
@@ -649,5 +667,6 @@ export async function onRequestDelete({ request, env }: PagesContext) {
   }
 
   await env.DB.prepare('DELETE FROM articles WHERE slug = ?').bind(slug).run();
+  await deleteArticleComments(env.DB, slug);
   return json({ ok: true, deleted: slug });
 }

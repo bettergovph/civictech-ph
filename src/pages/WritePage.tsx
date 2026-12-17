@@ -7,6 +7,7 @@ import { DataBlockBuilderModal, type BuilderMode } from '../components/DataBlock
 import { FrontPageGeneratorModal } from '../components/FrontPageGeneratorModal';
 import { InlineImageModal } from '../components/InlineImageModal';
 import { MediaLibraryModal } from '../components/MediaLibraryModal';
+import { ReviewCommentsPanel } from '../components/ReviewCommentsPanel';
 import { RichBody } from '../components/RichBody';
 import { SeederPanel } from '../components/SeederPanel';
 import { SiteHeader } from '../components/SiteHeader';
@@ -39,6 +40,7 @@ interface D1ArticleRow {
   review_note?: string;
   reviewed_by?: string;
   reviewed_at?: string;
+  open_comments?: number;
   created_at: string;
 }
 
@@ -110,6 +112,8 @@ function WriteStudio({
     | null
   >(null);
   const [modalReviewNote, setModalReviewNote] = useState('');
+  const [acknowledgeOpenComments, setAcknowledgeOpenComments] = useState(false);
+  const [commentsSlug, setCommentsSlug] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [mediaOpen, setMediaOpen] = useState(false);
@@ -210,6 +214,17 @@ function WriteStudio({
   const canModerate = canReview || isReviewer;
   const canCreateOrEdit = canReview || role === 'writer';
   const isAllowed = canCreateOrEdit || isReviewer;
+  const commentsArticle = commentsSlug ? articles.find((a) => a.slug === commentsSlug) ?? null : null;
+  const editingOpenComments = Number(articles.find((a) => a.slug === editingSlug)?.open_comments ?? 0);
+  const confirmOpenComments =
+    confirmAction?.type === 'review'
+      ? Number(articles.find((a) => a.slug === confirmAction.slug)?.open_comments ?? 0)
+      : 0;
+  const confirmBlockedByComments =
+    confirmAction?.type === 'review' &&
+    confirmAction.action !== 'request_changes' &&
+    confirmOpenComments > 0 &&
+    !acknowledgeOpenComments;
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -331,6 +346,10 @@ function WriteStudio({
       });
     }
   }, [articles, handleSelectArticle, isEn]);
+
+  useEffect(() => {
+    setAcknowledgeOpenComments(false);
+  }, [confirmAction]);
 
   useEffect(() => {
     if (!confirmAction) return;
@@ -466,6 +485,7 @@ function WriteStudio({
           ...(action === 'request_changes' || (action === 'mark_ready' && note.trim())
             ? { reviewNote: note }
             : {}),
+          ...(action !== 'request_changes' && acknowledgeOpenComments ? { acknowledgeOpenComments: true } : {}),
         }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -843,6 +863,48 @@ function WriteStudio({
                   : `Hiniling na pagbabago mula kay ${activeReviewNote.by}`}
               </strong>
               <span>{activeReviewNote.note}</span>
+            </div>
+          )}
+
+          {editingOpenComments > 0 && editingSlug && (
+            <div
+              role="status"
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 10,
+                padding: '12px 16px',
+                border: '1px solid #F59E0B',
+                borderLeft: '4px solid #B45309',
+                background: '#FFFBEB',
+                color: '#78350F',
+                fontSize: 13,
+                lineHeight: 1.5,
+              }}
+            >
+              <span>
+                {isEn
+                  ? `${editingOpenComments} open review comment${editingOpenComments === 1 ? '' : 's'} on this article.`
+                  : `${editingOpenComments} bukas na komento sa artikulong ito.`}
+              </span>
+              <button
+                type="button"
+                onClick={() => setCommentsSlug(editingSlug)}
+                style={{
+                  minHeight: 32,
+                  padding: '0 12px',
+                  border: '1px solid #B45309',
+                  background: '#fff',
+                  color: '#92400E',
+                  fontWeight: 600,
+                  fontSize: 12,
+                  cursor: 'pointer',
+                }}
+              >
+                {isEn ? 'View comments' : 'Tingnan ang mga komento'}
+              </button>
             </div>
           )}
 
@@ -1855,6 +1917,24 @@ function WriteStudio({
                           {isEn ? 'Request Changes' : 'Ibalik sa Draft'}
                         </button>
                       )}
+                      {(art.status !== 'published' || Number(art.open_comments) > 0) && (
+                        <button
+                          type="button"
+                          onClick={() => setCommentsSlug(art.slug)}
+                          style={{
+                            padding: 0,
+                            border: 'none',
+                            background: 'transparent',
+                            color: Number(art.open_comments) > 0 ? '#B45309' : '#444',
+                            cursor: 'pointer',
+                            fontWeight: 600,
+                            fontSize: 12,
+                          }}
+                        >
+                          {isEn ? 'Comments' : 'Mga komento'}
+                          {Number(art.open_comments) > 0 ? ` (${art.open_comments})` : ''}
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => onOpenArticle(art.slug)}
@@ -1929,6 +2009,26 @@ function WriteStudio({
           }}
           onInsert={(md) => insertFormat(md, '', '')}
           onClose={() => setShowInlineImageModal(false)}
+        />
+      )}
+
+      {commentsArticle && (
+        <ReviewCommentsPanel
+          lang={lang}
+          article={{
+            slug: commentsArticle.slug,
+            title: commentsArticle.title_en,
+            body: commentsArticle.body_en,
+            status: commentsArticle.status,
+          }}
+          currentUserId={user?.id || ''}
+          isAdmin={role === 'admin'}
+          canStartComments={canModerate}
+          getToken={getToken}
+          onClose={(changed) => {
+            setCommentsSlug(null);
+            if (changed) void loadArticles();
+          }}
         />
       )}
 
@@ -2092,6 +2192,51 @@ function WriteStudio({
                 <p style={{ margin: '0 0 10px', color: '#111', fontWeight: 600 }}>
                   {confirmAction.title}
                 </p>
+                {confirmOpenComments > 0 && confirmAction.action !== 'request_changes' && (
+                  <div
+                    role="alert"
+                    style={{
+                      margin: '0 0 12px',
+                      padding: '10px 12px',
+                      border: '1px solid #F59E0B',
+                      borderLeft: '4px solid #B45309',
+                      background: '#FFFBEB',
+                      color: '#78350F',
+                      fontSize: 13,
+                    }}
+                  >
+                    <p style={{ margin: '0 0 8px' }}>
+                      {isEn
+                        ? `This article still has ${confirmOpenComments} unresolved review comment${confirmOpenComments === 1 ? '' : 's'}.`
+                        : `May ${confirmOpenComments} pang hindi naresolbang komento ang artikulong ito.`}{' '}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCommentsSlug(confirmAction.slug);
+                          setConfirmAction(null);
+                        }}
+                        style={{ padding: 0, border: 'none', background: 'transparent', color: '#92400E', fontWeight: 700, fontSize: 13, textDecoration: 'underline', cursor: 'pointer' }}
+                      >
+                        {isEn ? 'View comments' : 'Tingnan'}
+                      </button>
+                    </p>
+                    <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 600, cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        checked={acknowledgeOpenComments}
+                        onChange={(e) => setAcknowledgeOpenComments(e.target.checked)}
+                      />
+                      {isEn ? 'Continue anyway' : 'Ituloy pa rin'}
+                    </label>
+                  </div>
+                )}
+                {confirmOpenComments > 0 && confirmAction.action === 'request_changes' && (
+                  <p style={{ margin: '0 0 10px', fontSize: 13, color: '#78350F' }}>
+                    {isEn
+                      ? `The writer will see ${confirmOpenComments} open review comment${confirmOpenComments === 1 ? '' : 's'} alongside your note.`
+                      : `Makikita ng may-akda ang ${confirmOpenComments} bukas na komento kasama ng iyong tala.`}
+                  </p>
+                )}
                 {confirmAction.action === 'request_changes' || confirmAction.action === 'mark_ready' ? (
                   <div>
                     <label htmlFor="modal-review-note" style={labelStyle}>
@@ -2169,7 +2314,7 @@ function WriteStudio({
               </button>
               <button
                 type="button"
-                disabled={saving || Boolean(deletingSlug) || Boolean(reviewingSlug)}
+                disabled={saving || Boolean(deletingSlug) || Boolean(reviewingSlug) || confirmBlockedByComments}
                 onClick={() => {
                   if (confirmAction.type === 'delete') {
                     void executeDelete(confirmAction.slug);
@@ -2197,8 +2342,8 @@ function WriteStudio({
                   fontFamily: 'inherit',
                   fontSize: 13,
                   fontWeight: 600,
-                  cursor: saving || deletingSlug || reviewingSlug ? 'wait' : 'pointer',
-                  opacity: saving || deletingSlug || reviewingSlug ? 0.7 : 1,
+                  cursor: saving || deletingSlug || reviewingSlug ? 'wait' : confirmBlockedByComments ? 'not-allowed' : 'pointer',
+                  opacity: saving || deletingSlug || reviewingSlug ? 0.7 : confirmBlockedByComments ? 0.45 : 1,
                 }}
               >
                 {confirmAction.type === 'delete'
