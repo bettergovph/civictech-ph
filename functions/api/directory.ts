@@ -385,8 +385,9 @@ export async function handleDirectoryPost(
   const user = await verifyUser(request, env);
   const isPrivileged = Boolean(user && (user.role === 'admin' || user.role === 'editor'));
 
-  // Public (unauthenticated) submissions must pass Turnstile when configured.
-  if (!user && env.TURNSTILE_SECRET_KEY) {
+  // Public (unauthenticated) submissions must always pass Turnstile; verifyTurnstile
+  // fails closed when the secret is missing, so a misconfigured deploy rejects them.
+  if (!user) {
     const okTurnstile = await verifyTurnstile(request, body.turnstileToken, env, 'directory_submit');
     if (!okTurnstile) {
       return json({ ok: false, error: 'Please complete the verification check and try again.' }, 400);

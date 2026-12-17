@@ -40,7 +40,7 @@ export async function secureApiRequest(request: Request, env: Env, path: string)
   if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) return request;
   const publicForm =
     ['/api/contact', '/api/newsletter'].includes(path) ||
-    (path === '/api/volunteers' && request.method === 'POST');
+    (['/api/volunteers', '/api/directory'].includes(path) && request.method === 'POST');
   const signedLink = ['/api/newsletter/unsubscribe', '/api/newsletter/confirm'].includes(path);
   let user: VerifiedClerkUser | null = null;
   if (!publicForm && !signedLink) {

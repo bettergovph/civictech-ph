@@ -36,8 +36,13 @@ test('GET /api/directory includes newly added budget transparency CSOs', async (
   }
 });
 
-test('public submissions & change requests require admin approval, while admin and editor can CRUD directly', async () => {
+test('public submissions & change requests require admin approval, while admin and editor can CRUD directly', async (t) => {
   const platform = await getPlatformProxy<Env>();
+  const env = { ...platform.env, TURNSTILE_SECRET_KEY: 'turnstile-test', SITE_URL: 'https://civictech.ph' };
+  t.mock.method(globalThis, 'fetch', async (url: string) => {
+    assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    return Response.json({ success: true, hostname: 'civictech.ph', action: 'directory_submit' });
+  });
   try {
     await platform.env.DB.prepare("DELETE FROM directory_entries WHERE slug IN ('open-budget-watch-ph', 'direct-editor-tool')").run().catch(() => {});
     await platform.env.DB.prepare("DELETE FROM directory_submissions WHERE target_slug IN ('open-budget-watch-ph', 'direct-editor-tool')").run().catch(() => {});
@@ -47,6 +52,7 @@ test('public submissions & change requests require admin approval, while admin a
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          turnstileToken: 'test-token',
           action: 'create',
           kind: 'cso',
           title: 'Open Budget Watch PH',
@@ -56,7 +62,7 @@ test('public submissions & change requests require admin approval, while admin a
           website: 'https://openbudgetwatch.ph',
         }),
       }),
-      platform.env,
+      env,
       anonUser
     );
     assert.equal(subRes.status, 201);
@@ -76,7 +82,7 @@ test('public submissions & change requests require admin approval, while admin a
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ submissionId: subBody.submissionId, decision: 'approve' }),
       }),
-      platform.env,
+      env,
       editorUser
     );
     assert.equal(editorApprove.status, 403);
@@ -87,7 +93,7 @@ test('public submissions & change requests require admin approval, while admin a
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ submissionId: subBody.submissionId, decision: 'approve' }),
       }),
-      platform.env,
+      env,
       adminUser
     );
     assert.equal(adminApprove.status, 200);
@@ -103,13 +109,14 @@ test('public submissions & change requests require admin approval, while admin a
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          turnstileToken: 'test-token',
           action: 'update',
           targetSlug: 'open-budget-watch-ph',
           summary: 'Updated summary after launch.',
           changeNote: 'Launched v1',
         }),
       }),
-      platform.env,
+      env,
       anonUser
     );
     assert.equal(changeRes.status, 201);
@@ -122,7 +129,7 @@ test('public submissions & change requests require admin approval, while admin a
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ submissionId: changeBody.submissionId, decision: 'approve' }),
       }),
-      platform.env,
+      env,
       adminUser
     );
     assert.equal(approveChange.status, 200);
@@ -141,7 +148,7 @@ test('public submissions & change requests require admin approval, while admin a
           sectors: ['Government Services'],
         }),
       }),
-      platform.env,
+      env,
       editorUser
     );
     assert.equal(editorCreate.status, 201);
@@ -154,7 +161,7 @@ test('public submissions & change requests require admin approval, while admin a
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug: 'direct-editor-tool', status: 'stable' }),
       }),
-      platform.env,
+      env,
       editorUser
     );
     assert.equal(editorEdit.status, 200);
@@ -162,14 +169,14 @@ test('public submissions & change requests require admin approval, while admin a
     // Writer cannot directly edit or delete
     const writerDelete = await handleDirectoryDelete(
       new Request('https://civictech.ph/api/directory?slug=direct-editor-tool', { method: 'DELETE' }),
-      platform.env,
+      env,
       writerUser
     );
     assert.equal(writerDelete.status, 403);
 
     const editorDelete = await handleDirectoryDelete(
       new Request('https://civictech.ph/api/directory?slug=direct-editor-tool', { method: 'DELETE' }),
-      platform.env,
+      env,
       editorUser
     );
     assert.equal(editorDelete.status, 200);
