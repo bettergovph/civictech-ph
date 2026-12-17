@@ -942,13 +942,7 @@ function WriteStudio({
                 : 'Ang pag-edit sa nai-publish nang artikulo ay dadaan muna sa review ng editor o admin bago muling ma-publish.'}
             </div>
           )}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
-              gap: 16,
-            }}
-          >
+          <div className="write-two-col">
             <div>
               <label htmlFor="write-category" style={labelStyle}>
                 {isEn ? 'Category' : 'Kategorya'}
@@ -994,13 +988,7 @@ function WriteStudio({
             </div>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
-              gap: 16,
-            }}
-          >
+          <div className="write-two-col">
             <div>
               <label htmlFor="write-kicker" style={labelStyle}>
                 {isEn ? 'Kicker / Label' : 'Kicker / Label'}
@@ -1025,7 +1013,7 @@ function WriteStudio({
                     ? 'Cover photo URL'
                     : 'URL ng larawan'}
               </label>
-              <div style={{ display: 'flex', gap: 8, alignItems: 'stretch' }}>
+              <div className="write-photo-row">
                 <input
                   id="write-photo"
                   type={category === 'videos' ? 'url' : 'text'}
@@ -1109,13 +1097,7 @@ function WriteStudio({
             </div>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))',
-              gap: 16,
-            }}
-          >
+          <div className="write-two-col">
             <div>
               <label htmlFor="write-slug" style={labelStyle}>
                 {editingSlug

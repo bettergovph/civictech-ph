@@ -2378,6 +2378,41 @@ a:hover .ph--photo img {
   border: 1px solid #111;
 }
 
+.write-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+}
+
+.write-two-col > div {
+  min-width: 0;
+}
+
+.write-photo-row {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+
+@media (max-width: 640px) {
+  .write-two-col {
+    grid-template-columns: 1fr !important;
+    gap: 14px;
+  }
+
+  .write-photo-row {
+    flex-wrap: wrap;
+  }
+
+  .write-photo-row > input {
+    flex: 1 1 100% !important;
+  }
+
+  .write-photo-row > button {
+    flex: 1 1 0;
+  }
+}
+
 @media (max-width: 859px) {
   .write-tabs {
     display: grid;
