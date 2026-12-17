@@ -301,6 +301,7 @@ function WriteStudio({
 
   const handleSelectArticle = useCallback((art: D1ArticleRow) => {
     setEditingSlug(art.slug);
+    setCustomSlug(art.slug);
     setEditingOriginalStatus(art.status);
     setOriginalAuthorName(art.author_name || '');
     setUpdateAuthor(false);
@@ -393,6 +394,7 @@ function WriteStudio({
         },
         body: JSON.stringify({
           slug: editingSlug ?? (customSlug.trim() || undefined),
+          ...(editingSlug ? { newSlug: customSlug.trim() || editingSlug } : {}),
           category,
           kicker,
           title,
@@ -447,6 +449,15 @@ function WriteStudio({
       });
       if (status !== 'draft') {
         setActiveReviewNote(null);
+      }
+      if (editingSlug && data.slug) {
+        setEditingSlug(data.slug);
+        setCustomSlug(data.slug);
+        const currentUrl = new URL(window.location.href);
+        if (currentUrl.searchParams.has('edit') && currentUrl.searchParams.get('edit') !== data.slug) {
+          currentUrl.searchParams.set('edit', data.slug);
+          window.history.replaceState(null, '', currentUrl.toString());
+        }
       }
       clearCachedD1Articles();
       await loadArticles();
@@ -1163,51 +1174,49 @@ function WriteStudio({
 
           <div>
             <label htmlFor="write-slug" style={labelStyle}>
-              {isEn ? 'URL Slug (optional)' : 'URL Slug (opsyonal)'}
+              {editingSlug
+                ? isEn
+                  ? 'URL Slug'
+                  : 'URL Slug'
+                : isEn
+                  ? 'URL Slug (optional)'
+                  : 'URL Slug (opsyonal)'}
             </label>
-            {editingSlug ? (
-              <p
-                style={{
-                  margin: 0,
-                  padding: '10px 12px',
-                  border: '1px solid #E5E5E5',
-                  background: '#FAFAFA',
-                  fontSize: 13,
-                  color: '#555',
-                  wordBreak: 'break-all',
-                }}
-              >
-                <code>/article/{editingSlug}</code>
-              </p>
-            ) : (
-              <>
-                <input
-                  id="write-slug"
-                  type="text"
-                  value={customSlug}
-                  onChange={(e) => setCustomSlug(e.target.value)}
-                  placeholder={
-                    isEn
-                      ? 'e.g. 2027-national-budget-cuts (leave blank to auto-generate from headline)'
-                      : 'hal. 2027-national-budget-cuts (iwanang blangko para awtomatikong gawin)'
-                  }
-                  style={inputStyle}
-                />
+            <input
+              id="write-slug"
+              type="text"
+              value={customSlug}
+              onChange={(e) => setCustomSlug(e.target.value)}
+              placeholder={
+                isEn
+                  ? 'e.g. 2027-national-budget-cuts (leave blank to auto-generate from headline)'
+                  : 'hal. 2027-national-budget-cuts (iwanang blangko para awtomatikong gawin)'
+              }
+              style={inputStyle}
+            />
+            {(() => {
+              const previewSlug =
+                (customSlug.trim() || (editingSlug ? editingSlug : title.trim()) || 'your-article-slug')
+                  .normalize('NFKD')
+                  .replace(/[\u0300-\u036f]/g, '')
+                  .toLowerCase()
+                  .replace(/[^a-z0-9]+/g, '-')
+                  .replace(/^-+|-+$/g, '')
+                  .slice(0, 72) || 'story';
+              return (
                 <p style={{ margin: '5px 0 0', fontSize: 12, color: '#666', wordBreak: 'break-all' }}>
                   {isEn ? 'Preview:' : 'Silip:'}{' '}
-                  <code>
-                    /article/
-                    {(customSlug.trim() || title.trim() || 'your-article-slug')
-                      .normalize('NFKD')
-                      .replace(/[\u0300-\u036f]/g, '')
-                      .toLowerCase()
-                      .replace(/[^a-z0-9]+/g, '-')
-                      .replace(/^-+|-+$/g, '')
-                      .slice(0, 72) || 'story'}
-                  </code>
+                  <code>/article/{previewSlug}</code>
+                  {editingSlug && previewSlug !== editingSlug && (
+                    <span style={{ display: 'block', marginTop: 3, color: '#0A44BD' }}>
+                      {isEn
+                        ? `Saving will redirect /article/${editingSlug} → /article/${previewSlug} (301).`
+                        : `Kapag na-save, ire-redirect ang /article/${editingSlug} → /article/${previewSlug} (301).`}
+                    </span>
+                  )}
                 </p>
-              </>
-            )}
+              );
+            })()}
           </div>
 
           <div>

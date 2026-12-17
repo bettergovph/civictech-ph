@@ -122,3 +122,12 @@ CREATE TABLE IF NOT EXISTS article_comments (
 
 CREATE INDEX IF NOT EXISTS idx_article_comments_slug_created
   ON article_comments (article_slug, created_at);
+
+CREATE TABLE IF NOT EXISTS article_redirects (
+  old_slug TEXT PRIMARY KEY,
+  new_slug TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_article_redirects_new_slug
+  ON article_redirects (new_slug);
