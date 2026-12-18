@@ -26,6 +26,7 @@ export function InlineImageModal({
 }: InlineImageModalProps) {
   const isEn = lang === 'en';
   const [caption, setCaption] = useState('');
+  const [watermark, setWatermark] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export function InlineImageModal({
     setUploadNote(null);
     setUploading(true);
     try {
-      const optimized = await optimizeImageToWebp(file);
+      const optimized = await optimizeImageToWebp(file, { watermark });
       const token = await getToken();
       const form = new FormData();
       form.set('file', optimized.blob, `inline.${optimized.ext}`);
@@ -216,6 +217,26 @@ export function InlineImageModal({
                 {isEn ? 'Media library' : 'Media library'}
               </button>
             </div>
+            <label
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                marginTop: 8,
+                fontSize: 12,
+                color: '#444',
+                cursor: 'pointer',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={watermark}
+                onChange={(e) => setWatermark(e.target.checked)}
+              />
+              {isEn
+                ? 'Watermark with CivicTech logo (75%)'
+                : 'Lagyan ng CivicTech logo watermark (75%)'}
+            </label>
             {uploadNote && (
               <p style={{ margin: '6px 0 0', fontSize: 12, color: '#0A6E3A', fontWeight: 600 }}>
                 {uploadNote}
