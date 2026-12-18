@@ -152,6 +152,7 @@ export function ArticlePage({
   const [readProgress, setReadProgress] = useState(0);
   const [copied, setCopied] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
+  const [detectedPortrait, setDetectedPortrait] = useState(false);
 
   useEffect(() => {
     let ignore = false;
@@ -211,6 +212,7 @@ export function ArticlePage({
 
   useEffect(() => {
     setAvatarError(false);
+    setDetectedPortrait(false);
   }, [articleSlug, article?.authorAvatar]);
 
   useEffect(() => {
@@ -448,16 +450,28 @@ export function ArticlePage({
       </nav>
     );
 
+  const parsedVideo = parseVideoEmbed(article.photoUrl);
+  const isVideoEntry = article.category === 'videos' && Boolean(parsedVideo);
+  const isPortraitVideo =
+    isVideoEntry &&
+    (article.videoAspect === '9:16' ||
+      (article.videoAspect !== '16:9' && (Boolean(parsedVideo?.isPortrait) || detectedPortrait)));
+
   const heroMedia = (() => {
-    const video = parseVideoEmbed(article.photoUrl);
+    const video = parsedVideo;
     if (video?.provider === 'direct') {
       return (
         <video
           controls
           playsInline
           preload="metadata"
+          poster={article.videoPoster || undefined}
           src={video.embedUrl}
-          style={{ width: '100%', height: '100%', display: 'block', background: '#000' }}
+          onLoadedMetadata={(e) => {
+            const el = e.currentTarget;
+            if (el.videoHeight > el.videoWidth) setDetectedPortrait(true);
+          }}
+          style={{ width: '100%', height: '100%', display: 'block', background: '#000', objectFit: 'contain' }}
         />
       );
     }
@@ -472,7 +486,7 @@ export function ArticlePage({
         />
       );
     }
-    return <img src={resolveArticleImage(article.photoUrl, article.slug)} alt={article.photoLabel[lang]} />;
+    return <img src={resolveArticleImage(article.photoUrl, article.slug, article.videoPoster)} alt={article.photoLabel[lang]} />;
   })();
 
   const showsBudgetCta = isLead || article.category === 'budget';
@@ -552,6 +566,164 @@ export function ArticlePage({
                     : 'PREVIEW NG EDITOR · DRAFT — Hindi pa naka-publish.'}
             </div>
           )}
+          {isVideoEntry ? (
+            <div className={`video-watch ${isPortraitVideo ? 'video-watch--portrait' : 'video-watch--widescreen'}`}>
+              {isPortraitVideo ? (
+                <div className="video-portrait-grid">
+                  <div className="video-stage video-stage--portrait">
+                    <div className="video-frame video-frame--portrait">{heroMedia}</div>
+                  </div>
+                  <div className="video-portrait-info">
+                    <p className="article-kicker">{article.kicker[lang]}</p>
+                    <h1 className="article-title">{article.title[lang]}</h1>
+                    <p className="article-deck">{article.deck[lang]}</p>
+                    <div className="article-byline">
+                      <div className="article-byline-meta">
+                        <span className="article-avatar" aria-hidden="true">
+                          {article.authorAvatar && !avatarError ? (
+                            <img src={article.authorAvatar} alt="" onError={() => setAvatarError(true)} />
+                          ) : (
+                            authorInitials || 'CT'
+                          )}
+                        </span>
+                        <div>
+                          <p className="article-byline-author">
+                            {t.home.byWord}{' '}
+                            <a href={`/author/${authorSlug}`} onClick={handleAuthorClick}>
+                              {article.author[lang]}
+                            </a>
+                          </p>
+                          <p className="article-byline-date">{article.date[lang]}</p>
+                        </div>
+                      </div>
+                      <div className="article-byline-actions">
+                        {HAS_CLERK && <AdminArticleEditButton slug={article.slug} lang={lang} />}
+                        {renderShare('inline')}
+                      </div>
+                    </div>
+                    {article.body[lang].some((b) => b.trim()) && (
+                      <div className="video-notes">
+                        <RichBody blocks={article.body[lang]} />
+                      </div>
+                    )}
+                    {sameCategory.length > 0 && (
+                      <section className="video-up-next" aria-labelledby="video-up-next-heading">
+                        <h2 id="video-up-next-heading" className="article-rail-heading">
+                          {lang === 'en' ? 'More videos' : 'Iba pang video'}
+                        </h2>
+                        <ol className="article-latest-list">
+                          {sameCategory.slice(0, 3).map((story) => (
+                            <li key={story.slug}>
+                              <a
+                                href={`/article/${story.slug}`}
+                                onClick={handleArticleClick(story.slug)}
+                                className="article-latest-item story-card"
+                              >
+                                <span className="article-latest-text">
+                                  <span className="article-latest-kicker">{story.kicker[lang]}</span>
+                                  <span className="article-latest-title story-title">{story.title[lang]}</span>
+                                  <span className="article-latest-date">{story.date[lang]}</span>
+                                </span>
+                                <span className="ph ph--photo article-latest-thumb">
+                                  <img
+                                    src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
+                                    alt=""
+                                    loading="lazy"
+                                    onError={handleVideoThumbError}
+                                  />
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ol>
+                      </section>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="video-stage video-stage--widescreen">
+                    <div className="video-frame video-frame--widescreen">{heroMedia}</div>
+                  </div>
+                  <header className="video-header">
+                    <p className="article-kicker">{article.kicker[lang]}</p>
+                    <h1 className="article-title">{article.title[lang]}</h1>
+                    <p className="article-deck">{article.deck[lang]}</p>
+                    <div className="article-byline">
+                      <div className="article-byline-meta">
+                        <span className="article-avatar" aria-hidden="true">
+                          {article.authorAvatar && !avatarError ? (
+                            <img src={article.authorAvatar} alt="" onError={() => setAvatarError(true)} />
+                          ) : (
+                            authorInitials || 'CT'
+                          )}
+                        </span>
+                        <div>
+                          <p className="article-byline-author">
+                            {t.home.byWord}{' '}
+                            <a href={`/author/${authorSlug}`} onClick={handleAuthorClick}>
+                              {article.author[lang]}
+                            </a>
+                          </p>
+                          <p className="article-byline-date">{article.date[lang]}</p>
+                        </div>
+                      </div>
+                      <div className="article-byline-actions">
+                        {HAS_CLERK && <AdminArticleEditButton slug={article.slug} lang={lang} />}
+                        {renderShare('inline')}
+                      </div>
+                    </div>
+                  </header>
+                  {(article.body[lang].some((b) => b.trim()) || sameCategory.length > 0) && (
+                    <div className="video-body-grid">
+                      {article.body[lang].some((b) => b.trim()) ? (
+                        <div className="article-main">
+                          <RichBody blocks={article.body[lang]} />
+                        </div>
+                      ) : (
+                        <div />
+                      )}
+                      {sameCategory.length > 0 && (
+                        <aside className="article-rail article-rail--end">
+                          <section className="article-latest" aria-labelledby="video-more-heading">
+                            <h2 id="video-more-heading" className="article-rail-heading">
+                              {lang === 'en' ? 'More videos' : 'Iba pang video'}
+                            </h2>
+                            <ol className="article-latest-list">
+                              {sameCategory.slice(0, 4).map((story) => (
+                                <li key={story.slug}>
+                                  <a
+                                    href={`/article/${story.slug}`}
+                                    onClick={handleArticleClick(story.slug)}
+                                    className="article-latest-item story-card"
+                                  >
+                                    <span className="article-latest-text">
+                                      <span className="article-latest-kicker">{story.kicker[lang]}</span>
+                                      <span className="article-latest-title story-title">{story.title[lang]}</span>
+                                      <span className="article-latest-date">{story.date[lang]}</span>
+                                    </span>
+                                    <span className="ph ph--photo article-latest-thumb">
+                                      <img
+                                        src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
+                                        alt=""
+                                        loading="lazy"
+                                        onError={handleVideoThumbError}
+                                      />
+                                    </span>
+                                  </a>
+                                </li>
+                              ))}
+                            </ol>
+                          </section>
+                        </aside>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          ) : (
+          <>
           {/* Hero: headline block beside 16:9 media on wide screens, stacked below 1100px */}
           <header className="article-hero">
             <div className="article-hero-text">
@@ -829,6 +1001,8 @@ export function ArticlePage({
               </div>
             </aside>
           </div>
+          </>
+          )}
         </article>
 
         {/* Related stories: full container width, 4 across on desktop */}

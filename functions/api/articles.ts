@@ -106,6 +106,8 @@ export async function ensureReviewColumns(db: D1Database) {
     "ALTER TABLE articles ADD COLUMN reviewed_by TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN reviewed_at TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN photo_caption TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE articles ADD COLUMN video_aspect TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE articles ADD COLUMN video_poster TEXT NOT NULL DEFAULT ''",
   ]) {
     try {
       await db.prepare(sql).run();
@@ -148,7 +150,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
   if (slug) {
     await ensureReviewColumns(env.DB);
     const selectSingleSql = `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-              body_en, body_fil, author_name, author_bio, photo_url, photo_caption, status, is_featured, is_long_read,
+              body_en, body_fil, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
               event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
        FROM articles
        WHERE slug = ?`;
@@ -195,7 +197,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
     const stmt = canReviewQueue(user.role)
       ? env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                  body_en, body_fil, author_name, author_bio, photo_url, photo_caption, status, is_featured, is_long_read,
+                  body_en, body_fil, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
                   (SELECT COUNT(*) FROM article_comments c
                    WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
@@ -206,7 +208,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
         )
       : env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                  body_en, body_fil, author_name, author_bio, photo_url, photo_caption, status, is_featured, is_long_read,
+                  body_en, body_fil, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
                   (SELECT COUNT(*) FROM article_comments c
                    WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
@@ -231,7 +233,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
   const stmt = category
     ? env.DB.prepare(
         `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                body_en, body_fil, author_name, author_bio, photo_url, photo_caption, status, is_featured, is_long_read,
+                body_en, body_fil, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
                 event_date, event_location, event_url, created_at
          FROM articles
          WHERE status = 'published' AND category = ?
@@ -240,7 +242,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
       ).bind(category)
     : env.DB.prepare(
         `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                body_en, body_fil, author_name, author_bio, photo_url, photo_caption, status, is_featured, is_long_read,
+                body_en, body_fil, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
                 event_date, event_location, event_url, created_at
          FROM articles
          WHERE status = 'published'
@@ -286,6 +288,8 @@ export async function onRequestPost({ request, env }: PagesContext) {
     authorName?: string;
     photoUrl?: string;
     photoCaption?: string;
+    videoAspect?: string;
+    videoPoster?: string;
     status?: 'published' | 'draft';
   };
   try {
@@ -336,6 +340,8 @@ export async function onRequestPost({ request, env }: PagesContext) {
   const authorBio = String((body as { authorBio?: string }).authorBio || '').trim();
   const photoUrl = (body.photoUrl || '/images/congress-session.jpg').trim();
   const photoCaption = String(body.photoCaption || '').trim().slice(0, 300);
+  const videoAspect = body.videoAspect === '9:16' || body.videoAspect === '16:9' ? body.videoAspect : '';
+  const videoPoster = String(body.videoPoster || '').trim().slice(0, 500);
   const statusCheck = resolveWritableStatus(body.status, user.role);
   if (!statusCheck.ok) {
     return json({ ok: false, error: statusCheck.error }, 403);
@@ -353,8 +359,8 @@ export async function onRequestPost({ request, env }: PagesContext) {
     return json({ ok: false, error: 'Event URL must start with http:// or https://.' }, 400);
   }
 
-  if (!title || !deck || !content) {
-    return json({ ok: false, error: 'Title, deck, and article body are required.' }, 400);
+  if (!title || !deck || (category !== 'videos' && !content)) {
+    return json({ ok: false, error: category === 'videos' ? 'Title and deck are required.' : 'Title, deck, and article body are required.' }, 400);
   }
 
   try {
@@ -374,9 +380,9 @@ export async function onRequestPost({ request, env }: PagesContext) {
     await env.DB.prepare(
       `INSERT INTO articles (
          slug, category, kicker_en, kicker_fil, title_en, title_fil,
-         deck_en, deck_fil, body_en, body_fil, author_name, author_email, author_bio, photo_url, photo_caption, status,
+         deck_en, deck_fil, body_en, body_fil, author_name, author_email, author_bio, photo_url, photo_caption, video_aspect, video_poster, status,
          is_featured, is_long_read, event_date, event_location, event_url
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         slug,
@@ -394,6 +400,8 @@ export async function onRequestPost({ request, env }: PagesContext) {
         authorBio,
         photoUrl,
         photoCaption,
+        videoAspect,
+        videoPoster,
         status,
         isFeatured ? 1 : 0,
         isLongRead ? 1 : 0,
@@ -433,6 +441,8 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     content?: string;
     photoUrl?: string;
     photoCaption?: string;
+    videoAspect?: string;
+    videoPoster?: string;
     status?: ArticleStatus;
     reviewAction?: 'approve' | 'mark_ready' | 'request_changes';
     reviewNote?: string;
@@ -556,6 +566,8 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   const content = (body.content || '').trim();
   const photoUrl = (body.photoUrl || '/images/congress-session.jpg').trim();
   const photoCaption = String(body.photoCaption || '').trim().slice(0, 300);
+  const videoAspect = body.videoAspect === '9:16' || body.videoAspect === '16:9' ? body.videoAspect : '';
+  const videoPoster = String(body.videoPoster || '').trim().slice(0, 500);
   const statusCheck = resolveWritableStatus(body.status, user.role);
   if (!statusCheck.ok) {
     return json({ ok: false, error: statusCheck.error }, 403);
@@ -579,8 +591,8 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   const eventUrl = typeof body.eventUrl === 'string' ? body.eventUrl.trim() : '';
   const kicker = (body.kicker || category.replace(/-/g, ' ')).trim();
 
-  if (!slug || !title || !deck || !content) {
-    return json({ ok: false, error: 'Slug, title, deck, and body are required.' }, 400);
+  if (!slug || !title || !deck || (category !== 'videos' && !content)) {
+    return json({ ok: false, error: category === 'videos' ? 'Slug, title, and deck are required.' : 'Slug, title, deck, and body are required.' }, 400);
   }
 
   if (eventUrl && !/^https?:\/\//i.test(eventUrl)) {
@@ -639,6 +651,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     `UPDATE articles
      SET slug = ?, category = ?, kicker_en = ?, kicker_fil = ?, title_en = ?, title_fil = ?,
          deck_en = ?, deck_fil = ?, body_en = ?, body_fil = ?, photo_url = ?, photo_caption = ?,
+         video_aspect = ?, video_poster = ?,
          status = ?, is_featured = ?, is_long_read = ?,
          event_date = ?, event_location = ?, event_url = ?,
          review_note = COALESCE(?, review_note),
@@ -662,6 +675,8 @@ export async function onRequestPatch({ request, env }: PagesContext) {
       content,
       photoUrl,
       photoCaption,
+      videoAspect,
+      videoPoster,
       status,
       isFeatured ? 1 : 0,
       isLongRead ? 1 : 0,

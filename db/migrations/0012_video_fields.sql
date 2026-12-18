@@ -1,0 +1,2 @@
+ALTER TABLE articles ADD COLUMN video_aspect TEXT NOT NULL DEFAULT '';
+ALTER TABLE articles ADD COLUMN video_poster TEXT NOT NULL DEFAULT '';

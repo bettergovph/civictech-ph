@@ -491,7 +491,7 @@ export function HomePage({
                       style={{ aspectRatio: '16 / 9', position: 'relative' }}
                     >
                       <img
-                        src={resolveArticleImage(story.photoUrl, story.slug)}
+                        src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                         alt={story.title[lang]}
                         loading="lazy"
                         onError={handleVideoThumbError}
