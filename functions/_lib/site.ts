@@ -50,8 +50,18 @@ export function isoDate(value: string | null | undefined): string | undefined {
 const DIRECT_VIDEO_RE = /\.(mp4|webm|ogg|mov)(\?.*)?$/i;
 const FALLBACK_IMAGE = '/images/congress-session.jpg';
 
-/** Absolute image URL for an article's cover, using the YouTube thumbnail for video covers. */
-export function resolveArticleImage(rawPhoto: string | null | undefined, origin: string): string {
+/** Absolute image URL for an article's cover, preferring an uploaded video poster or YouTube thumbnail. */
+export function resolveArticleImage(
+  rawPhoto: string | null | undefined,
+  origin: string,
+  rawVideoPoster?: string | null
+): string {
+  const poster = (rawVideoPoster || '').trim();
+  if (poster) {
+    if (/^https?:\/\//i.test(poster)) return poster;
+    return `${origin}${poster.startsWith('/') ? poster : `/${poster}`}`;
+  }
+
   const trimmed = (rawPhoto || FALLBACK_IMAGE).trim();
   try {
     const parsed = new URL(trimmed);
@@ -76,6 +86,9 @@ export function resolveArticleImage(rawPhoto: string | null | undefined, origin:
     if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return trimmed;
   } catch {
     // Relative path: resolved against the site origin below.
+  }
+  if (DIRECT_VIDEO_RE.test(trimmed)) {
+    return `${origin}${FALLBACK_IMAGE}`;
   }
   return `${origin}${trimmed.startsWith('/') ? trimmed : `/${trimmed}`}`;
 }

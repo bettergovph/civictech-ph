@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { getPlatformProxy } from 'wrangler';
 import worker, { type Env } from '../worker/index';
 import { parseVideoEmbed } from '../src/data/videoEmbed';
+import { resolveArticleImage as resolveSeoImage } from '../functions/_lib/site';
 
 function b64url(input: Uint8Array | string): string {
   const buf = typeof input === 'string' ? Buffer.from(input, 'utf8') : Buffer.from(input);
@@ -154,6 +155,15 @@ test('video upload streams to R2, serves 206 Range, and articles persist video_a
     assert.equal(getJson.article.video_aspect, '9:16');
     assert.equal(getJson.article.video_poster, '/media/images/poster.webp');
     assert.equal(getJson.article.photo_url, uploadJson.url);
+
+    assert.equal(
+      resolveSeoImage(getJson.article.photo_url, 'https://civictech.test', getJson.article.video_poster),
+      'https://civictech.test/media/images/poster.webp'
+    );
+    assert.equal(
+      resolveSeoImage('/media/videos/clip.mp4', 'https://civictech.test', ''),
+      'https://civictech.test/images/congress-session.jpg'
+    );
   } finally {
     await platform.dispose();
   }

@@ -280,7 +280,7 @@ export function SiteHeader({
   const [searchOpen, setSearchOpen] = useState(false);
 
   const isArticleSubActive = Boolean(
-    window.location.pathname.startsWith('/article/') ||
+    (window.location.pathname.startsWith('/article/') && activeCategory !== 'videos' && activeCategory !== 'events') ||
     (activeCategory && ARTICLE_SUBCATEGORIES.includes(activeCategory))
   );
 

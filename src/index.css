@@ -2736,6 +2736,10 @@ a:hover .ph--photo img {
   max-width: none;
 }
 
+.video-watch--widescreen .article-title {
+  text-wrap: normal;
+}
+
 .video-body-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
