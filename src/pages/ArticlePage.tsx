@@ -10,6 +10,7 @@ import {
   type CategorySlug,
 } from '../data/articles';
 import { handleVideoThumbError, parseVideoEmbed, resolveArticleImage } from '../data/videoEmbed';
+import { WATERMARK_SVG_URI } from '../lib/imageToWebp';
 import {
   mapD1RowToArticle,
   readCachedD1Articles,
@@ -461,17 +462,25 @@ export function ArticlePage({
     const video = parsedVideo;
     if (video?.provider === 'direct') {
       return (
-        <video
-          controls
-          playsInline
-          preload="metadata"
-          src={video.embedUrl}
-          onLoadedMetadata={(e) => {
-            const el = e.currentTarget;
-            if (el.videoHeight > el.videoWidth) setDetectedPortrait(true);
-          }}
-          style={{ width: '100%', height: '100%', display: 'block', background: '#000', objectFit: 'contain' }}
-        />
+        <div className="video-player-wrap">
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            src={video.embedUrl}
+            onLoadedMetadata={(e) => {
+              const el = e.currentTarget;
+              if (el.videoHeight > el.videoWidth) setDetectedPortrait(true);
+            }}
+            style={{ width: '100%', height: '100%', display: 'block', background: '#000', objectFit: 'contain' }}
+          />
+          <img
+            src={WATERMARK_SVG_URI}
+            alt=""
+            aria-hidden="true"
+            className="video-player-watermark"
+          />
+        </div>
       );
     }
     if (video) {

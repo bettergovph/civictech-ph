@@ -98,6 +98,7 @@ function WriteStudio({
   const [videoPoster, setVideoPoster] = useState('');
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingPoster, setUploadingPoster] = useState(false);
+  const [watermarkUploads, setWatermarkUploads] = useState(true);
   const [status, setStatus] = useState<ArticleStatus>('pending_review');
   const [editingOriginalStatus, setEditingOriginalStatus] = useState<ArticleStatus | null>(null);
   const [reviewNote, setReviewNote] = useState('');
@@ -157,7 +158,7 @@ function WriteStudio({
     setUploadNote(null);
     setUploadingImage(true);
     try {
-      const optimized = await optimizeImageToWebp(file);
+      const optimized = await optimizeImageToWebp(file, { watermark: watermarkUploads });
       const token = await getToken();
       const form = new FormData();
       form.set('file', optimized.blob, `cover.${optimized.ext}`);
@@ -308,8 +309,12 @@ function WriteStudio({
       let posterUploaded = false;
       if (!videoPoster.trim() && posterBlob) {
         try {
+          const posterFile = new File([posterBlob], 'poster.webp', { type: posterBlob.type || 'image/webp' });
+          const processedPoster = watermarkUploads
+            ? await optimizeImageToWebp(posterFile, { watermark: true })
+            : { blob: posterBlob, ext: 'webp' };
           const posterForm = new FormData();
-          posterForm.set('file', posterBlob, 'poster.webp');
+          posterForm.set('file', processedPoster.blob, `poster.${processedPoster.ext}`);
           posterForm.set('filename', `${title.trim() || file.name}-poster`);
           const posterRes = await fetch('/api/upload-image', {
             method: 'POST',
@@ -351,7 +356,7 @@ function WriteStudio({
     setUploadNote(null);
     setUploadingPoster(true);
     try {
-      const optimized = await optimizeImageToWebp(file);
+      const optimized = await optimizeImageToWebp(file, { watermark: watermarkUploads });
       const token = await getToken();
       const form = new FormData();
       form.set('file', optimized.blob, `poster.${optimized.ext}`);
@@ -1334,6 +1339,26 @@ function WriteStudio({
                   {uploadNote}
                 </p>
               )}
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  marginTop: 8,
+                  fontSize: 12,
+                  color: '#444',
+                  cursor: 'pointer',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={watermarkUploads}
+                  onChange={(e) => setWatermarkUploads(e.target.checked)}
+                />
+                {isEn
+                  ? 'Watermark uploads with CivicTech logo (75%)'
+                  : 'Lagyan ng CivicTech logo watermark (75%)'}
+              </label>
             </div>
           </div>
 
