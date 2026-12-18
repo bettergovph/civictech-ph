@@ -199,7 +199,7 @@ export function HomePage({
                     }}
                   >
                     <img
-                      src={resolveArticleImage(leadStory.photoUrl, leadStory.slug)}
+                      src={resolveArticleImage(leadStory.photoUrl, leadStory.slug, leadStory.videoPoster)}
                       alt={leadStory.title[lang]}
                     />
                   </div>
@@ -325,7 +325,7 @@ export function HomePage({
                 </div>
                 <div className="ph ph--photo top-story-thumb">
                   <img
-                    src={resolveArticleImage(story.photoUrl, story.slug)}
+                    src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                     alt={story.title[lang]}
                     loading="lazy"
                   />
@@ -386,7 +386,7 @@ export function HomePage({
                 >
                   <div className="ph ph--photo" style={{ aspectRatio: '3 / 2' }}>
                     <img
-                      src={resolveArticleImage(story.photoUrl, story.slug)}
+                      src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                       alt={story.title[lang]}
                       loading="lazy"
                     />
@@ -614,7 +614,7 @@ export function HomePage({
                     >
                       <div className="ph ph--photo" style={{ aspectRatio: '3 / 2' }}>
                         <img
-                          src={resolveArticleImage(story.photoUrl, story.slug)}
+                          src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                           alt={story.title[lang]}
                           loading="lazy"
                           onError={handleVideoThumbError}
@@ -670,7 +670,7 @@ export function HomePage({
             style={{ flex: '999 1 520px', minWidth: 0, aspectRatio: '21 / 9', display: 'block' }}
           >
             <img
-              src={resolveArticleImage(longReadStory.photoUrl, longReadStory.slug)}
+              src={resolveArticleImage(longReadStory.photoUrl, longReadStory.slug, longReadStory.videoPoster)}
               alt={longReadStory.title[lang]}
               loading="lazy"
             />
@@ -788,7 +788,7 @@ export function HomePage({
                         style={{ aspectRatio: '16 / 9', position: 'relative' }}
                       >
                         <img
-                          src={resolveArticleImage(story.photoUrl, story.slug)}
+                          src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                           alt={story.title[lang]}
                           loading="lazy"
                           onError={handleVideoThumbError}

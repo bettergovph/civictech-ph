@@ -306,7 +306,7 @@ function WriteStudio({
       setVideoAspect(isPortrait ? '9:16' : '16:9');
 
       let posterUploaded = false;
-      if (posterBlob) {
+      if (!videoPoster.trim() && posterBlob) {
         try {
           const posterForm = new FormData();
           posterForm.set('file', posterBlob, 'poster.webp');
