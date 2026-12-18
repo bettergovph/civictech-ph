@@ -11,6 +11,7 @@ import {
   siteOrigin,
 } from '../_lib/site';
 import { resolveRedirectSlug, type RedirectD1Database } from '../_lib/articleRedirects';
+import { ensureReviewColumns } from '../api/articles';
 
 interface Env {
   DB?: D1Database;
@@ -34,6 +35,7 @@ interface ArticleRow {
   body_en: string;
   author_name: string;
   photo_url: string;
+  video_poster?: string;
   created_at: string;
   updated_at: string | null;
 }
@@ -56,8 +58,9 @@ export async function onRequestGet(context: PagesContext) {
 
   let article: ArticleRow | null = null;
   try {
+    await ensureReviewColumns(env.DB as Parameters<typeof ensureReviewColumns>[0]);
     article = await env.DB.prepare(
-      `SELECT slug, category, kicker_en, title_en, deck_en, body_en, author_name, photo_url, created_at, updated_at
+      `SELECT slug, category, kicker_en, title_en, deck_en, body_en, author_name, photo_url, video_poster, created_at, updated_at
        FROM articles
        WHERE slug = ? AND status = 'published'`
     )
@@ -94,7 +97,7 @@ export async function onRequestGet(context: PagesContext) {
 
   const origin = siteOrigin(env);
   const canonicalUrl = `${origin}/article/${encodeURIComponent(article.slug)}`;
-  const image = resolveArticleImage(article.photo_url, origin);
+  const image = resolveArticleImage(article.photo_url, origin, article.video_poster);
   const pageTitle = `${article.title_en} — ${SITE_NAME}`;
   const section = CATEGORY_LABELS[article.category];
   const published = isoDate(article.created_at);

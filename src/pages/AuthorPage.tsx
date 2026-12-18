@@ -246,7 +246,7 @@ export function AuthorPage({
                     style={{ flex: '1 1 220px', maxWidth: 280, aspectRatio: '3 / 2' }}
                   >
                     <img
-                      src={resolveArticleImage(story.photoUrl, story.slug)}
+                      src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                       alt={story.photoLabel[lang]}
                       loading="lazy"
                       onError={handleVideoThumbError}

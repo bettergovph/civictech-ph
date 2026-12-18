@@ -279,7 +279,7 @@ export function CategoryPage({
                       style={{ flex: '1 1 240px', maxWidth: 320, aspectRatio: '3 / 2' }}
                     >
                       <img
-                        src={resolveArticleImage(story.photoUrl, story.slug)}
+                        src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                         alt={story.photoLabel[lang]}
                         loading="lazy"
                         onError={handleVideoThumbError}
@@ -426,7 +426,7 @@ export function CategoryPage({
                       </div>
                       <div className="ph ph--photo" style={{ width: 96, height: 64, flex: 'none' }}>
                         <img
-                          src={resolveArticleImage(story.photoUrl, story.slug)}
+                          src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                           alt={story.title[lang]}
                           loading="lazy"
                           onError={handleVideoThumbError}
