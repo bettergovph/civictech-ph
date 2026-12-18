@@ -465,7 +465,6 @@ export function ArticlePage({
           controls
           playsInline
           preload="metadata"
-          poster={article.videoPoster || undefined}
           src={video.embedUrl}
           onLoadedMetadata={(e) => {
             const el = e.currentTarget;
@@ -486,7 +485,7 @@ export function ArticlePage({
         />
       );
     }
-    return <img src={resolveArticleImage(article.photoUrl, article.slug, article.videoPoster)} alt={article.photoLabel[lang]} />;
+    return <img src={resolveArticleImage(article.photoUrl, article.slug)} alt={article.photoLabel[lang]} />;
   })();
 
   const showsBudgetCta = isLead || article.category === 'budget';
