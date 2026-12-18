@@ -32,6 +32,8 @@ interface D1ArticleRow {
   author_name: string;
   photo_url: string;
   photo_caption?: string;
+  video_aspect?: string;
+  video_poster?: string;
   status: ArticleStatus;
   is_featured?: number;
   is_long_read?: number;
@@ -92,6 +94,10 @@ function WriteStudio({
   const [content, setContent] = useState('');
   const [photoUrl, setPhotoUrl] = useState('');
   const [photoCaption, setPhotoCaption] = useState('');
+  const [videoAspect, setVideoAspect] = useState<'' | '16:9' | '9:16'>('');
+  const [videoPoster, setVideoPoster] = useState('');
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploadingPoster, setUploadingPoster] = useState(false);
   const [status, setStatus] = useState<ArticleStatus>('pending_review');
   const [editingOriginalStatus, setEditingOriginalStatus] = useState<ArticleStatus | null>(null);
   const [reviewNote, setReviewNote] = useState('');
@@ -137,6 +143,8 @@ function WriteStudio({
   }, [initialTab, initialArchiveFilter]);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
+  const posterInputRef = useRef<HTMLInputElement>(null);
   const handledEditParamRef = useRef<string | null>(null);
   const [notice, setNotice] = useState<{ text: string; isError: boolean } | null>(null);
 
@@ -188,6 +196,195 @@ function WriteStudio({
       });
     } finally {
       setUploadingImage(false);
+    }
+  };
+
+  const probeVideoMetadata = (file: File): Promise<{ isPortrait: boolean; posterBlob: Blob | null }> =>
+    new Promise((resolve) => {
+      const objectUrl = URL.createObjectURL(file);
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+      video.muted = true;
+      video.playsInline = true;
+      let settled = false;
+      const finish = (isPortrait: boolean, posterBlob: Blob | null) => {
+        if (settled) return;
+        settled = true;
+        URL.revokeObjectURL(objectUrl);
+        resolve({ isPortrait, posterBlob });
+      };
+      const timer = window.setTimeout(() => finish(false, null), 5000);
+      video.onloadedmetadata = () => {
+        const isPortrait = video.videoHeight > video.videoWidth;
+        video.currentTime = Math.min(0.5, Number.isFinite(video.duration) && video.duration > 0 ? video.duration / 4 : 0);
+        video.onseeked = () => {
+          window.clearTimeout(timer);
+          try {
+            const canvas = document.createElement('canvas');
+            const maxDim = 960;
+            const scale = Math.min(1, maxDim / Math.max(video.videoWidth || 1, video.videoHeight || 1));
+            canvas.width = Math.max(1, Math.round((video.videoWidth || 720) * scale));
+            canvas.height = Math.max(1, Math.round((video.videoHeight || 1280) * scale));
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              finish(isPortrait, null);
+              return;
+            }
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob((blob) => finish(isPortrait, blob), 'image/webp', 0.82);
+          } catch {
+            finish(isPortrait, null);
+          }
+        };
+      };
+      video.onerror = () => {
+        window.clearTimeout(timer);
+        finish(false, null);
+      };
+      video.src = objectUrl;
+    });
+
+  const handleVideoUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setNotice(null);
+    setUploadNote(null);
+    const maxBytes = 100 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setNotice({
+        text: isEn ? 'Video exceeds the 100 MB upload limit.' : 'Lagpas sa 100 MB ang laki ng video.',
+        isError: true,
+      });
+      return;
+    }
+
+    const mime = (file.type || '').toLowerCase();
+    const fallbackMime =
+      file.name.toLowerCase().endsWith('.webm')
+        ? 'video/webm'
+        : file.name.toLowerCase().endsWith('.mov')
+          ? 'video/quicktime'
+          : file.name.toLowerCase().endsWith('.ogg')
+            ? 'video/ogg'
+            : 'video/mp4';
+    const contentType = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'].includes(mime)
+      ? mime
+      : fallbackMime;
+
+    setUploadingVideo(true);
+    try {
+      const [{ isPortrait, posterBlob }, token] = await Promise.all([
+        probeVideoMetadata(file),
+        getToken(),
+      ]);
+
+      const res = await fetch('/api/upload-video', {
+        method: 'POST',
+        headers: {
+          'Content-Type': contentType,
+          'X-Filename': encodeURIComponent(title.trim() || file.name),
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: file,
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        url?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.url) {
+        setNotice({
+          text: data.error || (isEn ? 'Failed to upload video.' : 'Hindi nai-upload ang video.'),
+          isError: true,
+        });
+        return;
+      }
+
+      setPhotoUrl(data.url);
+      setVideoAspect(isPortrait ? '9:16' : '16:9');
+
+      let posterUploaded = false;
+      if (posterBlob) {
+        try {
+          const posterForm = new FormData();
+          posterForm.set('file', posterBlob, 'poster.webp');
+          posterForm.set('filename', `${title.trim() || file.name}-poster`);
+          const posterRes = await fetch('/api/upload-image', {
+            method: 'POST',
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+            body: posterForm,
+          });
+          const posterData = (await posterRes.json().catch(() => ({}))) as { ok?: boolean; url?: string };
+          if (posterRes.ok && posterData.ok && posterData.url) {
+            setVideoPoster(posterData.url);
+            posterUploaded = true;
+          }
+        } catch {
+          // Optional poster upload failure should not block video upload
+        }
+      }
+
+      const mb = (file.size / (1024 * 1024)).toFixed(1);
+      setUploadNote(
+        isEn
+          ? `Uploaded ${isPortrait ? '9:16 portrait' : '16:9 widescreen'} video (${mb} MB)${posterUploaded ? ' + poster thumbnail' : ''}.`
+          : `Nai-upload ang ${isPortrait ? '9:16 portrait' : '16:9'} video (${mb} MB).`
+      );
+    } catch (err) {
+      setNotice({
+        text: err instanceof Error ? err.message : isEn ? 'Failed to upload video.' : 'Hindi nai-upload ang video.',
+        isError: true,
+      });
+    } finally {
+      setUploadingVideo(false);
+    }
+  };
+
+  const handlePosterUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setNotice(null);
+    setUploadNote(null);
+    setUploadingPoster(true);
+    try {
+      const optimized = await optimizeImageToWebp(file);
+      const token = await getToken();
+      const form = new FormData();
+      form.set('file', optimized.blob, `poster.${optimized.ext}`);
+      form.set('filename', `${title.trim() || file.name}-poster`);
+      const res = await fetch('/api/upload-image', {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        body: form,
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        url?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.url) {
+        setNotice({
+          text: data.error || (isEn ? 'Failed to upload thumbnail.' : 'Hindi nai-upload ang thumbnail.'),
+          isError: true,
+        });
+        return;
+      }
+      setVideoPoster(data.url);
+      const outKb = Math.max(1, Math.round(optimized.outputBytes / 1024));
+      setUploadNote(
+        isEn ? `Uploaded thumbnail (${outKb} KB)` : `Nai-upload ang thumbnail (${outKb} KB)`
+      );
+    } catch (err) {
+      setNotice({
+        text: err instanceof Error ? err.message : isEn ? 'Could not process thumbnail.' : 'Hindi maproseso ang thumbnail.',
+        isError: true,
+      });
+    } finally {
+      setUploadingPoster(false);
     }
   };
 
@@ -289,6 +486,8 @@ function WriteStudio({
     setContent('');
     setPhotoUrl('');
     setPhotoCaption('');
+    setVideoAspect('');
+    setVideoPoster('');
     setStatus(canReview ? 'published' : 'pending_review');
     setReviewNote('');
     setActiveReviewNote(null);
@@ -315,6 +514,8 @@ function WriteStudio({
     setContent(art.body_en);
     setPhotoUrl(art.photo_url || '');
     setPhotoCaption(art.photo_caption || '');
+    setVideoAspect(art.video_aspect === '9:16' || art.video_aspect === '16:9' ? art.video_aspect : '');
+    setVideoPoster(art.video_poster || '');
     // Writers editing a published article must go through re-approval.
     setStatus(!canReview && art.status === 'published' ? 'pending_review' : art.status);
     setReviewNote(art.review_note || '');
@@ -409,6 +610,8 @@ function WriteStudio({
           authorBio,
           photoUrl,
           photoCaption,
+          videoAspect: category === 'videos' ? videoAspect : '',
+          videoPoster: category === 'videos' ? videoPoster : '',
           status,
           ...(canReview && editingSlug && status === 'draft' ? { reviewNote } : {}),
           isFeatured: canReview ? isFeatured : false,
@@ -1016,19 +1219,56 @@ function WriteStudio({
               <div className="write-photo-row">
                 <input
                   id="write-photo"
-                  type={category === 'videos' ? 'url' : 'text'}
+                  type="text"
                   inputMode="url"
-                  pattern={category === 'videos' ? undefined : String.raw`(?:https?:\/\/[^\s\\]+|\/(?!\/)[^\s\\]*)`}
+                  pattern={String.raw`(?:https?:\/\/[^\s\\]+|\/(?!\/)[^\s\\]*)`}
                   title={isEn ? 'Use an http:// or https:// URL, or a site path starting with /.' : 'Gumamit ng http:// o https:// URL, o path na nagsisimula sa /.'}
                   value={photoUrl}
                   onChange={(e) => setPhotoUrl(e.target.value)}
                   placeholder={
                     category === 'videos'
-                      ? 'https://youtube.com/watch?v=... or https://example.com/video.mp4'
+                      ? '/media/videos/clip.mp4 or https://youtube.com/shorts/...'
                       : '/media/images/photo.webp or https://example.com/photo.jpg'
                   }
                   style={{ ...inputStyle, flex: 1, minWidth: 0 }}
                 />
+                {category === 'videos' && (
+                  <>
+                    <input
+                      ref={videoInputRef}
+                      type="file"
+                      accept="video/mp4,video/webm,video/ogg,video/quicktime"
+                      onChange={handleVideoUpload}
+                      style={{ display: 'none' }}
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingVideo}
+                      onClick={() => videoInputRef.current?.click()}
+                      style={{
+                        flex: 'none',
+                        padding: '0 14px',
+                        minHeight: 42,
+                        border: `1px solid ${ACCENT}`,
+                        background: uploadingVideo ? '#E8EEF8' : '#fff',
+                        color: ACCENT,
+                        fontFamily: 'inherit',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        whiteSpace: 'nowrap',
+                        cursor: uploadingVideo ? 'wait' : 'pointer',
+                      }}
+                    >
+                      {uploadingVideo
+                        ? isEn
+                          ? 'Uploading…'
+                          : 'Ina-upload…'
+                        : isEn
+                          ? 'Upload video'
+                          : 'Mag-upload ng video'}
+                    </button>
+                  </>
+                )}
                 {category !== 'videos' && (
                   <>
                     <input
@@ -1089,7 +1329,7 @@ function WriteStudio({
                   </>
                 )}
               </div>
-              {uploadNote && category !== 'videos' && (
+              {uploadNote && (
                 <p style={{ margin: '6px 0 0', fontSize: 12, color: ACCENT, fontWeight: 500 }}>
                   {uploadNote}
                 </p>
@@ -1143,7 +1383,56 @@ function WriteStudio({
               })()}
             </div>
 
-            {category !== 'videos' && (
+            {category === 'videos' ? (
+              <div>
+                <label htmlFor="write-video-poster" style={labelStyle}>
+                  {isEn ? 'Thumbnail URL (optional)' : 'URL ng thumbnail (opsyonal)'}
+                </label>
+                <div className="write-photo-row">
+                  <input
+                    id="write-video-poster"
+                    type="text"
+                    value={videoPoster}
+                    onChange={(e) => setVideoPoster(e.target.value)}
+                    placeholder="/media/images/poster.webp"
+                    style={{ ...inputStyle, flex: 1, minWidth: 0 }}
+                  />
+                  <input
+                    ref={posterInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePosterUpload}
+                    style={{ display: 'none' }}
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadingPoster}
+                    onClick={() => posterInputRef.current?.click()}
+                    style={{
+                      flex: 'none',
+                      padding: '0 14px',
+                      minHeight: 42,
+                      border: `1px solid ${ACCENT}`,
+                      background: uploadingPoster ? '#E8EEF8' : '#fff',
+                      color: ACCENT,
+                      fontFamily: 'inherit',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      whiteSpace: 'nowrap',
+                      cursor: uploadingPoster ? 'wait' : 'pointer',
+                    }}
+                  >
+                    {uploadingPoster
+                      ? isEn
+                        ? 'Uploading…'
+                        : 'Ina-upload…'
+                      : isEn
+                        ? 'Upload thumbnail'
+                        : 'Mag-upload'}
+                  </button>
+                </div>
+              </div>
+            ) : (
               <div>
                 <label htmlFor="write-photo-caption" style={labelStyle}>
                   {isEn ? 'Cover photo caption / credit (optional)' : 'Caption / credit ng larawan (opsyonal)'}
@@ -1260,7 +1549,13 @@ function WriteStudio({
               }}
             >
               <label htmlFor="write-body" style={{ ...labelStyle, marginBottom: 0 }}>
-                {isEn ? 'Body (Markdown supported) *' : 'Nilalaman (May Markdown) *'}
+                {category === 'videos'
+                  ? isEn
+                    ? 'Notes / Transcript (optional for videos)'
+                    : 'Mga tala / Transcript (opsyonal para sa video)'
+                  : isEn
+                    ? 'Body (Markdown supported) *'
+                    : 'Nilalaman (May Markdown) *'}
               </label>
               <div style={{ display: 'inline-flex', border: '1px solid #D4D4D4' }}>
                 <button
@@ -1354,8 +1649,8 @@ function WriteStudio({
               <textarea
                 ref={bodyRef}
                 id="write-body"
-                required
-                rows={12}
+                required={category !== 'videos'}
+                rows={category === 'videos' ? 5 : 12}
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 placeholder={

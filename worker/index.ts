@@ -15,6 +15,7 @@ import * as newsletterSend from '../functions/api/newsletter/send';
 import * as unsubscribe from '../functions/api/newsletter/unsubscribe';
 import * as seeder from '../functions/api/seeder';
 import * as uploadImage from '../functions/api/upload-image';
+import * as uploadVideo from '../functions/api/upload-video';
 import * as users from '../functions/api/users';
 import * as volunteers from '../functions/api/volunteers';
 import { onRequestGet as articlePage } from '../functions/article/[slug]';
@@ -73,6 +74,7 @@ const routes: Record<string, Record<string, Handler>> = {
   '/api/newsletter/unsubscribe': { GET: unsubscribe.onRequestGet, POST: unsubscribe.onRequestPost },
   '/api/seeder': { GET: seeder.onRequestGet },
   '/api/upload-image': { POST: uploadImage.onRequestPost },
+  '/api/upload-video': { POST: uploadVideo.onRequestPost },
   '/api/users': { GET: users.onRequestGet, PATCH: users.onRequestPatch },
   '/api/volunteers': {
     GET: volunteers.onRequestGet,

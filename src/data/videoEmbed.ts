@@ -4,6 +4,7 @@ export interface VideoEmbedInfo {
   provider: 'youtube' | 'vimeo' | 'direct';
   embedUrl: string;
   thumbnailUrl?: string;
+  isPortrait?: boolean;
 }
 
 const DIRECT_VIDEO_RE = /\.(mp4|webm|ogg|mov)(\?.*)?$/i;
@@ -15,6 +16,13 @@ const DIRECT_VIDEO_RE = /\.(mp4|webm|ogg|mov)(\?.*)?$/i;
 export function parseVideoEmbed(rawUrl?: string): VideoEmbedInfo | null {
   const trimmed = rawUrl?.trim();
   if (!trimmed) return null;
+
+  if (trimmed.startsWith('/media/videos/') && DIRECT_VIDEO_RE.test(trimmed)) {
+    return {
+      provider: 'direct',
+      embedUrl: trimmed,
+    };
+  }
 
   let parsed: URL;
   try {
@@ -54,6 +62,7 @@ export function parseVideoEmbed(rawUrl?: string): VideoEmbedInfo | null {
         provider: 'youtube',
         embedUrl: `https://www.youtube-nocookie.com/embed/${id}`,
         thumbnailUrl: `https://img.youtube.com/vi/${id}/maxresdefault.jpg`,
+        isPortrait: parts[0] === 'shorts',
       };
     }
   }
@@ -86,7 +95,8 @@ export function parseVideoEmbed(rawUrl?: string): VideoEmbedInfo | null {
  * when available, falls back to the default placeholder for non-image video URLs,
  * or returns the image URL directly.
  */
-export function resolveArticleImage(photoUrl: string | undefined, slug: string): string {
+export function resolveArticleImage(photoUrl: string | undefined, slug: string, videoPoster?: string): string {
+  if (videoPoster?.trim()) return videoPoster.trim();
   const video = parseVideoEmbed(photoUrl);
   if (video) {
     return video.thumbnailUrl || getArticlePhoto(slug);

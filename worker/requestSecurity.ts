@@ -50,6 +50,7 @@ export async function secureApiRequest(request: Request, env: Env, path: string)
     await quota(env.USER_RATE_LIMITER, `user:${user.userId}`);
   }
   if (publicForm) await quota(env.FORM_RATE_LIMITER, `ip:${ip}`);
+  if (path === '/api/upload-video') return request;
   const large = ['/api/upload-image', '/api/mcp'].includes(path);
   const editorial = ['/api/articles', '/api/newsletter/send'].includes(path);
   const bytes = await boundedBytes(request, large ? 7 * 1024 * 1024 : editorial ? 512 * 1024 : 32 * 1024);
@@ -61,7 +62,7 @@ export async function secureApiRequest(request: Request, env: Env, path: string)
     catch { throw new RequestError('Invalid JSON body.', 400); }
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw new RequestError('A JSON object is required.', 400);
     const strings = ['email', 'name', 'topic', 'message', 'lang', 'action', 'firstName', 'turnstileToken', 'title', 'deck',
-      'content', 'category', 'kicker', 'slug', 'authorName', 'authorBio', 'photoUrl', 'status', 'eventDate', 'eventLocation', 'eventUrl',
+      'content', 'category', 'kicker', 'slug', 'authorName', 'authorBio', 'photoUrl', 'videoAspect', 'videoPoster', 'status', 'eventDate', 'eventLocation', 'eventUrl',
       'subject', 'html', 'text', 'testEmail', 'base64', 'mimeType', 'filename', 'userId', 'role', 'label', 'transferToUserId',
       'location', 'background', 'availability', 'adminNotes', 'quote', 'quotePrefix', 'comment', 'parentId', 'commentId'];
     for (const field of strings) {
