@@ -8,7 +8,7 @@ import {
 } from '../data/articlesCache';
 import { DIRECTORY_ENTRIES } from '../data/directory';
 import { getLocalizedSummary } from '../data/directoryI18n';
-import { SECTOR_LABELS, STATUS_LABELS, type Lang } from '../data/i18n';
+import { SECTOR_LABELS, STATUS_LABELS, pickLang, type Lang } from '../data/i18n';
 import { useDialogFocus } from '../lib/useDialogFocus';
 
 const ACCENT = '#0A44BD';
@@ -104,7 +104,7 @@ export function SearchModal({
       ref={dialogRef}
       role="dialog"
       aria-modal="true"
-      aria-label={lang === 'en' ? 'Search CivicTech Journal' : 'Maghanap sa CivicTech Journal'}
+      aria-label={pickLang({ en: 'Search CivicTech Journal', fil: 'Maghanap sa CivicTech Journal', ceb: 'Pangitaa sa CivicTech Journal', ilo: 'Agbirok iti CivicTech Journal' }, lang)}
       style={{
         position: 'fixed',
         inset: 0,
@@ -170,16 +170,24 @@ export function SearchModal({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={
-              lang === 'en'
-                ? 'Search articles, civic tools, or CSOs…'
-                : 'Maghanap ng mga artikulo, civic tool, o CSO…'
-            }
-            aria-label={
-              lang === 'en'
-                ? 'Search articles, civic tools, or CSOs'
-                : 'Maghanap ng mga artikulo, civic tool, o CSO'
-            }
+            placeholder={pickLang(
+              {
+                en: 'Search articles, civic tools, or CSOs…',
+                fil: 'Maghanap ng mga artikulo, civic tool, o CSO…',
+                ceb: 'Pangitaa ang mga artikulo, civic tool, o CSO…',
+                ilo: 'Agbirok kadagiti artikulo, civic tool, wenno CSO…',
+              },
+              lang
+            )}
+            aria-label={pickLang(
+              {
+                en: 'Search articles, civic tools, or CSOs',
+                fil: 'Maghanap ng mga artikulo, civic tool, o CSO',
+                ceb: 'Pangitaa ang mga artikulo, civic tool, o CSO',
+                ilo: 'Agbirok kadagiti artikulo, civic tool, wenno CSO',
+              },
+              lang
+            )}
             style={{
               flex: 1,
               minWidth: 0,
@@ -194,7 +202,7 @@ export function SearchModal({
           <button
             type="button"
             onClick={onClose}
-            aria-label={lang === 'en' ? 'Close search' : 'Isara ang paghahanap'}
+            aria-label={pickLang({ en: 'Close search', fil: 'Isara ang paghahanap', ceb: 'Isira ang pagpangita', ilo: 'Iserra ti panagbirok' }, lang)}
             style={{
               width: 36,
               height: 36,
@@ -225,17 +233,29 @@ export function SearchModal({
                 color: '#555',
               }}
             >
-              {lang === 'en'
-                ? trimmed
-                  ? `Articles (${matchingArticles.length})`
-                  : 'Featured Articles'
-                : trimmed
-                  ? `Mga Artikulo (${matchingArticles.length})`
-                  : 'Mga Tampok na Artikulo'}
+              {trimmed
+                ? pickLang(
+                    {
+                      en: `Articles (${matchingArticles.length})`,
+                      fil: `Mga Artikulo (${matchingArticles.length})`,
+                      ceb: `Mga Artikulo (${matchingArticles.length})`,
+                      ilo: `Dagiti Artikulo (${matchingArticles.length})`,
+                    },
+                    lang
+                  )
+                : pickLang(
+                    {
+                      en: 'Featured Articles',
+                      fil: 'Mga Tampok na Artikulo',
+                      ceb: 'Mga Panguna nga Artikulo',
+                      ilo: 'Dagiti Kangrunaan nga Artikulo',
+                    },
+                    lang
+                  )}
             </p>
             {matchingArticles.length === 0 ? (
               <p style={{ margin: 0, fontSize: 14, color: '#666' }}>
-                {lang === 'en' ? 'No matching articles.' : 'Walang tugmang artikulo.'}
+                {pickLang({ en: 'No matching articles.', fil: 'Walang tugmang artikulo.', ceb: 'Walay nitakdo nga artikulo.', ilo: 'Awan ti maitutop nga artikulo.' }, lang)}
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -292,17 +312,29 @@ export function SearchModal({
                 color: '#555',
               }}
             >
-              {lang === 'en'
-                ? trimmed
-                  ? `Civic Tools & CSOs (${matchingDirectory.length})`
-                  : 'Civic Tools & CSOs Directory'
-                : trimmed
-                  ? `Mga Civic Tool at CSO (${matchingDirectory.length})`
-                  : 'Direktoryo ng mga Civic Tool at CSO'}
+              {trimmed
+                ? pickLang(
+                    {
+                      en: `Civic Tools & CSOs (${matchingDirectory.length})`,
+                      fil: `Mga Civic Tool at CSO (${matchingDirectory.length})`,
+                      ceb: `Mga Civic Tool ug CSO (${matchingDirectory.length})`,
+                      ilo: `Dagiti Civic Tool ken CSO (${matchingDirectory.length})`,
+                    },
+                    lang
+                  )
+                : pickLang(
+                    {
+                      en: 'Civic Tools & CSOs Directory',
+                      fil: 'Direktoryo ng mga Civic Tool at CSO',
+                      ceb: 'Direktoryo sa mga Civic Tool ug CSO',
+                      ilo: 'Direktorio dagiti Civic Tool ken CSO',
+                    },
+                    lang
+                  )}
             </p>
             {matchingDirectory.length === 0 ? (
               <p style={{ margin: 0, fontSize: 14, color: '#666' }}>
-                {lang === 'en' ? 'No matching directory entries.' : 'Walang tugmang tool o CSO.'}
+                {pickLang({ en: 'No matching directory entries.', fil: 'Walang tugmang tool o CSO.', ceb: 'Walay nitakdo nga tool o CSO.', ilo: 'Awan ti maitutop a tool wenno CSO.' }, lang)}
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column' }}>
@@ -379,14 +411,14 @@ export function SearchModal({
         >
           <span style={{ fontSize: 12, color: '#666' }}>
             {DIRECTORY_ENTRIES.length}{' '}
-            {lang === 'en' ? 'civic tools & CSOs indexed' : 'nakalistang civic tool at CSO'}
+            {pickLang({ en: 'civic tools & CSOs indexed', fil: 'nakalistang civic tool at CSO', ceb: 'nakalista nga civic tool ug CSO', ilo: 'nailista a civic tool ken CSO' }, lang)}
           </span>
           <a
             href="/civictools"
             onClick={handleBrowseDirectory}
             style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}
           >
-            {lang === 'en' ? 'Browse full directory →' : 'Tingnan ang buong direktoryo →'}
+            {pickLang({ en: 'Browse full directory →', fil: 'Tingnan ang buong direktoryo →', ceb: 'Tan-awa ang tibuok direktoryo →', ilo: 'Kitaen ti sibubukel a direktorio →' }, lang)}
           </a>
         </div>
       </div>

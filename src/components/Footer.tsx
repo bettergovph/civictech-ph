@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
 import { BRAND, LICENSES, SOCIAL_LINKS, logoWidthFor, type SocialId } from '../brand';
-import { TRANSLATIONS, type Lang } from '../data/i18n';
+import { TRANSLATIONS, pickLang, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
 interface FooterProps {
@@ -43,7 +43,7 @@ function ExternalLink({
         <path d="M8 7h9v9" />
       </svg>
       <span className="sr-only">
-        {lang === 'en' ? ' (opens in a new tab)' : ' (magbubukas sa bagong tab)'}
+        {pickLang({ en: ' (opens in a new tab)', fil: ' (magbubukas sa bagong tab)', ceb: ' (moabli sa bag-ong tab)', ilo: ' (aglukat iti baro a tab)' }, lang)}
       </span>
     </a>
   );
@@ -90,7 +90,7 @@ function LicenseLink({ label, url, lang }: { label: string; url: string; lang: L
     <a href={url} target="_blank" rel="license noreferrer" className="site-footer-license">
       {label}
       <span className="sr-only">
-        {lang === 'en' ? ' (opens in a new tab)' : ' (magbubukas sa bagong tab)'}
+        {pickLang({ en: ' (opens in a new tab)', fil: ' (magbubukas sa bagong tab)', ceb: ' (moabli sa bag-ong tab)', ilo: ' (aglukat iti baro a tab)' }, lang)}
       </span>
     </a>
   );
@@ -159,7 +159,7 @@ export function Footer({
                   rel="noopener noreferrer"
                   className="footer-social-link"
                   aria-label={`${BRAND.parent} ${t.footer.socialOn} ${label} ${
-                    lang === 'en' ? '(opens in a new tab)' : '(magbubukas sa bagong tab)'
+                    pickLang({ en: '(opens in a new tab)', fil: '(magbubukas sa bagong tab)', ceb: '(moabli sa bag-ong tab)', ilo: '(aglukat iti baro a tab)' }, lang)
                   }`}
                   title={label}
                 >
@@ -172,7 +172,7 @@ export function Footer({
 
         <nav
           className="footer-links"
-          aria-label={lang === 'en' ? 'Footer' : 'Footer na nabigasyon'}
+          aria-label={pickLang({ en: 'Footer', fil: 'Footer na nabigasyon', ceb: 'Nabigasyon sa footer', ilo: 'Nabigasion iti footer' }, lang)}
         >
           <div className="site-footer-col">
             <h2 className="site-footer-heading">{t.footer.directory}</h2>
@@ -278,7 +278,7 @@ export function Footer({
           <div className="footer-legal-end">
             <nav
               className="footer-legal-links"
-              aria-label={lang === 'en' ? 'Legal links' : 'Mga legal na link'}
+              aria-label={pickLang({ en: 'Legal links', fil: 'Mga legal na link', ceb: 'Mga legal nga link', ilo: 'Dagiti legal a link' }, lang)}
             >
               <a href="/privacy" onClick={handleOpenInfo('privacy')}>
                 {t.footer.privacyPolicy}
@@ -305,7 +305,7 @@ export function Footer({
                   className="footer-parent-logo"
                 />
                 <span className="sr-only">
-                  {lang === 'en' ? ' (opens in a new tab)' : ' (magbubukas sa bagong tab)'}
+                  {pickLang({ en: ' (opens in a new tab)', fil: ' (magbubukas sa bagong tab)', ceb: ' (moabli sa bag-ong tab)', ilo: ' (aglukat iti baro a tab)' }, lang)}
                 </span>
               </a>
             </p>

@@ -10,7 +10,7 @@ import {
   type CachedArticleItem,
   type D1ApiArticle,
 } from '../data/articlesCache';
-import type { Lang } from '../data/i18n';
+import { pickLang, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 import { handleVideoThumbError, resolveArticleImage } from '../data/videoEmbed';
 
@@ -87,9 +87,15 @@ export function AuthorPage({
 
   const authorBio =
     matching.find((s) => s.authorBio)?.authorBio ||
-    (lang === 'en'
-      ? 'Contributor reporting on Philippine civic technology, open data, and digital governance.'
-      : 'Tagapag-ambag na nag-uulat tungkol sa civic technology, open data, at digital na pamamahala.');
+    pickLang(
+      {
+        en: 'Contributor reporting on Philippine civic technology, open data, and digital governance.',
+        fil: 'Tagapag-ambag na nag-uulat tungkol sa civic technology, open data, at digital na pamamahala.',
+        ceb: 'Tig-amot nga nagtaho bahin sa civic technology, open data, ug digital nga pangagamhanan sa Pilipinas.',
+        ilo: 'Managsurat a mangipadamag maipapan iti civic technology, open data, ken digital a panagturay.',
+      },
+      lang
+    );
 
   const authorAvatar = matching.find((s) => s.authorAvatar)?.authorAvatar || '';
 
@@ -186,14 +192,10 @@ export function AuthorPage({
                   color: ACCENT,
                 }}
               >
-                {lang === 'en' ? 'Author Archive' : 'Arkibo ng May-akda'} · {matching.length}{' '}
+                {pickLang({ en: 'Author Archive', fil: 'Arkibo ng May-akda', ceb: 'Arkibo sa Awtor', ilo: 'Arkibo ti Mannurat' }, lang)} · {matching.length}{' '}
                 {matching.length === 1
-                  ? lang === 'en'
-                    ? 'story'
-                    : 'artikulo'
-                  : lang === 'en'
-                    ? 'stories'
-                    : 'mga artikulo'}
+                  ? pickLang({ en: 'story', fil: 'artikulo', ceb: 'artikulo', ilo: 'artikulo' }, lang)
+                  : pickLang({ en: 'stories', fil: 'mga artikulo', ceb: 'mga artikulo', ilo: 'dagiti artikulo' }, lang)}
               </p>
               <h1
                 className="author-name"
@@ -217,9 +219,15 @@ export function AuthorPage({
         <div className="author-stories-list" style={{ marginTop: 32 }}>
           {matching.length === 0 ? (
             <p style={{ margin: 0, fontSize: 15, color: '#555' }}>
-              {lang === 'en'
-                ? 'No published stories found for this author yet.'
-                : 'Wala pang nailathalang kuwento para sa may-akdang ito.'}
+              {pickLang(
+                {
+                  en: 'No published stories found for this author yet.',
+                  fil: 'Wala pang nailathalang kuwento para sa may-akdang ito.',
+                  ceb: 'Wala pay namantala nga estorya alang niini nga awtor.',
+                  ilo: 'Awan pay ti naipablaak a sarita para iti daytoy a mannurat.',
+                },
+                lang
+              )}
             </p>
           ) : (
             matching.map((story, idx) => (

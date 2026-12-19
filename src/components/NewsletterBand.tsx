@@ -1,7 +1,7 @@
 import { Turnstile } from './Turnstile';
 import { useUser } from '@clerk/react';
 import { useState, type FormEvent } from 'react';
-import { TRANSLATIONS, type Lang } from '../data/i18n';
+import { TRANSLATIONS, pickLang, type Lang } from '../data/i18n';
 
 const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
@@ -108,9 +108,15 @@ function NewsletterBandInner({
           }}
         >
           <span>
-            {lang === 'en'
-              ? `Check your inbox (${nlSubscribed}) to confirm if needed.`
-              : `Tingnan ang inbox (${nlSubscribed}) upang kumpirmahin kung kailangan.`}
+            {pickLang(
+              {
+                en: `Check your inbox (${nlSubscribed}) to confirm if needed.`,
+                fil: `Tingnan ang inbox (${nlSubscribed}) upang kumpirmahin kung kailangan.`,
+                ceb: `Tan-awa ang imong inbox (${nlSubscribed}) aron makumpirma kon gikinahanglan.`,
+                ilo: `Kitaen ti inbox-mo (${nlSubscribed}) tapno makumpirma no kasapulan.`,
+              },
+              lang
+            )}
           </span>
           <button
             type="button"
@@ -128,7 +134,7 @@ function NewsletterBandInner({
               padding: 0,
             }}
           >
-            {lang === 'en' ? 'Change email' : 'Palitan ang email'}
+            {pickLang({ en: 'Change email', fil: 'Palitan ang email', ceb: 'Ilisi ang email', ilo: 'Sukatan ti email' }, lang)}
           </button>
         </div>
       ) : (
@@ -192,7 +198,7 @@ function NewsletterBandInner({
               opacity: nlSubmitting ? 0.7 : 1,
             }}
           >
-            {nlSubmitting ? (lang === 'en' ? 'Saving…' : 'Sine-save…') : t.home.nlSignUp}
+            {nlSubmitting ? pickLang({ en: 'Saving…', fil: 'Sine-save…', ceb: 'Gina-save…', ilo: 'Ise-save…' }, lang) : t.home.nlSignUp}
           </button>
         </form>
         <Turnstile action="newsletter" onToken={setTurnstileToken} resetKey={verificationReset} />

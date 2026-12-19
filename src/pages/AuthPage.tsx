@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
 import type { CategorySlug } from '../data/articles';
-import type { Lang } from '../data/i18n';
+import { pickLang, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 import { AUTH_APPEARANCE } from '../lib/authUi';
 
@@ -71,20 +71,26 @@ export function AuthPage({
       >
         {HAS_CLERK ? (
           <>
-            <h1 className="sr-only">{mode === 'login' ? (lang === 'en' ? 'Log in' : 'Mag-login') : (lang === 'en' ? 'Sign up' : 'Mag-sign up')}</h1>
+            <h1 className="sr-only">{mode === 'login' ? pickLang({ en: 'Log in', fil: 'Mag-login', ceb: 'Mag-login', ilo: 'Ag-login' }, lang) : pickLang({ en: 'Sign up', fil: 'Mag-sign up', ceb: 'Mag-sign up', ilo: 'Ag-sign up' }, lang)}</h1>
             <AuthenticationFlow mode={mode} />
           </>
         ) : (
           <>
           <h1 className="sr-only">
             {mode === 'signup'
-              ? lang === 'en' ? 'Sign up' : 'Mag-sign up'
-              : lang === 'en' ? 'Log in' : 'Mag-login'}
+              ? pickLang({ en: 'Sign up', fil: 'Mag-sign up', ceb: 'Mag-sign up', ilo: 'Ag-sign up' }, lang)
+              : pickLang({ en: 'Log in', fil: 'Mag-login', ceb: 'Mag-login', ilo: 'Ag-login' }, lang)}
           </h1>
           <p style={{ textAlign: 'center', fontSize: 14, color: '#555' }}>
-            {lang === 'en'
-              ? 'Authentication is not configured in this environment.'
-              : 'Hindi pa naka-configure ang authentication sa environment na ito.'}
+            {pickLang(
+              {
+                en: 'Authentication is not configured in this environment.',
+                fil: 'Hindi pa naka-configure ang authentication sa environment na ito.',
+                ceb: 'Wala pa ma-configure ang authentication niini nga environment.',
+                ilo: 'Saan pay a naka-configure ti authentication iti daytoy nga environment.',
+              },
+              lang
+            )}
           </p>
           </>
         )}

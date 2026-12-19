@@ -37,7 +37,7 @@ export function MobileAuthButton({ lang, onClick }: MobileAuthButtonProps) {
         onClick?.();
       }}
     >
-      {lang === 'en' ? 'Login / Sign up' : 'Mag-login'}
+      {pickLang({ en: 'Login / Sign up', fil: 'Mag-login', ceb: 'Mag-login', ilo: 'Ag-login' }, lang)}
     </a>
   );
 }
@@ -107,7 +107,7 @@ export function MobileMenu({
       <button
         type="button"
         className="mobile-burger-btn"
-        aria-label={lang === 'en' ? 'Open menu' : 'Buksan ang menu'}
+        aria-label={pickLang({ en: 'Open menu', fil: 'Buksan ang menu', ceb: 'Ablihi ang menu', ilo: 'Lukatan ti menu' }, lang)}
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
@@ -132,7 +132,7 @@ export function MobileMenu({
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={lang === 'en' ? 'Mobile navigation' : 'Nabigasyon sa mobile'}
+            aria-label={pickLang({ en: 'Mobile navigation', fil: 'Nabigasyon sa mobile', ceb: 'Nabigasyon sa mobile', ilo: 'Nabigasion iti mobile' }, lang)}
             style={{
               position: 'fixed',
               inset: 0,
@@ -193,7 +193,7 @@ export function MobileMenu({
               </a>
               <button
                 type="button"
-                aria-label={lang === 'en' ? 'Close menu' : 'Isara ang menu'}
+                aria-label={pickLang({ en: 'Close menu', fil: 'Isara ang menu', ceb: 'Isira ang menu', ilo: 'Iserra ti menu' }, lang)}
                 onClick={() => setOpen(false)}
                 style={{
                   width: 44,
@@ -264,7 +264,7 @@ export function MobileMenu({
                     <circle cx="11" cy="11" r="8" />
                     <line x1="21" y1="21" x2="16.65" y2="16.65" />
                   </svg>
-                  {lang === 'en' ? 'Search' : 'Hanapin'}
+                  {pickLang({ en: 'Search', fil: 'Hanapin', ceb: 'Pangitaa', ilo: 'Biroken' }, lang)}
                 </button>
               )}
 
@@ -291,7 +291,7 @@ export function MobileMenu({
                 >
                   <span>
                     <strong style={{ fontWeight: 600 }}>
-                      {lang === 'en' ? 'Language:' : 'Wika:'}
+                      {pickLang({ en: 'Language:', fil: 'Wika:', ceb: 'Pinulongan:', ilo: 'Lengguahe:' }, lang)}
                     </strong>{' '}
                     {(LANG_OPTIONS.find((opt) => opt.code === lang) ?? LANG_OPTIONS[0]).label}
                   </span>
@@ -393,12 +393,12 @@ export function MobileMenu({
                   boxSizing: 'border-box',
                 }}
               >
-                {lang === 'en' ? 'Volunteer' : 'Magboluntaryo'}
+                {pickLang({ en: 'Volunteer', fil: 'Magboluntaryo', ceb: 'Moboluntaryo', ilo: 'Agboluntaryo' }, lang)}
               </a>
             </div>
 
             {/* Article categories */}
-            <nav aria-label={lang === 'en' ? 'Categories' : 'Mga Kategorya'}>
+            <nav aria-label={pickLang({ en: 'Categories', fil: 'Mga Kategorya', ceb: 'Mga Kategorya', ilo: 'Dagiti Kategoria' }, lang)}>
               <p
                 style={{
                   margin: '0 0 6px',
@@ -411,7 +411,7 @@ export function MobileMenu({
                   color: ACCENT,
                 }}
               >
-                {lang === 'en' ? 'Categories' : 'Mga Kategorya'}
+                {pickLang({ en: 'Categories', fil: 'Mga Kategorya', ceb: 'Mga Kategorya', ilo: 'Dagiti Kategoria' }, lang)}
               </p>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <a
@@ -430,7 +430,7 @@ export function MobileMenu({
                     color: currentSection === '/' ? ACCENT : '#111',
                   }}
                 >
-                  {lang === 'en' ? 'Home' : 'Tahanan'}
+                  {pickLang({ en: 'Home', fil: 'Tahanan', ceb: 'Balay', ilo: 'Pagtaengan' }, lang)}
                 </a>
                 <a
                   href="/category"
@@ -444,7 +444,7 @@ export function MobileMenu({
                     color: currentSection === '/category' ? ACCENT : '#111',
                   }}
                 >
-                  {lang === 'en' ? 'Articles' : 'Artikulo'}
+                  {pickLang({ en: 'Articles', fil: 'Artikulo', ceb: 'Artikulo', ilo: 'Artikulo' }, lang)}
                 </a>
 
                 {TOP_NAV_CATEGORIES.map((slug) => {
@@ -489,7 +489,7 @@ export function MobileMenu({
 
             {onOpenCivicTools && (
               <nav
-                aria-label={lang === 'en' ? 'Directory' : 'Direktoryo'}
+                aria-label={pickLang({ en: 'Directory', fil: 'Direktoryo', ceb: 'Direktoryo', ilo: 'Direktorio' }, lang)}
                 style={{ marginTop: 12 }}
               >
                 <p
@@ -504,7 +504,7 @@ export function MobileMenu({
                     color: ACCENT,
                   }}
                 >
-                  {lang === 'en' ? 'Directory' : 'Direktoryo'}
+                  {pickLang({ en: 'Directory', fil: 'Direktoryo', ceb: 'Direktoryo', ilo: 'Direktorio' }, lang)}
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column' }}>
                   <a
@@ -518,7 +518,7 @@ export function MobileMenu({
                       color: '#111',
                     }}
                   >
-                    {lang === 'en' ? 'Civic Tech Tools' : 'Mga Civic Tech Tool'}
+                    {pickLang({ en: 'Civic Tech Tools', fil: 'Mga Civic Tech Tool', ceb: 'Mga Civic Tech Tool', ilo: 'Dagiti Civic Tech Tool' }, lang)}
                   </a>
                   <a
                     href="/civictools?kind=cso"
@@ -531,7 +531,7 @@ export function MobileMenu({
                       color: '#111',
                     }}
                   >
-                    {lang === 'en' ? 'CSO Listing' : 'Listahan ng mga CSO'}
+                    {pickLang({ en: 'CSO Listing', fil: 'Listahan ng mga CSO', ceb: 'Listahan sa mga CSO', ilo: 'Listaan dagiti CSO' }, lang)}
                   </a>
                   <a
                     href="/civictools/submit"
@@ -544,7 +544,7 @@ export function MobileMenu({
                       color: '#111',
                     }}
                   >
-                    {lang === 'en' ? 'Submit Project' : 'Mag-submit ng Proyekto'}
+                    {pickLang({ en: 'Submit Project', fil: 'Mag-submit ng Proyekto', ceb: 'Isumiter ang Proyekto', ilo: 'Isumite ti Proyekto' }, lang)}
                   </a>
                 </div>
               </nav>

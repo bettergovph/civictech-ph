@@ -18,7 +18,7 @@ import {
 } from '../data/articlesCache';
 import { DIRECTORY_ENTRIES } from '../data/directory';
 import { getLocalizedSummary } from '../data/directoryI18n';
-import { SECTOR_LABELS, STATUS_LABELS, TRANSLATIONS, type Lang } from '../data/i18n';
+import { SECTOR_LABELS, STATUS_LABELS, TRANSLATIONS, pickLang, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
 const ACCENT = '#0A44BD';
@@ -150,7 +150,14 @@ export function CategoryPage({
               color: ACCENT,
             }}
           >
-            civictech.ph · {isAll ? (lang === 'en' ? 'Archive' : 'Arkibo') : lang === 'en' ? 'Section' : 'Seksyon'} · {stories.length} {lang === 'en' ? (stories.length === 1 ? 'story' : 'stories') : 'artikulo'}
+            civictech.ph ·{' '}
+            {isAll
+              ? pickLang({ en: 'Archive', fil: 'Arkibo', ceb: 'Arkibo', ilo: 'Arkibo' }, lang)
+              : pickLang({ en: 'Section', fil: 'Seksyon', ceb: 'Seksyon', ilo: 'Seksion' }, lang)}{' '}
+            · {stories.length}{' '}
+            {stories.length === 1
+              ? pickLang({ en: 'story', fil: 'artikulo', ceb: 'artikulo', ilo: 'artikulo' }, lang)
+              : pickLang({ en: 'stories', fil: 'artikulo', ceb: 'artikulo', ilo: 'artikulo' }, lang)}
           </p>
           <h1
             className="directory-title category-title"
@@ -162,22 +169,28 @@ export function CategoryPage({
               lineHeight: 1.1,
             }}
           >
-            {isAll ? (lang === 'en' ? 'Articles' : 'Mga Artikulo') : category!.label[lang]}
+            {isAll ? pickLang({ en: 'Articles', fil: 'Mga Artikulo', ceb: 'Mga Artikulo', ilo: 'Dagiti Artikulo' }, lang) : pickLang(category!.label, lang)}
           </h1>
           <p
             className="category-desc"
             style={{ margin: '10px auto 0', maxWidth: 960, fontSize: 16, lineHeight: 1.5, color: '#555' }}
           >
             {isAll
-              ? lang === 'en'
-                ? 'All published reporting, explainers, and analysis across every section.'
-                : 'Lahat ng nailathalang ulat, paliwanag, at pagsusuri sa bawat seksyon.'
-              : category!.description[lang]}
+              ? pickLang(
+                  {
+                    en: 'All published reporting, explainers, and analysis across every section.',
+                    fil: 'Lahat ng nailathalang ulat, paliwanag, at pagsusuri sa bawat seksyon.',
+                    ceb: 'Tanan nga namantala nga taho, pagpasabot, ug pagtuki sa matag seksyon.',
+                    ilo: 'Amin a naipablaak a damag, panangilawlawag, ken panagsukimat iti tunggal seksion.',
+                  },
+                  lang
+                )
+              : pickLang(category!.description, lang)}
           </p>
           {(isAll || ARTICLE_SUBCATEGORIES.includes(categorySlug as CategorySlug)) && (
             <nav
               className="category-subnav"
-              aria-label={lang === 'en' ? 'Browse categories' : 'Pumili ng kategorya'}
+              aria-label={pickLang({ en: 'Browse categories', fil: 'Pumili ng kategorya', ceb: 'Pilia ang kategorya', ilo: 'Agpili iti kategoria' }, lang)}
               style={{
                 marginTop: 24,
                 borderTop: '1px solid #EAEAEA',
@@ -209,7 +222,7 @@ export function CategoryPage({
                   whiteSpace: 'nowrap',
                 }}
               >
-                {lang === 'en' ? 'All' : 'Lahat'}
+                {pickLang({ en: 'All', fil: 'Lahat', ceb: 'Tanan', ilo: 'Amin' }, lang)}
               </a>
               {ARTICLE_SUBCATEGORIES.map((slug) => {
                 const cat = getCategoryBySlug(slug);
@@ -248,9 +261,15 @@ export function CategoryPage({
           <div style={{ flex: '999 1 560px', minWidth: 0 }}>
             {visibleStories.length === 0 ? (
               <p style={{ margin: 0, fontSize: 15, color: '#555' }}>
-                {lang === 'en'
-                  ? 'No articles published in this section yet.'
-                  : 'Wala pang nailathalang artikulo sa seksyong ito.'}
+                {pickLang(
+                  {
+                    en: 'No articles published in this section yet.',
+                    fil: 'Wala pang nailathalang artikulo sa seksyong ito.',
+                    ceb: 'Wala pay namantala nga artikulo niining seksyona.',
+                    ilo: 'Awan pay ti naipablaak nga artikulo iti daytoy a seksion.',
+                  },
+                  lang
+                )}
               </p>
             ) : (
               <>
@@ -354,9 +373,15 @@ export function CategoryPage({
                       cursor: 'pointer',
                     }}
                   >
-                    {lang === 'en'
-                      ? `Show more (${stories.length - visibleCount} remaining)`
-                      : `Magpakita pa (${stories.length - visibleCount} natitira)`}
+                    {pickLang(
+                      {
+                        en: `Show more (${stories.length - visibleCount} remaining)`,
+                        fil: `Magpakita pa (${stories.length - visibleCount} natitira)`,
+                        ceb: `Pagpakita pa (${stories.length - visibleCount} nahibilin)`,
+                        ilo: `Ipakita pay (${stories.length - visibleCount} nabati)`,
+                      },
+                      lang
+                    )}
                   </button>
                 </div>
               )}
@@ -379,7 +404,15 @@ export function CategoryPage({
                     paddingBottom: 10,
                   }}
                 >
-                  {lang === 'en' ? 'More from CivicTech Journal' : 'Iba pang balita'}
+                  {pickLang(
+                    {
+                      en: 'More from CivicTech Journal',
+                      fil: 'Iba pang balita',
+                      ceb: 'Uban pang balita',
+                      ilo: 'Dadduma pay a damag',
+                    },
+                    lang
+                  )}
                 </p>
                 <div>
                   {moreStories.map((story, idx) => (
@@ -467,7 +500,7 @@ export function CategoryPage({
                     className="section-more-link"
                     style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
                   >
-                    {DIRECTORY_ENTRIES.length} {lang === 'en' ? 'entries →' : 'nakalista →'}
+                    {DIRECTORY_ENTRIES.length} {pickLang({ en: 'entries →', fil: 'nakalista →', ceb: 'nakalista →', ilo: 'nailista →' }, lang)}
                   </a>
                 </div>
                 <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
