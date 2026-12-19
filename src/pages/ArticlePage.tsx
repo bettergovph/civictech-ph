@@ -18,7 +18,7 @@ import {
   type CachedArticleItem,
   type D1ApiArticle,
 } from '../data/articlesCache';
-import { TRANSLATIONS, pickLang, type Lang } from '../data/i18n';
+import { LANG_OPTIONS, TRANSLATIONS, pickLang, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
 const ACCENT = '#0A44BD';
@@ -154,6 +154,11 @@ export function ArticlePage({
   const [copied, setCopied] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const [detectedPortrait, setDetectedPortrait] = useState(false);
+  const [articleLang, setArticleLang] = useState<Lang>(lang);
+
+  useEffect(() => {
+    setArticleLang(lang);
+  }, [lang, articleSlug]);
 
   useEffect(() => {
     let ignore = false;
@@ -251,7 +256,7 @@ export function ArticlePage({
 
   const handleShareX = () => {
     const url = encodeURIComponent(window.location.href);
-    const text = encodeURIComponent(article?.title[lang] ?? '');
+    const text = encodeURIComponent(article?.title[articleLang] ?? '');
     window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -354,8 +359,55 @@ export function ArticlePage({
   const relatedSlugs = new Set(relatedStories.map((a) => a.slug));
   // Rail list: the newest stories that aren't already in "Related".
   const latestStories = otherArticles.filter((a) => !relatedSlugs.has(a.slug)).slice(0, 4);
-  const articleBody = pickLang(article.body, lang);
+  const articleBody = pickLang(article.body, articleLang);
   const articleAuthor = pickLang(article.author, lang);
+  const availableLangs: Lang[] = article.availableLangs ?? ['en', 'fil'];
+  const renderArticleLangSwitcher = () => {
+    if (availableLangs.length <= 1) return null;
+    const options = LANG_OPTIONS.filter((opt) => availableLangs.includes(opt.code));
+    if (options.length <= 1) return null;
+    return (
+      <div
+        role="group"
+        aria-label={pickLang({ en: 'Read this article in', fil: 'Basahin sa', ceb: 'Basaha sa', ilo: 'Basaen iti' }, lang)}
+        className="volunteers-filter-pills"
+        style={{
+          marginTop: 14,
+          gap: 6,
+          alignItems: 'center',
+          borderBottom: 'none',
+        }}
+      >
+        <span style={{ fontSize: 12, fontWeight: 600, color: '#555', marginRight: 2, whiteSpace: 'nowrap' }}>
+          {pickLang({ en: 'Read in:', fil: 'Basahin sa:', ceb: 'Basaha sa:', ilo: 'Basaen iti:' }, lang)}
+        </span>
+        {options.map((opt) => {
+          const active = articleLang === opt.code;
+          return (
+            <button
+              key={opt.code}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setArticleLang(opt.code)}
+              style={{
+                minHeight: 28,
+                padding: '0 10px',
+                border: `1px solid ${active ? ACCENT : '#D4D4D4'}`,
+                background: active ? ACCENT : '#FAFAFA',
+                color: active ? '#fff' : '#222',
+                fontFamily: 'inherit',
+                fontSize: 12,
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
+            >
+              {opt.label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  };
   const toc = extractHeadings(articleBody);
   const tocLabel = pickLang({ en: 'In this story', fil: 'Sa artikulong ito', ceb: 'Niining estorya', ilo: 'Iti daytoy a sarita' }, lang);
   const authorInitials = articleAuthor
@@ -590,9 +642,9 @@ export function ArticlePage({
                     <div className="video-frame video-frame--portrait">{heroMedia}</div>
                   </div>
                   <div className="video-portrait-info">
-                    <p className="article-kicker">{article.kicker[lang]}</p>
-                    <h1 className="article-title">{article.title[lang]}</h1>
-                    <p className="article-deck">{article.deck[lang]}</p>
+                    <p className="article-kicker">{article.kicker[articleLang]}</p>
+                    <h1 className="article-title">{article.title[articleLang]}</h1>
+                    <p className="article-deck">{article.deck[articleLang]}</p>
                     <div className="article-byline">
                       <div className="article-byline-meta">
                         <span className="article-avatar" aria-hidden="true">
@@ -617,6 +669,7 @@ export function ArticlePage({
                         {renderShare('inline')}
                       </div>
                     </div>
+                    {renderArticleLangSwitcher()}
                     {articleBody.some((b) => b.trim()) && (
                       <div className="video-notes">
                         <RichBody blocks={articleBody} />
@@ -662,9 +715,9 @@ export function ArticlePage({
                     <div className="video-frame video-frame--widescreen">{heroMedia}</div>
                   </div>
                   <header className="video-header">
-                    <p className="article-kicker">{article.kicker[lang]}</p>
-                    <h1 className="article-title">{article.title[lang]}</h1>
-                    <p className="article-deck">{article.deck[lang]}</p>
+                    <p className="article-kicker">{article.kicker[articleLang]}</p>
+                    <h1 className="article-title">{article.title[articleLang]}</h1>
+                    <p className="article-deck">{article.deck[articleLang]}</p>
                     <div className="article-byline">
                       <div className="article-byline-meta">
                         <span className="article-avatar" aria-hidden="true">
@@ -689,6 +742,7 @@ export function ArticlePage({
                         {renderShare('inline')}
                       </div>
                     </div>
+                    {renderArticleLangSwitcher()}
                   </header>
                   {(articleBody.some((b) => b.trim()) || sameCategory.length > 0) && (
                     <div className="video-body-grid">
@@ -743,9 +797,9 @@ export function ArticlePage({
           {/* Hero: headline block beside 16:9 media on wide screens, stacked below 1100px */}
           <header className="article-hero">
             <div className="article-hero-text">
-              <p className="article-kicker">{article.kicker[lang]}</p>
-              <h1 className="article-title">{article.title[lang]}</h1>
-              <p className="article-deck">{article.deck[lang]}</p>
+              <p className="article-kicker">{article.kicker[articleLang]}</p>
+              <h1 className="article-title">{article.title[articleLang]}</h1>
+              <p className="article-deck">{article.deck[articleLang]}</p>
 
               <div className="article-byline">
                 <div className="article-byline-meta">
@@ -767,7 +821,7 @@ export function ArticlePage({
                       {article.date[lang]}
                       <span aria-hidden="true"> · </span>
                       <span className="sr-only">, </span>
-                      {article.readTime[lang]}
+                      {article.readTime[articleLang]}
                     </p>
                   </div>
                 </div>
@@ -776,6 +830,7 @@ export function ArticlePage({
                   {renderShare('inline')}
                 </div>
               </div>
+              {renderArticleLangSwitcher()}
             </div>
 
             <figure className="article-hero-media">

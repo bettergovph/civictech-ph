@@ -1,4 +1,5 @@
 import type { ArticleItem, CategorySlug } from './articles';
+import type { Lang } from './i18n';
 
 export interface D1ApiArticle {
   slug: string;
@@ -38,9 +39,10 @@ export interface CachedArticleItem extends ArticleItem {
   eventDate?: string;
   eventLocation?: string;
   eventUrl?: string;
+  availableLangs?: Lang[];
 }
 
-const CACHE_KEY = 'civictech_d1_articles_v2';
+const CACHE_KEY = 'civictech_d1_articles_v3';
 
 function countWords(raw: string): number {
   const cleaned = raw
@@ -113,6 +115,20 @@ export function mapD1RowToArticle(a: D1ApiArticle): CachedArticleItem {
   const cebFull = `${ceb.deck || a.deck_en}\n\n${ceb.body || a.body_en}`;
   const iloFull = `${ilo.deck || a.deck_en}\n\n${ilo.body || a.body_en}`;
   const dateStr = a.created_at.slice(0, 10);
+  const availableLangs: Lang[] = ['en'];
+  if (
+    (a.title_fil && a.title_fil.trim() !== a.title_en.trim()) ||
+    (a.deck_fil && a.deck_fil.trim() !== a.deck_en.trim()) ||
+    (a.body_fil && a.body_fil.trim() !== a.body_en.trim())
+  ) {
+    availableLangs.push('fil');
+  }
+  if (ceb.title?.trim() || ceb.deck?.trim() || ceb.body?.trim()) {
+    availableLangs.push('ceb');
+  }
+  if (ilo.title?.trim() || ilo.deck?.trim() || ilo.body?.trim()) {
+    availableLangs.push('ilo');
+  }
   return {
     slug: a.slug,
     category: a.category,
@@ -159,6 +175,7 @@ export function mapD1RowToArticle(a: D1ApiArticle): CachedArticleItem {
     eventDate: a.event_date || '',
     eventLocation: a.event_location || '',
     eventUrl: a.event_url || '',
+    availableLangs,
   };
 }
 
