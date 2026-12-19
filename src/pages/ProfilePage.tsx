@@ -58,6 +58,9 @@ function ClerkProfileContent({
   const [nlActive, setNlActive] = useState<boolean | null>(null);
   const [nlBusy, setNlBusy] = useState(false);
   const [teamQuery, setTeamQuery] = useState('');
+  const [teamRoleFilter, setTeamRoleFilter] = useState<
+    'staff' | 'admin' | 'editor' | 'reviewer' | 'writer' | 'reader'
+  >('staff');
   const [teamUsers, setTeamUsers] = useState<
     Array<{ id: string; name: string; email: string; imageUrl: string; role: string }>
   >([]);
@@ -483,132 +486,208 @@ function ClerkProfileContent({
             defaultOpen
           />
         ) : section === 'roles' ? (
-          <section
-            className="profile-section"
-            style={{
-              padding: '20px 22px',
-              border: '1px solid #E5E5E5',
-              borderTop: `2px solid ${ACCENT}`,
-              background: '#fff',
-            }}
-          >
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  loadTeamUsers(teamQuery);
+          (() => {
+            const queryLower = teamQuery.trim().toLowerCase();
+            const roleCounts = {
+              staff: teamUsers.filter((u) => Boolean(u.role)).length,
+              admin: teamUsers.filter((u) => u.role === 'admin').length,
+              editor: teamUsers.filter((u) => u.role === 'editor').length,
+              reviewer: teamUsers.filter((u) => u.role === 'reviewer').length,
+              writer: teamUsers.filter((u) => u.role === 'writer').length,
+              reader: teamUsers.filter((u) => !u.role).length,
+            };
+            const roleTabs: Array<{
+              id: 'staff' | 'admin' | 'editor' | 'reviewer' | 'writer' | 'reader';
+              label: string;
+              count: number;
+            }> = [
+              { id: 'staff', label: isEn ? 'With roles' : 'May role', count: roleCounts.staff },
+              { id: 'admin', label: 'Admin', count: roleCounts.admin },
+              { id: 'editor', label: 'Editor', count: roleCounts.editor },
+              { id: 'reviewer', label: 'Reviewer', count: roleCounts.reviewer },
+              { id: 'writer', label: 'Writer', count: roleCounts.writer },
+              { id: 'reader', label: 'Reader', count: roleCounts.reader },
+            ];
+            const filteredTeamUsers = teamUsers.filter((u) => {
+              if (teamRoleFilter === 'staff' && !u.role) return false;
+              if (teamRoleFilter === 'reader' && u.role) return false;
+              if (
+                teamRoleFilter !== 'staff' &&
+                teamRoleFilter !== 'reader' &&
+                u.role !== teamRoleFilter
+              ) {
+                return false;
+              }
+              if (queryLower) {
+                return (
+                  u.name.toLowerCase().includes(queryLower) ||
+                  u.email.toLowerCase().includes(queryLower)
+                );
+              }
+              return true;
+            });
+
+            return (
+              <section
+                className="profile-section"
+                style={{
+                  padding: '20px 22px',
+                  border: '1px solid #E5E5E5',
+                  borderTop: `2px solid ${ACCENT}`,
+                  background: '#fff',
                 }}
-                style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
               >
-                <input
-                  type="search"
-                  value={teamQuery}
-                  onChange={(e) => setTeamQuery(e.target.value)}
-                  placeholder={isEn ? 'Filter by name or email…' : 'Hanapin sa pangalan o email…'}
-                  style={{
-                    flex: '1 1 200px',
-                    minHeight: 38,
-                    padding: '0 12px',
-                    border: '1px solid #D4D4D4',
-                    fontFamily: 'inherit',
-                    fontSize: 13,
-                    background: '#fff',
-                    boxSizing: 'border-box',
-                  }}
-                />
-                <button
-                  type="submit"
-                  style={{
-                    minHeight: 38,
-                    padding: '0 16px',
-                    border: 'none',
-                    background: ACCENT,
-                    color: '#fff',
-                    fontFamily: 'inherit',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {isEn ? 'Search' : 'Hanapin'}
-                </button>
-              </form>
-
-              {teamNotice && (
-                <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: ACCENT }}>
-                  {teamNotice}
-                </p>
-              )}
-
-              {teamLoading ? (
-                <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
-                  {isEn ? 'Loading accounts…' : 'Nilo-load ang mga account…'}
-                </p>
-              ) : teamUsers.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
-                  {isEn ? 'No matching accounts found.' : 'Walang nahanap na account.'}
-                </p>
-              ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  {teamUsers.map((u) => (
-                    <div
-                      key={u.id}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      loadTeamUsers(teamQuery);
+                    }}
+                    style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}
+                  >
+                    <input
+                      type="search"
+                      value={teamQuery}
+                      onChange={(e) => setTeamQuery(e.target.value)}
+                      placeholder={isEn ? 'Filter by name or email…' : 'Hanapin sa pangalan o email…'}
                       style={{
-                        display: 'flex',
-                        flexWrap: 'wrap',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 12,
-                        padding: '10px 12px',
-                        background: '#FAFAFA',
-                        border: '1px solid #E5E5E5',
+                        flex: '1 1 200px',
+                        minHeight: 38,
+                        padding: '0 12px',
+                        border: '1px solid #D4D4D4',
+                        fontFamily: 'inherit',
+                        fontSize: 13,
+                        background: '#fff',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                    <button
+                      type="submit"
+                      style={{
+                        minHeight: 38,
+                        padding: '0 16px',
+                        border: 'none',
+                        background: ACCENT,
+                        color: '#fff',
+                        fontFamily: 'inherit',
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: 'pointer',
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                        {u.imageUrl && (
-                          <img
-                            src={u.imageUrl}
-                            alt=""
-                            style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }}
-                          />
-                        )}
-                        <div style={{ minWidth: 0 }}>
-                          <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#111' }}>
-                            {u.name}
-                          </p>
-                          <p style={{ margin: 0, fontSize: 12, color: '#555' }}>{u.email}</p>
-                        </div>
-                      </div>
+                      {isEn ? 'Search' : 'Hanapin'}
+                    </button>
+                  </form>
 
-                      <select
-                        aria-label={`Role for ${u.email || u.name}`}
-                        value={u.role || ''}
-                        disabled={updatingUserId === u.id || u.id === user.id}
-                        onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                        style={{
-                          minHeight: 34,
-                          padding: '0 10px',
-                          border: '1px solid #D4D4D4',
-                          background: '#fff',
-                          fontFamily: 'inherit',
-                          fontSize: 13,
-                          fontWeight: 600,
-                          color: u.role ? ACCENT : '#444',
-                          cursor: u.id === user.id ? 'not-allowed' : 'pointer',
-                        }}
-                      >
-                        <option value="">reader</option>
-                        <option value="writer">writer</option>
-                        <option value="reviewer">reviewer</option>
-                        <option value="editor">editor</option>
-                        <option value="admin">admin</option>
-                      </select>
+                  <div
+                    role="group"
+                    className="volunteers-filter-pills"
+                    aria-label={isEn ? 'Filter by role' : 'I-filter ayon sa role'}
+                    style={{ gap: 6, borderBottom: 'none', alignItems: 'center' }}
+                  >
+                    {roleTabs.map((tab) => {
+                      const active = teamRoleFilter === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setTeamRoleFilter(tab.id)}
+                          style={{
+                            minHeight: 30,
+                            padding: '0 10px',
+                            border: `1px solid ${active ? ACCENT : '#D4D4D4'}`,
+                            background: active ? ACCENT : '#FAFAFA',
+                            color: active ? '#fff' : '#333',
+                            fontFamily: 'inherit',
+                            fontSize: 12,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          {tab.label} ({tab.count})
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {teamNotice && (
+                    <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: ACCENT }}>
+                      {teamNotice}
+                    </p>
+                  )}
+
+                  {teamLoading ? (
+                    <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
+                      {isEn ? 'Loading accounts…' : 'Nilo-load ang mga account…'}
+                    </p>
+                  ) : filteredTeamUsers.length === 0 ? (
+                    <p style={{ margin: 0, fontSize: 13, color: '#666' }}>
+                      {isEn ? 'No matching accounts found.' : 'Walang nahanap na account.'}
+                    </p>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      {filteredTeamUsers.map((u) => (
+                        <div
+                          key={u.id}
+                          style={{
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 12,
+                            padding: '10px 12px',
+                            background: '#FAFAFA',
+                            border: '1px solid #E5E5E5',
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                            {u.imageUrl && (
+                              <img
+                                src={u.imageUrl}
+                                alt=""
+                                style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover' }}
+                              />
+                            )}
+                            <div style={{ minWidth: 0 }}>
+                              <p style={{ margin: 0, fontSize: 13, fontWeight: 600, color: '#111' }}>
+                                {u.name}
+                              </p>
+                              <p style={{ margin: 0, fontSize: 12, color: '#555' }}>{u.email}</p>
+                            </div>
+                          </div>
+
+                          <select
+                            aria-label={`Role for ${u.email || u.name}`}
+                            value={u.role || ''}
+                            disabled={updatingUserId === u.id || u.id === user.id}
+                            onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                            style={{
+                              minHeight: 34,
+                              padding: '0 10px',
+                              border: '1px solid #D4D4D4',
+                              background: '#fff',
+                              fontFamily: 'inherit',
+                              fontSize: 13,
+                              fontWeight: 600,
+                              color: u.role ? ACCENT : '#444',
+                              cursor: u.id === user.id ? 'not-allowed' : 'pointer',
+                            }}
+                          >
+                            <option value="">reader</option>
+                            <option value="writer">writer</option>
+                            <option value="reviewer">reviewer</option>
+                            <option value="editor">editor</option>
+                            <option value="admin">admin</option>
+                          </select>
+                        </div>
+                      ))}
                     </div>
-                  ))}
+                  )}
                 </div>
-              )}
-            </div>
-          </section>
+              </section>
+            );
+          })()
         ) : section === 'inquiries' ? (
           <InquiriesAdminPanel lang={lang} getToken={getToken} />
         ) : (
