@@ -238,7 +238,7 @@ export function DirectoryPage({
               fontSize: 13,
             }}
           >
-            {isEn ? 'Submit Tool or CSO' : 'Isumite ang Tool o CSO'}
+            {pickLang({ en: 'Submit Tool or CSO', fil: 'Isumite ang Tool o CSO', ceb: 'Isumiter ang Tool o CSO', ilo: 'Isumite ti Tool wenno CSO' }, lang)}
           </a>
         </div>
 

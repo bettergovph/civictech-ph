@@ -29,17 +29,21 @@ export interface InfoPageContent {
 export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
   mission: {
     slug: 'mission',
-    kicker: { en: 'About · BetterGov.ph', fil: 'Tungkol · BetterGov.ph' },
-    title: { en: 'Our mission', fil: 'Aming misyon' },
+    kicker: { en: 'About · BetterGov.ph', fil: 'Tungkol · BetterGov.ph', ceb: 'Mahitungod · BetterGov.ph', ilo: 'Maipapan · BetterGov.ph' },
+    title: { en: 'Our mission', fil: 'Aming misyon', ceb: 'Atong misyon', ilo: 'Ti misionmi' },
     deck: {
       en: 'An open, volunteer-run hub connecting Filipinos with civic technology, civil society organizations, and independent reporting on public data.',
       fil: 'Isang bukas at pinatatakbo ng mga boluntaryong sentro na nag-uugnay sa mga Pilipino sa civic technology, mga CSO, at malayang pag-uulat sa pampublikong datos.',
+      ceb: 'Usa ka bukas ug gidumala sa mga boluntaryo nga sentro nga nagdugtong sa mga Pilipino sa civic technology, mga CSO, ug independenteng pagtaho sa pampublikong datos.',
+      ilo: 'Maysa a nalukatan ken imatonan dagiti boluntario a sentro a mangikonekta kadagiti Pilipino iti civic technology, dagiti CSO, ken independiente a panagipadamag.',
     },
     sections: [
       {
         heading: {
           en: 'Why civictech.ph exists',
           fil: 'Bakit nabuo ang civictech.ph',
+          ceb: 'Nganong natukod ang civictech.ph',
+          ilo: 'Apay a nabukel ti civictech.ph',
         },
         paragraphs: {
           en: [
@@ -50,12 +54,22 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
             'Sa buong Pilipinas, ang mga inhinyero, mananaliksik, mamamahayag, at Civil Society Organization (CSO) ay gumagawa ng mga kasangkapang nagpapadali sa pag-unawa ng pambansang badyet, pagbili ng gobyerno, mapa ng sakuna, at serbisyo publiko.',
             'Kadalasan, kalat-kalat ang mga inisyatibong ito sa iba’t ibang repository o post sa social media. Pinagsasama-sama sila ng civictech.ph — bilang pagpapatuloy ng OpenBayan.org sa ilalim ng BetterGov.ph — sa iisang direktoryo na sumasaklaw sa 15 sektor.',
           ],
+          ceb: [
+            'Sa tibuok Pilipinas, ang mga engineer, tigdukiduki, tigbalita, ug Civil Society Organizations (CSOs) naghimo og mga himan nga nagpasayon sa pagsabot ug paggamit sa pampublikong badyet, rekord sa pagpalit, mapa sa katalagman, ug serbisyo sa gobyerno.',
+            'Kasagaran, nagkatag kini nga mga inisyatibo sa lain-laing repository o post sa social media. Gitigom sila sa civictech.ph — isip pagpadayon sa OpenBayan.org ubos sa BetterGov.ph — sa usa ka direktoryo sa 15 ka sektor.',
+          ],
+          ilo: [
+            'Iti intero a Pilipinas, dagiti engineer, agsuksukisok, agiwarwarnak, ken Civil Society Organizations (CSOs) ket agar-aramid kadagiti ramit a mangpalaka iti panangawat iti publiko a badyet, rekord ti panaggatang, ken serbisio ti gobierno.',
+            'Masansan a naiwaras dagitoy nga inisiatiba iti nadumaduma a repository wenno social media. Pagtitiponen ida ti civictech.ph — kas panangituloy iti OpenBayan.org iti sidong ti BetterGov.ph — iti maymaysa a direktorio iti 15 a sektor.',
+          ],
         },
       },
       {
         heading: {
           en: 'Open, independent, and user-centered',
           fil: 'Bukas, malaya, at nakatuon sa mamamayan',
+          ceb: 'Bukas, independente, ug nakasentro sa katawhan',
+          ilo: 'Nalukatan, independiente, ken nakapokus kadagiti umili',
         },
         paragraphs: {
           en: [
@@ -64,28 +78,38 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
           fil: [
             'Gumagana kami nang malaya mula sa anumang ahensya ng gobyerno o partidong pampulitika, nang walang patalastas at walang tracking. Layunin namin ang isang malinaw at nagtutulungang digital na pamamahala kung saan pinagkakatiwalaan at napapanatili ang mga bukas na kasangkapan.',
           ],
+          ceb: [
+            'Nag-operate kami nga independente gikan sa bisan unsang ahensya sa gobyerno o politikal nga grupo, walay ad ug walay tracking. Tumong namo ang usa ka transparent ug nagtinabangay nga digital nga pangagamhanan.',
+          ],
+          ilo: [
+            'Agtrabahokami nga independiente manipud iti ania man nga ahensia ti gobierno wenno grupo ti politika, awan ti anunsio ken awan ti tracking. Panggepmi ti nalawag ken agtitinnulong a digital a panagturay.',
+          ],
         },
       },
     ],
     cta: {
-      label: { en: 'Explore the Directory →', fil: 'Galugarin ang Direktoryo →' },
+      label: { en: 'Explore the Directory →', fil: 'Galugarin ang Direktoryo →', ceb: 'Susiha ang Direktoryo →', ilo: 'Sukimaten ti Direktorio →' },
       href: '/civictools',
       route: 'civictools',
     },
   },
   'editorial-standards': {
     slug: 'editorial-standards',
-    kicker: { en: 'Newsroom · Policy', fil: 'Newsroom · Patakaran' },
-    title: { en: 'Editorial standards', fil: 'Pamantayang editoryal' },
+    kicker: { en: 'Newsroom · Policy', fil: 'Newsroom · Patakaran', ceb: 'Newsroom · Palisiya', ilo: 'Newsroom · Pagannurotan' },
+    title: { en: 'Editorial standards', fil: 'Pamantayang editoryal', ceb: 'Mga sumbanan sa editoryal', ilo: 'Pagannurotan ti editoryal' },
     deck: {
       en: 'How we report, verify data, separate opinion from reporting, and maintain independence across CivicTech Journal.',
       fil: 'Paano kami nag-uulat, nagbeberipika ng datos, naghihiwalay ng opinyon sa balita, at nagpapanatili ng kalayaan sa CivicTech Journal.',
+      ceb: 'Giunsa namo pagtaho, pagmatuod sa datos, pagbulag sa opinyon gikan sa balita, ug pagmentinar sa kagawasan sa CivicTech Journal.',
+      ilo: 'Kasano ti panagipadamagmi, panangpaneknek iti datos, panangilasin iti opinyon manipud iti damag, ken panangsalimetmet iti kinawayawaya.',
     },
     sections: [
       {
         heading: {
           en: 'Independence and transparency',
           fil: 'Kalayaan at transparency',
+          ceb: 'Kagawasan ug transparency',
+          ilo: 'Kinawayawaya ken transparency',
         },
         paragraphs: {
           en: [
@@ -96,12 +120,22 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
             'Ang CivicTech Journal ay isang malayang newsroom na pinatatakbo ng mga boluntaryo ng BetterGov.ph. Hindi kami tumatanggap ng bayad na artikulo o pondong may kondisyon sa aming pag-uulat.',
             'Sa tuwing nagsusulat ang isang kontribyutor tungkol sa kasangkapan o organisasyong bahagi siya, malinaw itong inihahayag sa artikulo o byline.',
           ],
+          ceb: [
+            'Ang CivicTech Journal usa ka independenteng newsroom nga gidumala sa mga boluntaryo sa BetterGov.ph. Wala kami modawat og bayad nga artikulo o pondo nga may kondisyon sa editoryal.',
+            'Matag higayon nga mosulat ang kontribyutor bahin sa himan o organisasyon diin siya sakop, klaro kini nga gibutyag sa artikulo o byline.',
+          ],
+          ilo: [
+            'Ti CivicTech Journal ket maysa nga independiente a newsroom nga imatonan dagiti boluntario ti BetterGov.ph. Saankami nga umawat kadagiti nabayadan nga artikulo wenno pondo nga addaan iti kondision.',
+            'Tunggal agsurat ti kontribiutor maipapan kadagiti ramit wenno organisasion a pakipasetanna, nalawag a maipakaammo dayta iti artikulo wenno byline.',
+          ],
         },
       },
       {
         heading: {
           en: 'Primary sources and reproducible data',
           fil: 'Pangunahing sanggunian at nasusuring datos',
+          ceb: 'Panguna nga tinubdan ug masusi nga datos',
+          ilo: 'Kangrunaan a nagtaudan ken masusukimat a datos',
         },
         paragraphs: {
           en: [
@@ -112,28 +146,40 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
             'Ang mga ulat na nakabatay sa datos ay direktang nakaugnay sa mga opisyal na pampublikong rekord — tulad ng General Appropriations Act, PhilGEPS, at bukas na repository — upang masuri mismo ng mambabasa.',
             'Malinaw na minamarkahan ang mga tampok na ulat, gabay, at sanaysay ng Opinyon. Ang mga entri sa /civictools ay mula sa kontribusyon ng komunidad na sinusuri ng mga boluntaryo.',
           ],
+          ceb: [
+            'Ang mga taho nga gibase sa datos direktang nag-link sa opisyal nga pampublikong rekord — sama sa General Appropriations Act, PhilGEPS, ug open repositories — aron masusi sa mga magbabasa.',
+            'Klaro nga gimarkahan ang mga taho, giya, ug sanaysay sa Opinyon. Ang mga listahan sa /civictools gisusi sa mga boluntaryo.',
+          ],
+          ilo: [
+            'Dagiti damag a naibasar iti datos ket direkta a naisilpo kadagiti opisial a publiko a rekord — kas iti General Appropriations Act, PhilGEPS, ken open repositories — tapno masusukimat dagiti agbasbasa.',
+            'Nalawag a namarkaan dagiti damag, giya, ken salaysay ti Opinyon. Dagiti nailista iti /civictools ket sinukimat dagiti boluntario.',
+          ],
         },
       },
     ],
     cta: {
-      label: { en: 'Read our reporting →', fil: 'Basahin ang mga ulat →' },
+      label: { en: 'Read our reporting →', fil: 'Basahin ang mga ulat →', ceb: 'Basaha ang among mga taho →', ilo: 'Basaen dagiti damagmi →' },
       href: '/',
       route: 'home',
     },
   },
   corrections: {
     slug: 'corrections',
-    kicker: { en: 'Accountability · Public Record', fil: 'Pananagutan · Pampublikong Rekord' },
-    title: { en: 'Corrections', fil: 'Mga pagwawasto' },
+    kicker: { en: 'Accountability · Public Record', fil: 'Pananagutan · Pampublikong Rekord', ceb: 'Tulubagon · Pampublikong Rekord', ilo: 'Panagsungbat · Publiko a Rekord' },
+    title: { en: 'Corrections', fil: 'Mga pagwawasto', ceb: 'Mga pagtul-id', ilo: 'Dagiti panagkorehir' },
     deck: {
       en: 'When we get a fact, figure, event detail, translation, or directory record wrong, we fix it promptly and document the change openly.',
       fil: 'Kapag may mali kaming impormasyon, datos, detalye ng kaganapan, salin, o rekord sa direktoryo, agad namin itong itinatama at malinaw na itinatala.',
+      ceb: 'Kon masayop kami sa impormasyon, numero, detalye sa hitabo, hubad, o rekord sa direktoryo, tul-iron namo kini dayon ug idokumento sa publiko.',
+      ilo: 'No agbiddutkami iti impormasion, bilang, detalye ti pasamak, patarus, wenno rekord iti direktorio, korehirenmi a dagus ken idokumentomi.',
     },
     sections: [
       {
         heading: {
           en: '1. Articles, Opinion & multimedia',
           fil: '1. Mga artikulo, Opinyon at multimedia',
+          ceb: '1. Mga artikulo, Opinyon ug multimedia',
+          ilo: '1. Dagiti artikulo, Opinyon ken multimedia',
         },
         paragraphs: {
           en: [
@@ -146,12 +192,24 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
             'Ang mga sanaysay ng Opinyon ay sumasalamin sa pananaw ng may-akda, ngunit ang mga pahayag ng katotohanan dito ay saklaw ng parehong pamantayan sa pagwawasto. Para sa mga tampok na Bidyo, itinatama ang mga detalye o link sa pahina ng artikulo.',
             'Ang maliliit na pagkakamali sa baybay o sirang link na hindi nagbabago ng kahulugan ay direktang inaayos.',
           ],
+          ceb: [
+            'Ang dagkong sayop sa kamatuoran sa mga taho, explainer, pagtuki sa datos, o listahan sa hitabo — lakip ang sayop nga numero, ngalan sa ahensya, petsa, o link — gitul-id dayon kon mapamatud-an, uban ang petsa ug mubo nga sulat kon unsay giusab.',
+            'Ang mga sanaysay sa Opinyon nagpakita sa panglantaw sa awtor, apan ang mga pahayag sa kamatuoran gisakop sa samang sumbanan sa pagtul-id. Sa mga Bidyo, gitul-id ang mga detalye o link sa panid sa artikulo.',
+            'Ang gagmay nga sayop sa espeling o guba nga link nga dili makausab sa kahulogan direktang giayo.',
+          ],
+          ilo: [
+            'Dagiti napateg a biddut iti kinapudno kadagiti damag, explainer, panagsukimat iti datos, wenno listaan ti pasamak — agraman ti di umiso a numero, nagan ti ahensia, petsa, wenno link — ket makorehir a dagus no mapaneknekan, addaan iti petsa ken nota no ania ti nabaliwan.',
+            'Dagiti salaysay ti Opinyon ket mangipakita iti kapanunotan ti mannurat, ngem dagiti kinapudno a naibaga ket sakupen ti isu met laeng a pagannurotan ti panagkorehir. Kadagiti Video, makorehir dagiti detalye wenno link iti panid ti artikulo.',
+            'Dagiti babassit a biddut iti ispeling wenno nadadael a link a saan a mangbaliw iti kaipapanan ket direkta a maurnos.',
+          ],
         },
       },
       {
         heading: {
           en: '2. Civic Tools & CSO directory',
           fil: '2. Direktoryo ng Civic Tools at CSO',
+          ceb: '2. Direktoryo sa Civic Tools ug CSO',
+          ilo: '2. Direktorio ti Civic Tools ken CSO',
         },
         paragraphs: {
           en: [
@@ -162,12 +220,22 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
             'Kung ang isang proyekto o Civil Society Organization sa /civictools ay may lumang antas (Stage), sirang link, o maling sektor, maaaring magsumite ng update ang sinuman sa /civictools/submit#update.',
             'Bawat update sa direktoryo ay gumagawa ng pampublikong Pull Request sa GitHub upang manatiling malinaw at nasusuri ang kasaysayan nito.',
           ],
+          ceb: [
+            'Kon ang usa ka proyekto o Civil Society Organization sa /civictools adunay daan nga stage, guba nga link, o sayop nga sektor, bisan kinsa makasumiter og update pinaagi sa /civictools/submit#update.',
+            'Matag update sa direktoryo naghimo og transparent nga Pull Request sa GitHub aron magpabiling bukas ug masusi ang kasaysayan niini.',
+          ],
+          ilo: [
+            'No ti maysa a proyekto wenno Civil Society Organization iti /civictools ket addaan iti daan a stage, nadadael a link, wenno di umiso a sektor, mabalin ti asinoman nga agisumite iti update babaen ti /civictools/submit#update.',
+            'Tunggal update iti direktorio ket mangaramid iti nalawag a Pull Request iti GitHub tapno agtalinaed a nalukatan ken masusukimat ti pakasaritaanna.',
+          ],
         },
       },
       {
         heading: {
           en: '3. Newsletter dispatches & translations',
           fil: '3. Newsletter at mga salin',
+          ceb: '3. Newsletter ug mga hubad',
+          ilo: '3. Newsletter ken dagiti patarus',
         },
         paragraphs: {
           en: [
@@ -178,12 +246,22 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
             'Kung may mahalagang pagkakamali sa ipinadalang isyu ng The CivicTech Journal Weekly, agad naming itinatama ang kaugnay na artikulo sa civictech.ph at itinatala ang pagwawasto sa susunod na isyu kung kinakailangan.',
             'Dahil naglalathala ang civictech.ph sa Ingles at Filipino, agad na itinatama ang mga pagkakamali sa pagsasalin na nakakaapekto sa kahulugan ng ulat.',
           ],
+          ceb: [
+            'Kon adunay dakong sayop sa gipadala nga isyu sa The CivicTech Journal Weekly, tul-iron namo dayon ang katugbang nga artikulo sa civictech.ph ug itala sa sunod nga isyu kon gikinahanglan.',
+            'Tungod kay nagmantala ang civictech.ph sa lain-laing pinulongan, tul-iron dayon ang mga sayop sa paghubad nga makaapekto sa kahulogan sa taho.',
+          ],
+          ilo: [
+            'No adda napateg a biddut iti naipatulod a ruar ti The CivicTech Journal Weekly, korehirenmi a dagus ti mainaig nga artikulo iti civictech.ph ken ilistami iti sumaruno a ruar no kasapulan.',
+            'Gapu ta agipabpablaak ti civictech.ph iti nadumaduma a pagsasao, makorehir a dagus dagiti biddut iti panagipatarus a mangbaliw iti kaipapanan ti damag.',
+          ],
         },
       },
       {
         heading: {
           en: '4. How to request a correction',
           fil: '4. Paano humiling ng pagwawasto',
+          ceb: '4. Unsaon pagpangayo og pagtul-id',
+          ilo: '4. Kasano ti agkiddaw iti panagkorehir',
         },
         paragraphs: {
           en: [
@@ -192,11 +270,17 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
           fil: [
             'Upang mag-ulat ng pagkakamali sa anumang artikulo, kaganapan, bidyo, o newsletter, makipag-ugnayan sa amin sa Contact & Newsroom Tip Line at piliin ang "Correction / Fact Check". Mangyaring isama ang URL ng pahina, ang bahaging may mali, at ang opisyal na sanggunian.',
           ],
+          ceb: [
+            'Aron i-report ang sayop sa bisan unsang artikulo, hitabo, bidyo, o newsletter, kontaka kami pinaagi sa Contact & Newsroom Tip Line ug pilia ang "Correction Request". Palihug ilakip ang URL sa panid, ang piho nga bahin nga adunay sayop, ug ang opisyal nga tinubdan.',
+          ],
+          ilo: [
+            'Tapno i-report ti biddut iti ania man nga artikulo, pasamak, video, wenno newsletter, kontakenkami babaen ti Contact & Newsroom Tip Line ket pilien ti "Correction Request". Pangngaasi ta iraman ti URL ti panid, ti eksakto a paset a naikuestion, ken ti opisial a nagtaudan.',
+          ],
         },
       },
     ],
     cta: {
-      label: { en: 'Request a correction →', fil: 'Humiling ng pagwawasto →' },
+      label: { en: 'Request a correction →', fil: 'Humiling ng pagwawasto →', ceb: 'Pangayo og pagtul-id →', ilo: 'Agkiddaw iti panagkorehir →' },
       href: '/contact',
       route: 'contact',
     },
@@ -251,11 +335,13 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
   },
   privacy: {
     slug: 'privacy',
-    kicker: { en: 'Legal · Data & Privacy', fil: 'Legal · Datos at Privacy' },
-    title: { en: 'Privacy Policy', fil: 'Patakaran sa Privacy' },
+    kicker: { en: 'Legal · Data & Privacy', fil: 'Legal · Datos at Privacy', ceb: 'Legal · Datos ug Privacy', ilo: 'Legal · Datos ken Privacy' },
+    title: { en: 'Privacy Policy', fil: 'Patakaran sa Privacy', ceb: 'Patakaran sa Privacy', ilo: 'Polisiya ti Privacy' },
     deck: {
       en: 'Effective November 2026. How civictech.ph collects, uses, and protects your information with zero third-party ad tracking, in alignment with the Philippine Data Privacy Act of 2012 (RA 10173).',
       fil: 'Epektibo Nobyembre 2026. Paano kinokolekta, ginagamit, at pinoprotektahan ng civictech.ph ang iyong impormasyon nang walang ad tracking, alinsunod sa Data Privacy Act of 2012 (RA 10173).',
+      ceb: 'Epektibo Nobyembre 2026. Giunsa pagkolekta, paggamit, ug pagpanalipod sa civictech.ph ang imong impormasyon nga walay ad tracking, uyon sa Data Privacy Act of 2012 (RA 10173).',
+      ilo: 'Epektibo Nobiembre 2026. Kasano nga agurnong, agusar, ken mangsalaknib ti civictech.ph iti impormasionmo nga awan ti ad tracking, maitunos iti Data Privacy Act of 2012 (RA 10173).',
     },
     sections: [
       {
@@ -330,18 +416,20 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       },
     ],
     cta: {
-      label: { en: 'Contact our team →', fil: 'Makipag-ugnayan sa amin →' },
+      label: { en: 'Contact our team →', fil: 'Makipag-ugnayan sa amin →', ceb: 'Kontaka ang among team →', ilo: 'Kontaken ti team-mi →' },
       href: '/contact',
       route: 'contact',
     },
   },
   terms: {
     slug: 'terms',
-    kicker: { en: 'Legal · Terms & Licensing', fil: 'Legal · Mga Tuntunin at Lisensya' },
-    title: { en: 'Terms of Use', fil: 'Mga Tuntunin sa Paggamit' },
+    kicker: { en: 'Legal · Terms & Licensing', fil: 'Legal · Mga Tuntunin at Lisensya', ceb: 'Legal · Mga Termino ug Lisensya', ilo: 'Legal · Dagiti Kondision ken Lisensia' },
+    title: { en: 'Terms of Use', fil: 'Mga Tuntunin sa Paggamit', ceb: 'Mga Termino sa Paggamit', ilo: 'Dagiti Kondision ti Panagusar' },
     deck: {
       en: 'Effective December 2026. The terms governing your access to civictech.ph, editorial licensing, directory submissions, and public-interest disclaimers.',
       fil: 'Epektibo Disyembre 2026. Mga tuntuning sumasaklaw sa paggamit ng civictech.ph, lisensya ng nilalaman, pagsusumite sa direktoryo, at mga paalala.',
+      ceb: 'Epektibo Disyembre 2026. Mga termino nga nagdumala sa paggamit sa civictech.ph, lisensya sa sulod, pagsumiter sa direktoryo, ug mga pahibalo.',
+      ilo: 'Epektibo Disiembre 2026. Dagiti kondision a mangimatmaton iti panagusar iti civictech.ph, lisensia ti linaon, ken panagisumite iti direktorio.',
     },
     sections: [
       {
@@ -412,7 +500,7 @@ export const INFO_PAGES: Record<InfoPageSlug, InfoPageContent> = {
       },
     ],
     cta: {
-      label: { en: 'Contact our team →', fil: 'Makipag-ugnayan sa amin →' },
+      label: { en: 'Contact our team →', fil: 'Makipag-ugnayan sa amin →', ceb: 'Kontaka ang among team →', ilo: 'Kontaken ti team-mi →' },
       href: '/contact',
       route: 'contact',
     },

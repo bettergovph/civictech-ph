@@ -114,7 +114,7 @@ function AdminArticleEditButton({ slug, lang }: { slug: string; lang: Lang }) {
         <path d="M12 20h9" />
         <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
       </svg>
-      <span>{lang === 'en' ? 'Edit article' : 'I-edit'}</span>
+      <span>{pickLang({ en: 'Edit article', fil: 'I-edit', ceb: 'Usba', ilo: 'Baliwan' }, lang)}</span>
     </a>
   );
 }
@@ -298,12 +298,18 @@ export function ArticlePage({
                   margin: '0 0 12px',
                 }}
               >
-                {lang === 'en' ? 'Article not found' : 'Hindi nahanap ang artikulo'}
+                {pickLang({ en: 'Article not found', fil: 'Hindi nahanap ang artikulo', ceb: 'Wala makit-i ang artikulo', ilo: 'Saan a nasarakan ti artikulo' }, lang)}
               </h1>
               <p style={{ color: '#555', fontSize: 16, margin: '0 0 24px' }}>
-                {lang === 'en'
-                  ? 'This story may have been moved or removed.'
-                  : 'Maaaring nailipat o nabura na ang artikulong ito.'}
+                {pickLang(
+                  {
+                    en: 'This story may have been moved or removed.',
+                    fil: 'Maaaring nailipat o nabura na ang artikulong ito.',
+                    ceb: 'Mahimong gibalhin o gitangtang na kini nga estorya.',
+                    ilo: 'Mabalin a naiyakar wenno naikkat daytoy a sarita.',
+                  },
+                  lang
+                )}
               </p>
               <button
                 type="button"
@@ -318,7 +324,7 @@ export function ArticlePage({
                   cursor: 'pointer',
                 }}
               >
-                {lang === 'en' ? 'Back to home' : 'Bumalik sa homepage'}
+                {pickLang({ en: 'Back to home', fil: 'Bumalik sa homepage', ceb: 'Balik sa balay', ilo: 'Agsubli iti home' }, lang)}
               </button>
             </div>
           )}
@@ -351,7 +357,7 @@ export function ArticlePage({
   const articleBody = pickLang(article.body, lang);
   const articleAuthor = pickLang(article.author, lang);
   const toc = extractHeadings(articleBody);
-  const tocLabel = lang === 'en' ? 'In this story' : 'Sa artikulong ito';
+  const tocLabel = pickLang({ en: 'In this story', fil: 'Sa artikulong ito', ceb: 'Niining estorya', ilo: 'Iti daytoy a sarita' }, lang);
   const authorInitials = articleAuthor
     .split(/\s+/)
     .filter(Boolean)
@@ -383,11 +389,11 @@ export function ArticlePage({
     <div
       className={`article-share article-share--${variant}`}
       role="group"
-      aria-label={lang === 'en' ? 'Share this story' : 'Ibahagi ang artikulong ito'}
+      aria-label={pickLang({ en: 'Share this story', fil: 'Ibahagi ang artikulong ito', ceb: 'Ipaambit kini nga estorya', ilo: 'Ibingay daytoy a sarita' }, lang)}
     >
       {variant === 'rail' && (
         <p className="article-rail-label" aria-hidden="true">
-          {lang === 'en' ? 'Share' : 'Ibahagi'}
+          {pickLang({ en: 'Share', fil: 'Ibahagi', ceb: 'Ipaambit', ilo: 'Ibingay' }, lang)}
         </p>
       )}
       <div className="article-share-buttons">
@@ -406,7 +412,7 @@ export function ArticlePage({
           className={`article-share-btn${copied ? ' is-copied' : ''}`}
           aria-label={t.article.shareCopy}
           onClick={handleCopyLink}
-          title={copied ? (lang === 'en' ? 'Link copied' : 'Nakopya ang link') : t.article.shareCopy}
+          title={copied ? pickLang({ en: 'Link copied', fil: 'Nakopya ang link', ceb: 'Nakopya ang link', ilo: 'Nakopia ti link' }, lang) : t.article.shareCopy}
         >
           {copied ? (
             <svg
@@ -432,7 +438,7 @@ export function ArticlePage({
       </div>
       {copied && (
         <span role="status" className="article-share-status">
-          {lang === 'en' ? 'Copied' : 'Nakopya'}
+          {pickLang({ en: 'Copied', fil: 'Nakopya', ceb: 'Nakopya', ilo: 'Nakopia' }, lang)}
         </span>
       )}
     </div>
@@ -619,7 +625,7 @@ export function ArticlePage({
                     {sameCategory.length > 0 && (
                       <section className="video-up-next" aria-labelledby="video-up-next-heading">
                         <h2 id="video-up-next-heading" className="article-rail-heading">
-                          {lang === 'en' ? 'More videos' : 'Iba pang video'}
+                          {pickLang({ en: 'More videos', fil: 'Iba pang video', ceb: 'Uban pang bidyo', ilo: 'Dadduma pay a video' }, lang)}
                         </h2>
                         <ol className="article-latest-list">
                           {sameCategory.slice(0, 3).map((story) => (
@@ -697,7 +703,7 @@ export function ArticlePage({
                         <aside className="article-rail article-rail--end">
                           <section className="article-latest" aria-labelledby="video-more-heading">
                             <h2 id="video-more-heading" className="article-rail-heading">
-                              {lang === 'en' ? 'More videos' : 'Iba pang video'}
+                              {pickLang({ en: 'More videos', fil: 'Iba pang video', ceb: 'Uban pang bidyo', ilo: 'Dadduma pay a video' }, lang)}
                             </h2>
                             <ol className="article-latest-list">
                               {sameCategory.slice(0, 4).map((story) => (
@@ -788,7 +794,7 @@ export function ArticlePage({
           <div className="article-layout">
             <aside
               className="article-rail article-rail--start"
-              aria-label={lang === 'en' ? 'Share and contents' : 'Ibahagi at nilalaman'}
+              aria-label={pickLang({ en: 'Share and contents', fil: 'Ibahagi at nilalaman', ceb: 'Ipaambit ug sulod', ilo: 'Ibingay ken linaon' }, lang)}
             >
               <div className="article-rail-sticky">
                 {renderShare('rail')}
@@ -818,16 +824,16 @@ export function ArticlePage({
                       color: ACCENT,
                     }}
                   >
-                    {lang === 'en' ? 'Event Details' : 'Detalye ng Kaganapan'}
+                    {pickLang({ en: 'Event Details', fil: 'Detalye ng Kaganapan', ceb: 'Detalye sa Hitabo', ilo: 'Detalye ti Pasamak' }, lang)}
                   </p>
                   {article.eventDate && (
                     <p style={{ margin: '0 0 4px', fontSize: 14, color: '#111' }}>
-                      <strong>{lang === 'en' ? 'When:' : 'Kailan:'}</strong> {article.eventDate}
+                      <strong>{pickLang({ en: 'When:', fil: 'Kailan:', ceb: 'Kanus-a:', ilo: 'Kaano:' }, lang)}</strong> {article.eventDate}
                     </p>
                   )}
                   {article.eventLocation && (
                     <p style={{ margin: '0 0 10px', fontSize: 14, color: '#111' }}>
-                      <strong>{lang === 'en' ? 'Where:' : 'Saan:'}</strong> {article.eventLocation}
+                      <strong>{pickLang({ en: 'Where:', fil: 'Saan:', ceb: 'Asa:', ilo: 'Sadino:' }, lang)}</strong> {article.eventLocation}
                     </p>
                   )}
                   {article.eventUrl && /^https?:\/\//i.test(article.eventUrl.trim()) && (
@@ -844,7 +850,7 @@ export function ArticlePage({
                         fontWeight: 600,
                       }}
                     >
-                      {lang === 'en' ? 'Register / RSVP →' : 'Magparehistro →'}
+                      {pickLang({ en: 'Register / RSVP →', fil: 'Magparehistro →', ceb: 'Magparehistro →', ilo: 'Agparehistro →' }, lang)}
                     </a>
                   )}
                 </div>
@@ -923,11 +929,11 @@ export function ArticlePage({
 
             <aside
               className="article-rail article-rail--end"
-              aria-label={lang === 'en' ? 'About this story' : 'Tungkol sa artikulong ito'}
+              aria-label={pickLang({ en: 'About this story', fil: 'Tungkol sa artikulong ito', ceb: 'Mahitungod niini nga estorya', ilo: 'Maipapan iti daytoy a sarita' }, lang)}
             >
               <section className="article-author-card" aria-labelledby="article-author-heading">
                 <h2 id="article-author-heading" className="article-rail-heading">
-                  {lang === 'en' ? 'About the author' : 'Tungkol sa may-akda'}
+                  {pickLang({ en: 'About the author', fil: 'Tungkol sa may-akda', ceb: 'Mahitungod sa awtor', ilo: 'Maipapan iti mannurat' }, lang)}
                 </h2>
                 <div className="article-author-row">
                   <span className="article-avatar article-avatar--lg" aria-hidden="true">
@@ -945,9 +951,15 @@ export function ArticlePage({
                 </div>
                 <p className="article-author-bio">
                   {article.authorBio ||
-                    (lang === 'en'
-                      ? 'Independent reporting on open data, digital government, and civic technology in the Philippines.'
-                      : 'Malayang pag-uulat tungkol sa open data, digital na gobyerno, at civic technology sa Pilipinas.')}
+                    pickLang(
+                      {
+                        en: 'Independent reporting on open data, digital government, and civic technology in the Philippines.',
+                        fil: 'Malayang pag-uulat tungkol sa open data, digital na gobyerno, at civic technology sa Pilipinas.',
+                        ceb: 'Independenteng pagtaho bahin sa open data, digital nga pangagamhanan, ug civic technology sa Pilipinas.',
+                        ilo: 'Independiente a panagipadamag maipapan iti open data, digital a gobierno, ken civic technology.',
+                      },
+                      lang
+                    )}
                 </p>
               </section>
 
@@ -955,7 +967,7 @@ export function ArticlePage({
                 {latestStories.length > 0 && (
                   <section className="article-latest" aria-labelledby="article-latest-heading">
                     <h2 id="article-latest-heading" className="article-rail-heading">
-                      {lang === 'en' ? 'Latest stories' : 'Pinakabagong balita'}
+                      {pickLang({ en: 'Latest stories', fil: 'Pinakabagong balita', ceb: 'Pinakabag-ong balita', ilo: 'Kabaruanan a damag' }, lang)}
                     </h2>
                     <ol className="article-latest-list">
                       {latestStories.map((story) => (
@@ -989,23 +1001,41 @@ export function ArticlePage({
                   <h2 id="article-cta-heading" className="article-cta-eyebrow">
                     {showsBudgetCta
                       ? t.article.exploreEyebrow
-                      : lang === 'en'
-                        ? 'Civic Tech & CSO Directory'
-                        : 'Direktoryo ng Civic Tech at CSO'}
+                      : pickLang(
+                          {
+                            en: 'Civic Tech & CSO Directory',
+                            fil: 'Direktoryo ng Civic Tech at CSO',
+                            ceb: 'Direktoryo sa Civic Tech ug CSO',
+                            ilo: 'Direktorio ti Civic Tech ken CSO',
+                          },
+                          lang
+                        )}
                   </h2>
                   <p className="article-cta-desc">
                     {showsBudgetCta
                       ? t.article.exploreDesc
-                      : lang === 'en'
-                        ? 'Explore civic technology projects and civil society organizations across the Philippines.'
-                        : 'Tuklasin ang mga proyekto ng civic technology at mga CSO sa buong Pilipinas.'}
+                      : pickLang(
+                          {
+                            en: 'Explore civic technology projects and civil society organizations across the Philippines.',
+                            fil: 'Tuklasin ang mga proyekto ng civic technology at mga CSO sa buong Pilipinas.',
+                            ceb: 'Susiha ang mga proyekto sa civic technology ug mga CSO sa tibuok Pilipinas.',
+                            ilo: 'Sukimaten dagiti proyekto ti civic technology ken dagiti CSO iti intero a Pilipinas.',
+                          },
+                          lang
+                        )}
                   </p>
                   <a href="/civictools" onClick={handleOpenCivicTools} className="article-cta-link">
                     {showsBudgetCta
                       ? t.article.exploreCta
-                      : lang === 'en'
-                        ? 'Browse the directory →'
-                        : 'Tingnan ang direktoryo →'}
+                      : pickLang(
+                          {
+                            en: 'Browse the directory →',
+                            fil: 'Tingnan ang direktoryo →',
+                            ceb: 'Tan-awa ang direktoryo →',
+                            ilo: 'Kitaen ti direktorio →',
+                          },
+                          lang
+                        )}
                   </a>
                 </section>
               </div>

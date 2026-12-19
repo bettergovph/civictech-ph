@@ -48,7 +48,7 @@ export function SubmitPage({
   onOpenInfo,
 }: SubmitPageProps) {
   const t = TRANSLATIONS[lang];
-  const isEn = lang === 'en';
+  const isEn = lang !== 'fil';
   const [authInfo, setAuthInfo] = useState<{
     isSignedIn: boolean;
     role: string;

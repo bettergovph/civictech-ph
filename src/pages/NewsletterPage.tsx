@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
 import type { CategorySlug } from '../data/articles';
-import { TRANSLATIONS, type Lang } from '../data/i18n';
+import { TRANSLATIONS, pickLang, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
 const ACCENT = '#0A44BD';
@@ -22,7 +22,7 @@ interface NewsletterPageProps {
 
 function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: string }) {
   const t = TRANSLATIONS[lang];
-  const isEn = lang === 'en';
+  const isEn = lang !== 'fil';
   const [turnstileToken, setTurnstileToken] = useState('');
   const [verificationReset, setVerificationReset] = useState(0);
   const [email, setEmail] = useState('');
@@ -44,12 +44,12 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        setError(data.error || (isEn ? 'Could not submit. Please try again.' : 'Hindi naisumite. Pakisubukang muli.'));
+        setError(data.error || pickLang({ en: 'Could not submit. Please try again.', fil: 'Hindi naisumite. Pakisubukang muli.', ceb: 'Wala masumiter. Palihug sulayi pag-usab.', ilo: 'Saan a naisumite. Pangngaasi ta padasen manen.' }, lang));
         return;
       }
       setSubscribedEmail(clean);
     } catch {
-      setError(isEn ? 'Network error. Please try again.' : 'May error sa koneksyon. Pakisubukang muli.');
+      setError(pickLang({ en: 'Network error. Please try again.', fil: 'May error sa koneksyon. Pakisubukang muli.', ceb: 'Naay error sa koneksyon. Palihug sulayi pag-usab.', ilo: 'Adda error iti koneksion. Pangngaasi ta padasen manen.' }, lang));
     } finally {
       setSubmitting(false);
       setVerificationReset(value => value + 1);
@@ -81,7 +81,7 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
           color: ACCENT,
         }}
       >
-        {isEn ? 'Free Weekly Dispatch' : 'Libreng Lingguhang Balita'}
+        {pickLang({ en: 'Free Weekly Dispatch', fil: 'Libreng Lingguhang Balita', ceb: 'Libreng Senemanang Balita', ilo: 'Libre a Linawas a Damag' }, lang)}
       </p>
       <h2
         id="newsletter-signup-heading"
@@ -113,14 +113,26 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
           }}
         >
           <p style={{ margin: 0, fontWeight: 600 }}>
-            {isEn
-              ? `Check your inbox (${subscribedEmail}).`
-              : `Tingnan ang iyong inbox (${subscribedEmail}).`}
+            {pickLang(
+              {
+                en: `Check your inbox (${subscribedEmail}).`,
+                fil: `Tingnan ang iyong inbox (${subscribedEmail}).`,
+                ceb: `Tan-awa ang imong inbox (${subscribedEmail}).`,
+                ilo: `Kitaen ti inbox-mo (${subscribedEmail}).`,
+              },
+              lang
+            )}
           </p>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: '#555' }}>
-            {isEn
-              ? 'If confirmation is needed, follow the link in your email to finish subscribing.'
-              : 'Kung kailangan ng kumpirmasyon, sundan ang link sa iyong email upang makumpleto ang subscription.'}
+            {pickLang(
+              {
+                en: 'If confirmation is needed, follow the link in your email to finish subscribing.',
+                fil: 'Kung kailangan ng kumpirmasyon, sundan ang link sa iyong email upang makumpleto ang subscription.',
+                ceb: 'Kon gikinahanglan ang kumpirmasyon, sunda ang link sa imong email aron mahuman ang pag-subscribe.',
+                ilo: 'No kasapulan ti kumpirmasion, suroten ti link iti email-mo tapno malpas ti panag-subscribe.',
+              },
+              lang
+            )}
           </p>
           <button
             type="button"
@@ -139,7 +151,7 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
               cursor: 'pointer',
             }}
           >
-            {isEn ? 'Subscribe another email' : 'Mag-subscribe ng ibang email'}
+            {pickLang({ en: 'Subscribe another email', fil: 'Mag-subscribe ng ibang email', ceb: 'Mag-subscribe og lain nga email', ilo: 'Ag-subscribe iti sabali nga email' }, lang)}
           </button>
         </div>
       ) : (
@@ -185,7 +197,7 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
               opacity: submitting ? 0.75 : 1,
             }}
           >
-            {submitting ? (isEn ? 'Subscribing…' : 'Sine-save…') : t.home.nlSignUp}
+            {submitting ? pickLang({ en: 'Subscribing…', fil: 'Sine-save…', ceb: 'Gina-save…', ilo: 'Ise-save…' }, lang) : t.home.nlSignUp}
           </button>
           {error && (
             <p role="alert" style={{ margin: 0, fontSize: 13, color: '#C62828' }}>
@@ -206,23 +218,41 @@ function NewsletterSignupCard({ lang, firstName }: { lang: Lang; firstName?: str
             color: '#555',
           }}
         >
-          {isEn ? 'What arrives every Friday' : 'Ano ang darating tuwing Biyernes'}
+          {pickLang({ en: 'What arrives every Friday', fil: 'Ano ang darating tuwing Biyernes', ceb: 'Unsa ang moabot matag Biyernes', ilo: 'Ania ti sumangpet tunggal Biernes' }, lang)}
         </p>
         <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 8, fontSize: 14, lineHeight: 1.5, color: '#333' }}>
           <li>
-            {isEn
-              ? 'Open data releases, budget analyses, and procurement trackers'
-              : 'Mga bagong open data, pagsusuri sa badyet, at procurement tracker'}
+            {pickLang(
+              {
+                en: 'Open data releases, budget analyses, and procurement trackers',
+                fil: 'Mga bagong open data, pagsusuri sa badyet, at procurement tracker',
+                ceb: 'Bag-ong mga open data, pagtuki sa badyet, ug procurement tracker',
+                ilo: 'Dagiti baro nga open data, panagsukimat iti badyet, ken procurement tracker',
+              },
+              lang
+            )}
           </li>
           <li>
-            {isEn
-              ? 'Dispatches on Philippine digital government & public services'
-              : 'Mga ulat tungkol sa digital na pamahalaan at serbisyong publiko'}
+            {pickLang(
+              {
+                en: 'Dispatches on Philippine digital government & public services',
+                fil: 'Mga ulat tungkol sa digital na pamahalaan at serbisyong publiko',
+                ceb: 'Mga taho bahin sa digital nga pangagamhanan ug serbisyong publiko',
+                ilo: 'Dagiti damag maipapan iti digital a gobierno ken publiko a serbisio',
+              },
+              lang
+            )}
           </li>
           <li>
-            {isEn
-              ? 'Community spotlights, civic tech tools, fellowships, and events'
-              : 'Mga tampok na builder, civic tech tool, fellowship, at event'}
+            {pickLang(
+              {
+                en: 'Community spotlights, civic tech tools, fellowships, and events',
+                fil: 'Mga tampok na builder, civic tech tool, fellowship, at event',
+                ceb: 'Mga tampok nga builder, civic tech tool, fellowship, ug hitabo',
+                ilo: 'Dagiti tampok a builder, civic tech tool, fellowship, ken pasamak',
+              },
+              lang
+            )}
           </li>
         </ul>
       </div>
@@ -244,7 +274,7 @@ export function NewsletterPage({
   onOpenCategory,
   onOpenInfo,
 }: NewsletterPageProps) {
-  const isEn = lang === 'en';
+  const isEn = lang !== 'fil';
 
   return (
     <div
@@ -288,7 +318,7 @@ export function NewsletterPage({
               color: ACCENT,
             }}
           >
-            {isEn ? 'CivicTech Journal · By BetterGov.ph' : 'CivicTech Journal · Ng BetterGov.ph'}
+            {pickLang({ en: 'CivicTech Journal · By BetterGov.ph', fil: 'CivicTech Journal · Ng BetterGov.ph', ceb: 'CivicTech Journal · Sa BetterGov.ph', ilo: 'CivicTech Journal · Babaen ti BetterGov.ph' }, lang)}
           </p>
           <h1
             className="newsletter-page-title"
@@ -300,7 +330,7 @@ export function NewsletterPage({
               lineHeight: 1.12,
             }}
           >
-            {isEn ? 'Newsletter & About CivicTech Journal' : 'Newsletter at Tungkol sa CivicTech Journal'}
+            {pickLang({ en: 'Newsletter & About CivicTech Journal', fil: 'Newsletter at Tungkol sa CivicTech Journal', ceb: 'Newsletter ug Mahitungod sa CivicTech Journal', ilo: 'Newsletter ken Maipapan iti CivicTech Journal' }, lang)}
           </h1>
           <p style={{ margin: '12px auto 0', maxWidth: 720, fontSize: 17, lineHeight: 1.55, color: '#444' }}>
             {isEn
@@ -323,12 +353,18 @@ export function NewsletterPage({
                   color: ACCENT,
                 }}
               >
-                {isEn ? 'About CivicTech Journal' : 'Tungkol sa CivicTech Journal'}
+                {pickLang({ en: 'About CivicTech Journal', fil: 'Tungkol sa CivicTech Journal', ceb: 'Mahitungod sa CivicTech Journal', ilo: 'Maipapan iti CivicTech Journal' }, lang)}
               </h2>
               <p style={{ margin: 0, fontSize: 16, lineHeight: 1.65, color: '#333' }}>
-                {isEn
-                  ? 'CivicTech Journal is an independent public-interest newsroom and open directory run by BetterGov.ph volunteers. We document how engineers, researchers, journalists, and civil society groups across the Philippines build digital tools that make government data and public services easier for everyone to use.'
-                  : 'Ang CivicTech Journal ay isang malayang newsroom at bukas na direktoryo na pinapatakbo ng mga boluntaryo ng BetterGov.ph. Idinodokumento namin kung paano gumagawa ang mga engineer, mananaliksik, mamamahayag, at civil society group ng mga digital tool para gawing mas malinaw at madaling gamitin ang pampublikong datos at serbisyo.'}
+                {pickLang(
+                  {
+                    en: 'CivicTech Journal is an independent public-interest newsroom and open directory run by BetterGov.ph volunteers. We document how engineers, researchers, journalists, and civil society groups across the Philippines build digital tools that make government data and public services easier for everyone to use.',
+                    fil: 'Ang CivicTech Journal ay isang malayang newsroom at bukas na direktoryo na pinapatakbo ng mga boluntaryo ng BetterGov.ph. Idinodokumento namin kung paano gumagawa ang mga engineer, mananaliksik, mamamahayag, at civil society group ng mga digital tool para gawing mas malinaw at madaling gamitin ang pampublikong datos at serbisyo.',
+                    ceb: 'Ang CivicTech Journal usa ka independenteng newsroom ug bukas nga direktoryo nga gidumala sa mga boluntaryo sa BetterGov.ph. Gidokumento namo kon giunsa sa mga engineer, tigdukiduki, tigbalita, ug civil society group sa Pilipinas ang paghimo og mga digital tool aron mas sayon gamiton ang pampublikong datos ug serbisyo.',
+                    ilo: 'Ti CivicTech Journal ket maysa nga independiente a newsroom ken nalukatan a direktorio nga imatonan dagiti boluntario ti BetterGov.ph. Dokdokumentuenmi no kasano nga aramiden dagiti engineer, agsuksukisok, agiwarwarnak, ken civil society group dagiti digital tool tapno nalaklaka a maawatan ken mausar ti publiko a datos ken serbisio.',
+                  },
+                  lang
+                )}
               </p>
             </section>
 
@@ -343,12 +379,18 @@ export function NewsletterPage({
                   color: ACCENT,
                 }}
               >
-                {isEn ? 'Our Mission' : 'Aming Misyon'}
+                {pickLang({ en: 'Our Mission', fil: 'Aming Misyon', ceb: 'Atong Misyon', ilo: 'Ti Misionmi' }, lang)}
               </h2>
               <p style={{ margin: 0, fontSize: 16, lineHeight: 1.65, color: '#333' }}>
-                {isEn
-                  ? 'To make Philippine governance, public budgets, and digital public services transparent, understandable, and actionable—connecting citizens and builders with open datasets, practical field guides, and independent reporting.'
-                  : 'Gawing malinaw, madaling maunawaan, at kapaki-pakinabang ang pamamahala, pampublikong badyet, at mga serbisyong digital sa Pilipinas—sa pamamagitan ng pag-uugnay ng mga mamamayan at builder sa open data, praktikal na gabay, at malayang pag-uulat.'}
+                {pickLang(
+                  {
+                    en: 'To make Philippine governance, public budgets, and digital public services transparent, understandable, and actionable—connecting citizens and builders with open datasets, practical field guides, and independent reporting.',
+                    fil: 'Gawing malinaw, madaling maunawaan, at kapaki-pakinabang ang pamamahala, pampublikong badyet, at mga serbisyong digital sa Pilipinas—sa pamamagitan ng pag-uugnay ng mga mamamayan at builder sa open data, praktikal na gabay, at malayang pag-uulat.',
+                    ceb: 'Himuong klaro, sayon sabton, ug magamit ang pangagamhanan, pampublikong badyet, ug digital nga serbisyo sa Pilipinas—pinaagi sa pagdugtong sa mga lungsoranon ug builder sa open data, praktikal nga giya, ug independenteng pagtaho.',
+                    ilo: 'Pagbalinen a nalawag, nalaka a maawatan, ken makatulong ti panagturay, publiko a badyet, ken digital a serbisio idiay Pilipinas—babaen ti panangikonekta kadagiti umili ken builder iti open data, praktikal a giya, ken independiente a panagipadamag.',
+                  },
+                  lang
+                )}
               </p>
             </section>
 
@@ -363,12 +405,18 @@ export function NewsletterPage({
                   color: ACCENT,
                 }}
               >
-                {isEn ? 'Our Vision' : 'Aming Bisyon'}
+                {pickLang({ en: 'Our Vision', fil: 'Aming Bisyon', ceb: 'Atong Panan-awon', ilo: 'Ti Sirmata mi' }, lang)}
               </h2>
               <p style={{ margin: 0, fontSize: 16, lineHeight: 1.65, color: '#333' }}>
-                {isEn
-                  ? 'A Philippines where public institutions are open by default, government websites and services work reliably for every Filipino, and communities everywhere have the data and tools to participate in democracy.'
-                  : 'Isang Pilipinas kung saan bukas ang mga pampublikong institusyon, maaasahan ang mga serbisyo at website ng gobyerno para sa bawat Pilipino, at may sapat na datos at kasangkapan ang bawat komunidad upang makilahok sa demokrasya.'}
+                {pickLang(
+                  {
+                    en: 'A Philippines where public institutions are open by default, government websites and services work reliably for every Filipino, and communities everywhere have the data and tools to participate in democracy.',
+                    fil: 'Isang Pilipinas kung saan bukas ang mga pampublikong institusyon, maaasahan ang mga serbisyo at website ng gobyerno para sa bawat Pilipino, at may sapat na datos at kasangkapan ang bawat komunidad upang makilahok sa demokrasya.',
+                    ceb: 'Usa ka Pilipinas diin bukas ang mga pampublikong institusyon, kasaligan ang mga website ug serbisyo sa gobyerno alang sa matag Pilipino, ug adunay datos ug himan ang matag komunidad aron makaapil sa demokrasya.',
+                    ilo: 'Maysa a Pilipinas a nalukatan dagiti publiko nga institusion, mapagtalkan dagiti website ken serbisio ti gobierno para iti tunggal Pilipino, ken addaan iti datos ken ramit ti tunggal komunidad tapno makipaset iti demokrasia.',
+                  },
+                  lang
+                )}
               </p>
             </section>
           </div>

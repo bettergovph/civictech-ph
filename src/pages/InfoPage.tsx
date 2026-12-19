@@ -75,7 +75,7 @@ export function InfoPage({
               color: ACCENT,
             }}
           >
-            {page.kicker[lang]}
+            {pickLang(page.kicker, lang)}
           </p>
           <h1
             className="info-title"
@@ -88,7 +88,7 @@ export function InfoPage({
               letterSpacing: '-0.02em',
             }}
           >
-            {page.title[lang]}
+            {pickLang(page.title, lang)}
           </h1>
           <p
             className="info-deck"
@@ -100,7 +100,7 @@ export function InfoPage({
               color: '#444',
             }}
           >
-            {page.deck[lang]}
+            {pickLang(page.deck, lang)}
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export function InfoPage({
                   color: '#111',
                 }}
               >
-                {section.heading[lang]}
+                {pickLang(section.heading, lang)}
               </h2>
               {pickLang(section.paragraphs, lang).map((p, i) => (
                 <p key={i} style={{ margin: '0 0 12px' }}>
@@ -153,7 +153,7 @@ export function InfoPage({
                 fontSize: 14,
               }}
             >
-              {page.cta.label[lang]}
+              {pickLang(page.cta.label, lang)}
             </a>
           </div>
         )}

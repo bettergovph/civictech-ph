@@ -513,11 +513,58 @@ const ceb: TranslationSchema = {
     viewAll: 'Tan-awa tanan →',
     longRead: 'Taas nga Pagbasa',
     photographsBy: 'Mga hulagway ni',
+    nlTitle: 'Ang Senemanang CivicTech Journal',
+    nlDesc: 'Usa ka binulan/senemanang roundup sa civic tech, open data, ug transparency sa Pilipinas.',
+    nlEmailLabel: 'Email address',
+    nlPlaceholder: 'ikaw@pananglitan.com',
+    nlSignUp: 'Mag-sign up',
+  },
+  article: {
+    ...en.article,
+    shareFb: 'Ipaambit sa Facebook',
+    shareX: 'Ipaambit sa X',
+    shareCopy: 'Kopyaha ang link',
+    exploreEyebrow: 'Susiha ang datos',
+    exploreDesc: 'Pangitaa ang matag line item sa nasudnong badyet sa BetterGov.ph Open Data Portal.',
+    exploreCta: 'Ablihi ang Budget Explorer →',
+    related: 'Kalambigit',
+    moreHeading: 'Dugang gikan sa CivicTech Journal',
+  },
+  directory: {
+    ...en.directory,
+    kicker: 'civictech.ph · 15 ka Sektor',
+    title: 'Direktoryo sa Civic Tech ug CSO',
+    subtitleSuffix: 'mga proyekto sa civic tech ug Civil Society Organizations gikan sa OpenBayan.org sa 15 ka sektor sa Pilipinas.',
+    showWord: 'Ipakita',
+    allEntries: 'Tanan nga Listahan',
+    civicTechProjects: 'Mga Proyekto sa Civic Tech',
+    csos: 'Mga CSO',
+    inWord: 'sa',
+    everySector: 'Matag Sektor',
+    searchPlaceholder: 'Pangitaa ang mga proyekto, CSO, o tag...',
+    noResults: 'Walay nitakdo nga resulta.',
+    resetFilters: 'I-reset ang mga filter',
+    showing: 'Nagpakita og',
+    ofWord: 'sa',
+    entriesWord: 'mga listahan',
+    visit: 'Bisitaha →',
+    showMore: 'Pagpakita pa',
+    remaining: 'nahibilin',
+  },
+  submit: {
+    ...en.submit,
+    kicker: 'civictech.ph · Pagsumiter sa Direktoryo',
+    title: 'Isumiter ang Proyekto o CSO',
+    lead: 'Pun-a ang imong nahibaw-an sa ubos. Ang mga pagsumiter susihon sa admin sa dili pa makita sa direktoryo.',
+    note: 'Walay kinahanglan nga GitHub account — isumiter direkta dinhi.',
+    backToDirectory: '← Balik sa Direktoryo',
+    updateHeading: 'Pag-post og update',
   },
   footer: {
     ...en.footer,
     desc: 'Usa ka independenteng newsroom sa BetterGov.ph, ang kalihokan sa mga boluntaryo alang sa transparency, pagka-accessible, ug pagkamay-tulubagon sa Pilipinas.',
     social: 'Social media',
+    socialOn: 'sa',
     directory: 'Direktoryo',
     civicTools: 'Mga Himan sa Sibiko',
     submitEntry: 'Isumiter ang Proyekto / CSO',
@@ -529,12 +576,18 @@ const ceb: TranslationSchema = {
     corrections: 'Mga pagtul-id',
     getInvolved: 'Apil kanamo',
     volunteer: 'Moboluntaryo',
+    facebookGroup: 'Facebook Group',
     contact: 'Kontaka kami',
+    source: 'Tinubdan',
+    github: 'GitHub',
+    discord: 'Discord',
     reportProblem: 'I-report ang problema',
     privacyPolicy: 'Patakaran sa Privacy',
     termsOfUse: 'Mga Termino sa Paggamit',
     projectOf: 'Usa ka Proyekto sa',
+    codeLicense: 'Code',
     contentLicense: 'Sulod',
+    openLicense: 'Independenteng civic journalism ug bukas nga pampublikong direktoryo.',
   },
 };
 
@@ -563,11 +616,58 @@ const ilo: TranslationSchema = {
     viewAll: 'Kitaen amin →',
     longRead: 'Atiddog a Panagbasa',
     photographsBy: 'Dagiti ladawan ni',
+    nlTitle: 'Ti Linawas a CivicTech Journal',
+    nlDesc: 'Linawas a pakagupgopan ti civic tech, nalukatan a datos, ken transparency iti Pilipinas.',
+    nlEmailLabel: 'Email address',
+    nlPlaceholder: 'sika@pagarigan.com',
+    nlSignUp: 'Ag-sign up',
+  },
+  article: {
+    ...en.article,
+    shareFb: 'Ibingay iti Facebook',
+    shareX: 'Ibingay iti X',
+    shareCopy: 'Kopiaen ti link',
+    exploreEyebrow: 'Sukimaten ti datos',
+    exploreDesc: 'Biroken ti tunggal line item iti nasional a badyet iti BetterGov.ph Open Data Portal.',
+    exploreCta: 'Lukatan ti Budget Explorer →',
+    related: 'Mainaig',
+    moreHeading: 'Ad-adu pay manipud iti CivicTech Journal',
+  },
+  directory: {
+    ...en.directory,
+    kicker: 'civictech.ph · 15 a Sektor',
+    title: 'Direktorio ti Civic Tech ken CSO',
+    subtitleSuffix: 'dagiti proyekto ti civic tech ken Civil Society Organizations manipud iti OpenBayan.org iti 15 a sektor iti Pilipinas.',
+    showWord: 'Ipakita',
+    allEntries: 'Amin a Nailista',
+    civicTechProjects: 'Dagiti Proyekto ti Civic Tech',
+    csos: 'Dagiti CSO',
+    inWord: 'iti',
+    everySector: 'Tunggal Sektor',
+    searchPlaceholder: 'Biroken dagiti proyekto, CSO, wenno tag...',
+    noResults: 'Awan ti maitutop a resulta.',
+    resetFilters: 'I-reset dagiti filter',
+    showing: 'Mangipakpakita iti',
+    ofWord: 'iti',
+    entriesWord: 'nailista',
+    visit: 'Bisitaen →',
+    showMore: 'Ipakita pay',
+    remaining: 'nabati',
+  },
+  submit: {
+    ...en.submit,
+    kicker: 'civictech.ph · Panagisumite iti Direktorio',
+    title: 'Isumite ti Proyekto o CSO',
+    lead: 'Punnuen ti ammoyo iti baba. Dagiti naisumite ket kitaen ti admin sakbay a maiparang iti direktorio.',
+    note: 'Saan a kasapulan ti GitHub account — isumite a direkta ditoy.',
+    backToDirectory: '← Agsubli iti Direktorio',
+    updateHeading: 'Agipablaak iti update',
   },
   footer: {
     ...en.footer,
     desc: 'Maysa nga independiente a newsroom ti BetterGov.ph, ti tignay dagiti boluntario para iti transparency, panagbalin a nalaka a magun-od, ken panagsungbat iti Pilipinas.',
     social: 'Social media',
+    socialOn: 'iti',
     directory: 'Direktorio',
     civicTools: 'Dagiti Ramit ti Sibiko',
     submitEntry: 'Isumite ti Proyekto / CSO',
@@ -579,12 +679,18 @@ const ilo: TranslationSchema = {
     corrections: 'Dagiti panagkorehir',
     getInvolved: 'Makipaset',
     volunteer: 'Agboluntaryo',
+    facebookGroup: 'Facebook Group',
     contact: 'Kontaken',
+    source: 'Nagtaudan',
+    github: 'GitHub',
+    discord: 'Discord',
     reportProblem: 'I-report ti parikut',
     privacyPolicy: 'Polisiya ti Privacy',
     termsOfUse: 'Dagiti Kondision ti Panagusar',
     projectOf: 'Maysa a Proyekto ti',
+    codeLicense: 'Code',
     contentLicense: 'Linaon',
+    openLicense: 'Independiente a civic journalism ken nalukatan a publiko a direktorio.',
   },
 };
 
@@ -597,6 +703,8 @@ export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
 
 const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const WEEKDAYS_FIL = ['Linggo', 'Lunes', 'Martes', 'Miyerkules', 'Huwebes', 'Biyernes', 'Sabado'];
+const WEEKDAYS_CEB = ['Dominggo', 'Lunes', 'Martes', 'Miyerkules', 'Huwebes', 'Biyernes', 'Sabado'];
+const WEEKDAYS_ILO = ['Domingo', 'Lunes', 'Martes', 'Mierkoles', 'Huebes', 'Biernes', 'Sabado'];
 const MONTHS_EN = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -626,6 +734,16 @@ export function formatTodayDate(lang: Lang, date: Date = new Date()): string {
 
   if (lang === 'fil') {
     const wd = weekdayIdx >= 0 ? WEEKDAYS_FIL[weekdayIdx] : '';
+    const mo = MONTHS_FIL[monthIdx] ?? '';
+    return `${wd}, ${day} ${mo} ${year}`;
+  }
+  if (lang === 'ceb') {
+    const wd = weekdayIdx >= 0 ? WEEKDAYS_CEB[weekdayIdx] : '';
+    const mo = MONTHS_FIL[monthIdx] ?? '';
+    return `${wd}, ${day} ${mo} ${year}`;
+  }
+  if (lang === 'ilo') {
+    const wd = weekdayIdx >= 0 ? WEEKDAYS_ILO[weekdayIdx] : '';
     const mo = MONTHS_FIL[monthIdx] ?? '';
     return `${wd}, ${day} ${mo} ${year}`;
   }
