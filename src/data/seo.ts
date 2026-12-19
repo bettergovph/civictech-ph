@@ -67,9 +67,10 @@ export const ROUTE_SEO: Record<'home' | 'civictools' | 'submit' | 'article', Pag
 };
 
 export function applyDocumentSeo(seo: PageSeo, lang: Lang = 'en') {
-  const title = seo.title[lang];
-  const description = seo.description[lang];
-  document.documentElement.lang = lang === 'fil' ? 'tl' : 'en';
+  const title = seo.title[lang] ?? seo.title.en;
+  const description = seo.description[lang] ?? seo.description.en;
+  document.documentElement.lang =
+    lang === 'fil' ? 'tl' : lang === 'ceb' ? 'ceb' : lang === 'ilo' ? 'ilo' : 'en';
   document.title = title;
 
   const setMeta = (selector: string, attr: 'name' | 'property', key: string, content: string) => {

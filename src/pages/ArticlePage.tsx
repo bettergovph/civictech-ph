@@ -18,7 +18,7 @@ import {
   type CachedArticleItem,
   type D1ApiArticle,
 } from '../data/articlesCache';
-import { TRANSLATIONS, type Lang } from '../data/i18n';
+import { TRANSLATIONS, pickLang, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 
 const ACCENT = '#0A44BD';
@@ -348,16 +348,18 @@ export function ArticlePage({
   const relatedSlugs = new Set(relatedStories.map((a) => a.slug));
   // Rail list: the newest stories that aren't already in "Related".
   const latestStories = otherArticles.filter((a) => !relatedSlugs.has(a.slug)).slice(0, 4);
-  const toc = extractHeadings(article.body[lang]);
+  const articleBody = pickLang(article.body, lang);
+  const articleAuthor = pickLang(article.author, lang);
+  const toc = extractHeadings(articleBody);
   const tocLabel = lang === 'en' ? 'In this story' : 'Sa artikulong ito';
-  const authorInitials = article.author[lang]
+  const authorInitials = articleAuthor
     .split(/\s+/)
     .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? '')
     .join('');
 
-  const authorSlug = slugifyAuthor(article.author[lang]);
+  const authorSlug = slugifyAuthor(articleAuthor);
   const handleAuthorClick = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     window.history.pushState(null, '', `/author/${authorSlug}`);
@@ -609,9 +611,9 @@ export function ArticlePage({
                         {renderShare('inline')}
                       </div>
                     </div>
-                    {article.body[lang].some((b) => b.trim()) && (
+                    {articleBody.some((b) => b.trim()) && (
                       <div className="video-notes">
-                        <RichBody blocks={article.body[lang]} />
+                        <RichBody blocks={articleBody} />
                       </div>
                     )}
                     {sameCategory.length > 0 && (
@@ -682,11 +684,11 @@ export function ArticlePage({
                       </div>
                     </div>
                   </header>
-                  {(article.body[lang].some((b) => b.trim()) || sameCategory.length > 0) && (
+                  {(articleBody.some((b) => b.trim()) || sameCategory.length > 0) && (
                     <div className="video-body-grid">
-                      {article.body[lang].some((b) => b.trim()) ? (
+                      {articleBody.some((b) => b.trim()) ? (
                         <div className="article-main">
-                          <RichBody blocks={article.body[lang]} />
+                          <RichBody blocks={articleBody} />
                         </div>
                       ) : (
                         <div />
@@ -850,7 +852,7 @@ export function ArticlePage({
 
               {renderToc('inline')}
 
-              <RichBody blocks={article.body[lang]} dropCap />
+              <RichBody blocks={articleBody} dropCap />
 
               {article.quote && (
                 <blockquote

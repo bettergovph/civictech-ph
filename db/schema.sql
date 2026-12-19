@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS articles (
   deck_fil TEXT NOT NULL DEFAULT '',
   body_en TEXT NOT NULL,
   body_fil TEXT NOT NULL DEFAULT '',
+  translations_json TEXT NOT NULL DEFAULT '',
   author_name TEXT NOT NULL,
   author_email TEXT NOT NULL DEFAULT '',
   author_bio TEXT NOT NULL DEFAULT '',

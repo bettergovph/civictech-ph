@@ -10,6 +10,7 @@ import {
   SECTOR_LABELS,
   STATUS_LABELS,
   TRANSLATIONS,
+  pickLang,
   type Lang,
 } from '../data/i18n';
 import type { DirectoryEntry, EntryKind } from '../data/schema';
@@ -149,7 +150,7 @@ export function DirectoryPage({
         localizedSummary.includes(q) ||
         (entry.owner?.toLowerCase().includes(q) ?? false) ||
         entry.sectors.some(
-          (s) => s.toLowerCase().includes(q) || SECTOR_LABELS[s][lang].toLowerCase().includes(q)
+          (s) => s.toLowerCase().includes(q) || pickLang(SECTOR_LABELS[s], lang).toLowerCase().includes(q)
         ) ||
         entry.tags.some((tag) => tag.toLowerCase().includes(q))
       );

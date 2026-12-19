@@ -19,6 +19,7 @@ import { DIRECTORY_ENTRIES } from '../data/directory';
 import { getLocalizedSummary } from '../data/directoryI18n';
 import {
   formatTodayDate,
+  pickLang,
   SECTOR_LABELS,
   STATUS_LABELS,
   TRANSLATIONS,
@@ -128,9 +129,15 @@ export function HomePage({
           <span>{formatTodayDate(lang)}</span>
           <div className="edition-strip-right">
             <span>
-              {lang === 'en'
-                ? 'Philippine Civic Tech & Digital Government'
-                : 'Civic Tech at Digital na Pamahalaan ng Pilipinas'}
+              {pickLang(
+                {
+                  en: 'Philippine Civic Tech & Digital Government',
+                  fil: 'Civic Tech at Digital na Pamahalaan ng Pilipinas',
+                  ceb: 'Civic Tech ug Digital nga Pangagamhanan sa Pilipinas',
+                  ilo: 'Civic Tech ken Digital a Panagturay iti Pilipinas',
+                },
+                lang
+              )}
             </span>
           </div>
         </div>
@@ -140,14 +147,28 @@ export function HomePage({
         <section className="home-masthead" aria-labelledby="home-title">
           <div>
             <p className="home-masthead-kicker">
-              {lang === 'en' ? 'Technology for the people.' : 'Teknolohiya para sa mamamayan.'}
+              {pickLang(
+                {
+                  en: 'Technology for the people.',
+                  fil: 'Teknolohiya para sa mamamayan.',
+                  ceb: 'Teknolohiya alang sa katawhan.',
+                  ilo: 'Teknolohiya para kadagiti umili.',
+                },
+                lang
+              )}
             </p>
             <h1 id="home-title" className="home-masthead-title">{BRAND.name}</h1>
           </div>
           <p className="home-masthead-blurb">
-            {lang === 'en'
-              ? 'Independent reporting on the ideas, tools, and people making Philippine government more open, accountable, and responsive.'
-              : 'Mga ulat tungkol sa mga ideya, kasangkapan, at taong nagsusulong ng bukas, may pananagutan, at tumutugong pamahalaan sa Pilipinas.'}
+            {pickLang(
+              {
+                en: 'Independent reporting on the ideas, tools, and people making Philippine government more open, accountable, and responsive.',
+                fil: 'Mga ulat tungkol sa mga ideya, kasangkapan, at taong nagsusulong ng bukas, may pananagutan, at tumutugong pamahalaan sa Pilipinas.',
+                ceb: 'Independenteng pagtaho bahin sa mga ideya, himan, ug tawo nga nagpalambo sa mas bukas, may tulubagon, ug matinud-anong pangagamhanan sa Pilipinas.',
+                ilo: 'Independiente a panagipadamag maipapan kadagiti kapanunotan, ramit, ken tattao a mangitantandudo iti nalukatan ken mapagtalkan a panagturay idiay Pilipinas.',
+              },
+              lang
+            )}
           </p>
         </section>
 
@@ -174,7 +195,7 @@ export function HomePage({
                 paddingBottom: 10,
               }}
             >
-              {lang === 'en' ? 'Headlines' : 'Mga Balita'}
+              {pickLang({ en: 'Headlines', fil: 'Mga Balita', ceb: 'Mga Pangulong Balita', ilo: 'Dagiti Kangrunaan a Damag' }, lang)}
             </p>
             {loadingFeed || !leadStory ? (
               <div aria-busy="true" aria-label="Loading lead story">
@@ -259,7 +280,7 @@ export function HomePage({
           </article>
 
           <aside
-            aria-label={lang === 'en' ? 'Latest Stories' : 'Mga Pinakabagong Balita'}
+            aria-label={pickLang({ en: 'Latest Stories', fil: 'Mga Pinakabagong Balita', ceb: 'Pinakabag-ong Balita', ilo: 'Kabaruanan a Damag' }, lang)}
             className="home-top-rail"
             style={{
               flex: '1 1 320px',
@@ -279,7 +300,7 @@ export function HomePage({
                 paddingBottom: 10,
               }}
             >
-              {lang === 'en' ? 'Latest Stories' : 'Mga Pinakabagong Balita'}
+              {pickLang({ en: 'Latest Stories', fil: 'Mga Pinakabagong Balita', ceb: 'Pinakabag-ong Balita', ilo: 'Kabaruanan a Damag' }, lang)}
             </p>
             {topStories.map((story, idx) => (
               <a
@@ -456,7 +477,7 @@ export function HomePage({
                   textTransform: 'uppercase',
                 }}
               >
-                {lang === 'en' ? 'Latest Videos' : 'Mga Pinakabagong Video'}
+                {pickLang({ en: 'Latest Videos', fil: 'Mga Pinakabagong Video', ceb: 'Pinakabag-ong Bidyo', ilo: 'Kabaruanan a Video' }, lang)}
               </h2>
               <a
                 href="/category/videos"
@@ -511,7 +532,7 @@ export function HomePage({
                           textTransform: 'uppercase',
                         }}
                       >
-                        ▶ {lang === 'en' ? 'Watch' : 'Panoorin'}
+                        ▶ {pickLang({ en: 'Watch', fil: 'Panoorin', ceb: 'Tan-awa', ilo: 'Buyaen' }, lang)}
                       </span>
                     </div>
                     <p
@@ -580,7 +601,7 @@ export function HomePage({
                   textTransform: 'uppercase',
                 }}
               >
-                {lang === 'en' ? 'Latest Events' : 'Mga Pinakabagong Event'}
+                {pickLang({ en: 'Latest Events', fil: 'Mga Pinakabagong Event', ceb: 'Pinakabag-ong Hitabo', ilo: 'Kabaruanan a Pasamak' }, lang)}
               </h2>
               <a
                 href="/category/events"
@@ -760,7 +781,7 @@ export function HomePage({
                       textTransform: 'uppercase',
                     }}
                   >
-                    {lang === 'en' ? 'Videos' : 'Mga Bidyo'}
+                    {pickLang({ en: 'Videos', fil: 'Mga Bidyo', ceb: 'Mga Bidyo', ilo: 'Dagiti Video' }, lang)}
                   </h2>
                   <a
                     href="/category/videos"
@@ -808,7 +829,7 @@ export function HomePage({
                             textTransform: 'uppercase',
                           }}
                         >
-                          ▶ {lang === 'en' ? 'Watch' : 'Panoorin'}
+                          ▶ {pickLang({ en: 'Watch', fil: 'Panoorin', ceb: 'Tan-awa', ilo: 'Buyaen' }, lang)}
                         </span>
                       </div>
                       <p
@@ -870,7 +891,7 @@ export function HomePage({
                       textTransform: 'uppercase',
                     }}
                   >
-                    {lang === 'en' ? 'Events' : 'Mga Event'}
+                    {pickLang({ en: 'Events', fil: 'Mga Event', ceb: 'Mga Hitabo', ilo: 'Dagiti Pasamak' }, lang)}
                   </h2>
                   <a
                     href="/category/events"
@@ -935,7 +956,7 @@ export function HomePage({
                           {story.deck[lang]}
                         </p>
                         <span style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}>
-                          {lang === 'en' ? 'Event details →' : 'Detalye ng event →'}
+                          {pickLang({ en: 'Event details →', fil: 'Detalye ng event →', ceb: 'Detalye sa hitabo →', ilo: 'Detalye ti pasamak →' }, lang)}
                         </span>
                       </a>
                     );
@@ -1065,7 +1086,7 @@ export function HomePage({
                 className="section-more-link"
                 style={{ fontSize: 12, fontWeight: 600, color: ACCENT }}
               >
-                {DIRECTORY_ENTRIES.length} {lang === 'en' ? 'entries →' : 'nakalista →'}
+                {DIRECTORY_ENTRIES.length} {pickLang({ en: 'entries →', fil: 'nakalista →', ceb: 'nakalista →', ilo: 'nailista →' }, lang)}
               </a>
             </div>
             <ul

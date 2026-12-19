@@ -7,7 +7,7 @@ import {
   type CategorySlug,
 } from '../data/articles';
 import { BRAND, logoWidthFor } from '../brand';
-import { TRANSLATIONS, type Lang } from '../data/i18n';
+import { LANG_OPTIONS, TRANSLATIONS, pickLang, type Lang } from '../data/i18n';
 import { useDialogFocus } from '../lib/useDialogFocus';
 
 const ACCENT = '#0A44BD';
@@ -293,7 +293,7 @@ export function MobileMenu({
                     <strong style={{ fontWeight: 600 }}>
                       {lang === 'en' ? 'Language:' : 'Wika:'}
                     </strong>{' '}
-                    {lang === 'en' ? t.english : t.filipino}
+                    {(LANG_OPTIONS.find((opt) => opt.code === lang) ?? LANG_OPTIONS[0]).label}
                   </span>
                   <svg
                     width="14"
@@ -327,47 +327,30 @@ export function MobileMenu({
                       boxShadow: '0 8px 20px rgba(0, 0, 0, 0.1)',
                     }}
                   >
-                    <button
-                      type="button"
-                      onClick={handleLang('en')}
-                      aria-pressed={lang === 'en'}
-                      style={{
-                        display: 'block',
-                        width: '100%',
-                        textAlign: 'left',
-                        padding: '10px 14px',
-                        border: 'none',
-                        borderBottom: '1px solid #F0F0F0',
-                        background: lang === 'en' ? '#F4F6FA' : '#fff',
-                        color: lang === 'en' ? ACCENT : '#111',
-                        fontFamily: 'inherit',
-                        fontWeight: lang === 'en' ? 600 : 400,
-                        fontSize: 14,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {t.english}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleLang('fil')}
-                      aria-pressed={lang === 'fil'}
-                      style={{
-                        display: 'block',
-                        width: '100%',
-                        textAlign: 'left',
-                        padding: '10px 14px',
-                        border: 'none',
-                        background: lang === 'fil' ? '#F4F6FA' : '#fff',
-                        color: lang === 'fil' ? ACCENT : '#111',
-                        fontFamily: 'inherit',
-                        fontWeight: lang === 'fil' ? 600 : 400,
-                        fontSize: 14,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      {t.filipino}
-                    </button>
+                    {LANG_OPTIONS.map((opt, idx) => (
+                      <button
+                        key={opt.code}
+                        type="button"
+                        onClick={handleLang(opt.code)}
+                        aria-pressed={lang === opt.code}
+                        style={{
+                          display: 'block',
+                          width: '100%',
+                          textAlign: 'left',
+                          padding: '10px 14px',
+                          border: 'none',
+                          borderBottom: idx < LANG_OPTIONS.length - 1 ? '1px solid #F0F0F0' : 'none',
+                          background: lang === opt.code ? '#F4F6FA' : '#fff',
+                          color: lang === opt.code ? ACCENT : '#111',
+                          fontFamily: 'inherit',
+                          fontWeight: lang === opt.code ? 600 : 400,
+                          fontSize: 14,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
@@ -481,7 +464,7 @@ export function MobileMenu({
                         color: currentSection === `/category/${cat.slug}` ? ACCENT : '#111',
                       }}
                     >
-                      {cat.label[lang]}
+                      {pickLang(cat.label, lang)}
                     </a>
                   );
                 })}
@@ -498,7 +481,7 @@ export function MobileMenu({
                       color: currentSection === '/civictools' ? ACCENT : '#111',
                     }}
                   >
-                    {lang === 'en' ? 'Civic Tools & CSO' : 'Civic Tool at CSO'}
+                    Civic Tool &amp; CSO
                   </a>
                 )}
               </div>

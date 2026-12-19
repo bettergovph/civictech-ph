@@ -12,8 +12,8 @@ import { RichBody } from '../components/RichBody';
 import { SeederPanel } from '../components/SeederPanel';
 import { SiteHeader } from '../components/SiteHeader';
 import { CATEGORIES, type CategorySlug } from '../data/articles';
-import { clearCachedD1Articles } from '../data/articlesCache';
-import type { Lang } from '../data/i18n';
+import { clearCachedD1Articles, parseArticleTranslations } from '../data/articlesCache';
+import { LANG_OPTIONS, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 import { optimizeImageToWebp } from '../lib/imageToWebp';
 
@@ -26,9 +26,14 @@ interface D1ArticleRow {
   slug: string;
   category: CategorySlug;
   kicker_en: string;
+  kicker_fil?: string;
   title_en: string;
+  title_fil?: string;
   deck_en: string;
+  deck_fil?: string;
   body_en: string;
+  body_fil?: string;
+  translations_json?: string;
   author_name: string;
   photo_url: string;
   photo_caption?: string;
@@ -92,6 +97,14 @@ function WriteStudio({
   const [title, setTitle] = useState('');
   const [deck, setDeck] = useState('');
   const [content, setContent] = useState('');
+  const [editorLang, setEditorLang] = useState<Lang>('en');
+  const [translations, setTranslations] = useState<
+    Record<'fil' | 'ceb' | 'ilo', { kicker: string; title: string; deck: string; body: string }>
+  >({
+    fil: { kicker: '', title: '', deck: '', body: '' },
+    ceb: { kicker: '', title: '', deck: '', body: '' },
+    ilo: { kicker: '', title: '', deck: '', body: '' },
+  });
   const [photoUrl, setPhotoUrl] = useState('');
   const [photoCaption, setPhotoCaption] = useState('');
   const [videoAspect, setVideoAspect] = useState<'' | '16:9' | '9:16'>('');
@@ -393,17 +406,46 @@ function WriteStudio({
     }
   };
 
+  const activeKicker = editorLang === 'en' ? kicker : translations[editorLang].kicker;
+  const activeTitle = editorLang === 'en' ? title : translations[editorLang].title;
+  const activeDeck = editorLang === 'en' ? deck : translations[editorLang].deck;
+  const activeContent = editorLang === 'en' ? content : translations[editorLang].body;
+
+  const setActiveKicker = (val: string) => {
+    if (editorLang === 'en') setKicker(val);
+    else setTranslations((prev) => ({ ...prev, [editorLang]: { ...prev[editorLang], kicker: val } }));
+  };
+  const setActiveTitle = (val: string) => {
+    if (editorLang === 'en') setTitle(val);
+    else setTranslations((prev) => ({ ...prev, [editorLang]: { ...prev[editorLang], title: val } }));
+  };
+  const setActiveDeck = (val: string) => {
+    if (editorLang === 'en') setDeck(val);
+    else setTranslations((prev) => ({ ...prev, [editorLang]: { ...prev[editorLang], deck: val } }));
+  };
+  const setActiveContent = (val: string | ((prev: string) => string)) => {
+    if (editorLang === 'en') {
+      setContent(val);
+    } else {
+      setTranslations((prev) => {
+        const cur = prev[editorLang].body;
+        const next = typeof val === 'function' ? val(cur) : val;
+        return { ...prev, [editorLang]: { ...prev[editorLang], body: next } };
+      });
+    }
+  };
+
   const insertFormat = (before: string, after = '', placeholder = '') => {
     const el = bodyRef.current;
     if (!el) {
-      setContent((prev) => `${prev}${before}${placeholder}${after}`);
+      setActiveContent((prev) => `${prev}${before}${placeholder}${after}`);
       return;
     }
-    const start = el.selectionStart ?? content.length;
-    const end = el.selectionEnd ?? content.length;
-    const selected = content.slice(start, end) || placeholder;
-    const next = content.slice(0, start) + before + selected + after + content.slice(end);
-    setContent(next);
+    const start = el.selectionStart ?? activeContent.length;
+    const end = el.selectionEnd ?? activeContent.length;
+    const selected = activeContent.slice(start, end) || placeholder;
+    const next = activeContent.slice(0, start) + before + selected + after + activeContent.slice(end);
+    setActiveContent(next);
     window.requestAnimationFrame(() => {
       el.focus();
       const cursor = start + before.length + selected.length;
@@ -489,6 +531,12 @@ function WriteStudio({
     setTitle('');
     setDeck('');
     setContent('');
+    setEditorLang('en');
+    setTranslations({
+      fil: { kicker: '', title: '', deck: '', body: '' },
+      ceb: { kicker: '', title: '', deck: '', body: '' },
+      ilo: { kicker: '', title: '', deck: '', body: '' },
+    });
     setPhotoUrl('');
     setPhotoCaption('');
     setVideoAspect('');
@@ -517,6 +565,28 @@ function WriteStudio({
     setTitle(art.title_en);
     setDeck(art.deck_en);
     setContent(art.body_en);
+    const extra = parseArticleTranslations(art.translations_json);
+    setEditorLang('en');
+    setTranslations({
+      fil: {
+        kicker: art.kicker_fil && art.kicker_fil !== art.kicker_en ? art.kicker_fil : '',
+        title: art.title_fil && art.title_fil !== art.title_en ? art.title_fil : '',
+        deck: art.deck_fil && art.deck_fil !== art.deck_en ? art.deck_fil : '',
+        body: art.body_fil && art.body_fil !== art.body_en ? art.body_fil : '',
+      },
+      ceb: {
+        kicker: extra.ceb?.kicker || '',
+        title: extra.ceb?.title || '',
+        deck: extra.ceb?.deck || '',
+        body: extra.ceb?.body || '',
+      },
+      ilo: {
+        kicker: extra.ilo?.kicker || '',
+        title: extra.ilo?.title || '',
+        deck: extra.ilo?.deck || '',
+        body: extra.ilo?.body || '',
+      },
+    });
     setPhotoUrl(art.photo_url || '');
     setPhotoCaption(art.photo_caption || '');
     setVideoAspect(art.video_aspect === '9:16' || art.video_aspect === '16:9' ? art.video_aspect : '');
@@ -610,6 +680,7 @@ function WriteStudio({
           title,
           deck,
           content,
+          translations,
           updateAuthor: editingSlug ? updateAuthor : true,
           authorName: currentAuthorName,
           authorBio,
@@ -1061,7 +1132,7 @@ function WriteStudio({
         <form
           onSubmit={handleSave}
           style={{
-            maxWidth: 1100,
+            maxWidth: 1280,
             margin: '0 auto',
             display: 'flex',
             flexDirection: 'column',
@@ -1198,29 +1269,90 @@ function WriteStudio({
 
           <div className="write-two-col">
             <div>
-              <label htmlFor="write-kicker" style={labelStyle}>
-                {isEn ? 'Kicker / Label' : 'Kicker / Label'}
+              <label htmlFor="write-slug" style={labelStyle}>
+                {editingSlug
+                  ? 'URL Slug'
+                  : isEn
+                    ? 'URL Slug (optional)'
+                    : 'URL Slug (opsyonal)'}
               </label>
               <input
-                id="write-kicker"
+                id="write-slug"
                 type="text"
-                value={kicker}
-                onChange={(e) => setKicker(e.target.value)}
-                placeholder="Open Data · Feature"
+                value={customSlug}
+                onChange={(e) => setCustomSlug(e.target.value)}
+                placeholder={
+                  isEn
+                    ? 'e.g. 2027-national-budget-cuts (leave blank to auto-generate)'
+                    : 'hal. 2027-national-budget-cuts (iwanang blangko para awtomatikong gawin)'
+                }
                 style={inputStyle}
               />
+              {(() => {
+                const previewSlug =
+                  (customSlug.trim() || (editingSlug ? editingSlug : title.trim()) || 'your-article-slug')
+                    .normalize('NFKD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '-')
+                    .replace(/^-+|-+$/g, '')
+                    .slice(0, 72) || 'story';
+                return (
+                  <p style={{ margin: '5px 0 0', fontSize: 12, color: '#666', wordBreak: 'break-all' }}>
+                    {isEn ? 'Preview:' : 'Silip:'}{' '}
+                    <code>/article/{previewSlug}</code>
+                    {editingSlug && previewSlug !== editingSlug && (
+                      <span style={{ display: 'block', marginTop: 3, color: '#0A44BD' }}>
+                        {isEn
+                          ? `Saving will redirect /article/${editingSlug} → /article/${previewSlug} (301).`
+                          : `Kapag na-save, ire-redirect ang /article/${editingSlug} → /article/${previewSlug} (301).`}
+                      </span>
+                    )}
+                  </p>
+                );
+              })()}
             </div>
 
             <div>
-              <label htmlFor="write-photo" style={labelStyle}>
-                {category === 'videos'
-                  ? isEn
-                    ? 'Direct video URL'
-                    : 'Direktang URL ng video'
-                  : isEn
-                    ? 'Cover photo URL'
-                    : 'URL ng larawan'}
-              </label>
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 8,
+                  marginBottom: 6,
+                }}
+              >
+                <label htmlFor="write-photo" style={{ ...labelStyle, marginBottom: 0 }}>
+                  {category === 'videos'
+                    ? isEn
+                      ? 'Direct video URL'
+                      : 'Direktang URL ng video'
+                    : isEn
+                      ? 'Cover photo URL'
+                      : 'URL ng larawan'}
+                </label>
+                {category !== 'videos' && (
+                  <label
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      fontSize: 12,
+                      color: '#444',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={watermarkUploads}
+                      onChange={(e) => setWatermarkUploads(e.target.checked)}
+                    />
+                    {isEn ? 'Watermark logo (75%)' : 'Watermark (75%)'}
+                  </label>
+                )}
+              </div>
               <div className="write-photo-row">
                 <input
                   id="write-photo"
@@ -1339,145 +1471,78 @@ function WriteStudio({
                   {uploadNote}
                 </p>
               )}
-              <label
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  marginTop: 8,
-                  fontSize: 12,
-                  color: '#444',
-                  cursor: 'pointer',
-                }}
-              >
-                <input
-                  type="checkbox"
-                  checked={watermarkUploads}
-                  onChange={(e) => setWatermarkUploads(e.target.checked)}
-                />
-                {isEn
-                  ? 'Watermark uploads with CivicTech logo (75%)'
-                  : 'Lagyan ng CivicTech logo watermark (75%)'}
-              </label>
             </div>
           </div>
 
-          <div className="write-two-col">
+          {category === 'videos' ? (
             <div>
-              <label htmlFor="write-slug" style={labelStyle}>
-                {editingSlug
-                  ? 'URL Slug'
-                  : isEn
-                    ? 'URL Slug (optional)'
-                    : 'URL Slug (opsyonal)'}
+              <label htmlFor="write-video-poster" style={labelStyle}>
+                {isEn ? 'Thumbnail URL (optional)' : 'URL ng thumbnail (opsyonal)'}
+              </label>
+              <div className="write-photo-row">
+                <input
+                  id="write-video-poster"
+                  type="text"
+                  value={videoPoster}
+                  onChange={(e) => setVideoPoster(e.target.value)}
+                  placeholder="/media/images/poster.webp"
+                  style={{ ...inputStyle, flex: 1, minWidth: 0 }}
+                />
+                <input
+                  ref={posterInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handlePosterUpload}
+                  style={{ display: 'none' }}
+                />
+                <button
+                  type="button"
+                  disabled={uploadingPoster}
+                  onClick={() => posterInputRef.current?.click()}
+                  style={{
+                    flex: 'none',
+                    padding: '0 14px',
+                    minHeight: 42,
+                    border: `1px solid ${ACCENT}`,
+                    background: uploadingPoster ? '#E8EEF8' : '#fff',
+                    color: ACCENT,
+                    fontFamily: 'inherit',
+                    fontSize: 13,
+                    fontWeight: 600,
+                    whiteSpace: 'nowrap',
+                    cursor: uploadingPoster ? 'wait' : 'pointer',
+                  }}
+                >
+                  {uploadingPoster
+                    ? isEn
+                      ? 'Uploading…'
+                      : 'Ina-upload…'
+                    : isEn
+                      ? 'Upload thumbnail'
+                      : 'Mag-upload'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div>
+              <label htmlFor="write-photo-caption" style={labelStyle}>
+                {isEn ? 'Cover photo caption / credit (optional)' : 'Caption / credit ng larawan (opsyonal)'}
               </label>
               <input
-                id="write-slug"
+                id="write-photo-caption"
                 type="text"
-                value={customSlug}
-                onChange={(e) => setCustomSlug(e.target.value)}
+                maxLength={300}
+                value={photoCaption}
+                onChange={(e) => setPhotoCaption(e.target.value)}
                 placeholder={
                   isEn
-                    ? 'e.g. 2027-national-budget-cuts (leave blank to auto-generate)'
-                    : 'hal. 2027-national-budget-cuts (iwanang blangko para awtomatikong gawin)'
+                    ? 'e.g. Photo: Senate Public Relations / BetterGov.PH'
+                    : 'hal. Larawan: Senate Public Relations / BetterGov.PH'
                 }
                 style={inputStyle}
               />
-              {(() => {
-                const previewSlug =
-                  (customSlug.trim() || (editingSlug ? editingSlug : title.trim()) || 'your-article-slug')
-                    .normalize('NFKD')
-                    .replace(/[\u0300-\u036f]/g, '')
-                    .toLowerCase()
-                    .replace(/[^a-z0-9]+/g, '-')
-                    .replace(/^-+|-+$/g, '')
-                    .slice(0, 72) || 'story';
-                return (
-                  <p style={{ margin: '5px 0 0', fontSize: 12, color: '#666', wordBreak: 'break-all' }}>
-                    {isEn ? 'Preview:' : 'Silip:'}{' '}
-                    <code>/article/{previewSlug}</code>
-                    {editingSlug && previewSlug !== editingSlug && (
-                      <span style={{ display: 'block', marginTop: 3, color: '#0A44BD' }}>
-                        {isEn
-                          ? `Saving will redirect /article/${editingSlug} → /article/${previewSlug} (301).`
-                          : `Kapag na-save, ire-redirect ang /article/${editingSlug} → /article/${previewSlug} (301).`}
-                      </span>
-                    )}
-                  </p>
-                );
-              })()}
             </div>
-
-            {category === 'videos' ? (
-              <div>
-                <label htmlFor="write-video-poster" style={labelStyle}>
-                  {isEn ? 'Thumbnail URL (optional)' : 'URL ng thumbnail (opsyonal)'}
-                </label>
-                <div className="write-photo-row">
-                  <input
-                    id="write-video-poster"
-                    type="text"
-                    value={videoPoster}
-                    onChange={(e) => setVideoPoster(e.target.value)}
-                    placeholder="/media/images/poster.webp"
-                    style={{ ...inputStyle, flex: 1, minWidth: 0 }}
-                  />
-                  <input
-                    ref={posterInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handlePosterUpload}
-                    style={{ display: 'none' }}
-                  />
-                  <button
-                    type="button"
-                    disabled={uploadingPoster}
-                    onClick={() => posterInputRef.current?.click()}
-                    style={{
-                      flex: 'none',
-                      padding: '0 14px',
-                      minHeight: 42,
-                      border: `1px solid ${ACCENT}`,
-                      background: uploadingPoster ? '#E8EEF8' : '#fff',
-                      color: ACCENT,
-                      fontFamily: 'inherit',
-                      fontSize: 13,
-                      fontWeight: 600,
-                      whiteSpace: 'nowrap',
-                      cursor: uploadingPoster ? 'wait' : 'pointer',
-                    }}
-                  >
-                    {uploadingPoster
-                      ? isEn
-                        ? 'Uploading…'
-                        : 'Ina-upload…'
-                      : isEn
-                        ? 'Upload thumbnail'
-                        : 'Mag-upload'}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div>
-                <label htmlFor="write-photo-caption" style={labelStyle}>
-                  {isEn ? 'Cover photo caption / credit (optional)' : 'Caption / credit ng larawan (opsyonal)'}
-                </label>
-                <input
-                  id="write-photo-caption"
-                  type="text"
-                  maxLength={300}
-                  value={photoCaption}
-                  onChange={(e) => setPhotoCaption(e.target.value)}
-                  placeholder={
-                    isEn
-                      ? 'e.g. Photo: Senate Public Relations / BetterGov.PH'
-                      : 'hal. Larawan: Senate Public Relations / BetterGov.PH'
-                  }
-                  style={inputStyle}
-                />
-              </div>
-            )}
-          </div>
+          )}
 
           {category === 'events' && (
             <div
@@ -1532,32 +1597,123 @@ function WriteStudio({
             </div>
           )}
 
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 16,
+              padding: '18px 20px',
+              background: '#FAFAFA',
+              border: '1px solid #E2E5EC',
+              borderTop: `2px solid ${ACCENT}`,
+            }}
+          >
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span style={labelStyle}>
+                {isEn ? 'Article language version' : 'Wika ng artikulo'}
+              </span>
+              <div
+                role="tablist"
+                className="volunteers-filter-pills"
+                aria-label={isEn ? 'Article language version' : 'Wika ng artikulo'}
+                style={{ gap: 6, borderBottom: 'none' }}
+              >
+                {LANG_OPTIONS.map((opt) => {
+                  const active = editorLang === opt.code;
+                  const hasContent =
+                    opt.code === 'en'
+                      ? Boolean(title.trim() || deck.trim() || content.trim())
+                      : Boolean(
+                          translations[opt.code].title.trim() ||
+                            translations[opt.code].deck.trim() ||
+                            translations[opt.code].body.trim()
+                        );
+                  return (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setEditorLang(opt.code)}
+                      style={{
+                        minHeight: 32,
+                        padding: '0 12px',
+                        border: `1px solid ${active ? ACCENT : '#D4D4D4'}`,
+                        background: active ? ACCENT : '#fff',
+                        color: active ? '#fff' : '#222',
+                        fontFamily: 'inherit',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {opt.label}
+                      {opt.code === 'en' ? ' *' : hasContent ? ' ✓' : ''}
+                    </button>
+                  );
+                })}
+              </div>
+              {editorLang !== 'en' && (
+                <p style={{ margin: 0, fontSize: 12, color: '#555' }}>
+                  {isEn
+                    ? `Optional ${(LANG_OPTIONS.find((o) => o.code === editorLang)?.label ?? '').trim()} translation. Any empty field falls back to English.`
+                    : 'Opsyonal na salin. Ang mga bakanteng field ay babalik sa English.'}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="write-kicker" style={labelStyle}>
+                {isEn ? 'Kicker / Label' : 'Kicker / Label'}
+              </label>
+              <input
+                id="write-kicker"
+                type="text"
+                value={activeKicker}
+                onChange={(e) => setActiveKicker(e.target.value)}
+                placeholder={editorLang === 'en' ? 'Open Data · Feature' : kicker || 'Open Data · Feature'}
+                style={inputStyle}
+              />
+            </div>
+
           <div>
             <label htmlFor="write-title" style={labelStyle}>
-              {isEn ? 'Headline *' : 'Pamagat *'}
+              {isEn ? 'Headline' : 'Pamagat'}{editorLang === 'en' ? ' *' : ''}
             </label>
             <input
               id="write-title"
               type="text"
-              required
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={isEn ? 'Enter article headline…' : 'Ilagay ang pamagat…'}
+              required={editorLang === 'en'}
+              value={activeTitle}
+              onChange={(e) => setActiveTitle(e.target.value)}
+              placeholder={
+                editorLang === 'en'
+                  ? isEn
+                    ? 'Enter article headline…'
+                    : 'Ilagay ang pamagat…'
+                  : title || 'Optional translated headline…'
+              }
               style={inputStyle}
             />
           </div>
 
           <div>
             <label htmlFor="write-deck" style={labelStyle}>
-              {isEn ? 'Deck / Summary *' : 'Buod *'}
+              {isEn ? 'Deck / Summary' : 'Buod'}{editorLang === 'en' ? ' *' : ''}
             </label>
             <textarea
               id="write-deck"
-              required
+              required={editorLang === 'en'}
               rows={2}
-              value={deck}
-              onChange={(e) => setDeck(e.target.value)}
-              placeholder={isEn ? 'One or two sentences summarizing the story…' : 'Maikling buod ng artikulo…'}
+              value={activeDeck}
+              onChange={(e) => setActiveDeck(e.target.value)}
+              placeholder={
+                editorLang === 'en'
+                  ? isEn
+                    ? 'One or two sentences summarizing the story…'
+                    : 'Maikling buod ng artikulo…'
+                  : deck || 'Optional translated summary…'
+              }
               style={{ ...inputStyle, minHeight: 72, resize: 'vertical' }}
             />
           </div>
@@ -1674,14 +1830,16 @@ function WriteStudio({
               <textarea
                 ref={bodyRef}
                 id="write-body"
-                required={category !== 'videos'}
+                required={editorLang === 'en' && category !== 'videos'}
                 rows={category === 'videos' ? 5 : 12}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
+                value={activeContent}
+                onChange={(e) => setActiveContent(e.target.value)}
                 placeholder={
-                  isEn
-                    ? 'Write your story here… Use ## for subheadings, **bold**, [links](https://...), ![caption](url) for photos, > quotes (with optional > — Source), and - bullet lists.'
-                    : 'Isulat ang artikulo rito…'
+                  editorLang !== 'en'
+                    ? 'Optional translated article body (Markdown supported)…'
+                    : isEn
+                      ? 'Write your story here… Use ## for subheadings, **bold**, [links](https://...), ![caption](url) for photos, > quotes (with optional > — Source), and - bullet lists.'
+                      : 'Isulat ang artikulo rito…'
                 }
                 style={{ ...inputStyle, minHeight: 240, resize: 'vertical', lineHeight: 1.6 }}
               />
@@ -1699,8 +1857,8 @@ function WriteStudio({
                   color: '#1A1A1A',
                 }}
               >
-                {content.trim() ? (
-                  <RichBody blocks={content.split(/\n\n+/)} dropCap />
+                {activeContent.trim() ? (
+                  <RichBody blocks={activeContent.split(/\n\n+/)} dropCap />
                 ) : (
                   <p style={{ color: '#666', fontFamily: 'var(--font-sans)', fontSize: 14, margin: 0 }}>
                     {isEn ? 'Nothing to preview yet.' : 'Wala pang masisilip.'}
@@ -1708,6 +1866,7 @@ function WriteStudio({
                 )}
               </div>
             )}
+          </div>
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>

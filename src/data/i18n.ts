@@ -1,7 +1,18 @@
 import type { Sector } from './sectors';
 
-export type Lang = 'en' | 'fil';
-export type Localized<T = string> = Record<Lang, T>;
+export type Lang = 'en' | 'fil' | 'ceb' | 'ilo';
+export type Localized<T = string> = { en: T; fil: T; ceb?: T; ilo?: T };
+
+export const LANG_OPTIONS: Array<{ code: Lang; shortLabel: string; label: string }> = [
+  { code: 'en', shortLabel: 'EN', label: 'English' },
+  { code: 'fil', shortLabel: 'FIL', label: 'Filipino' },
+  { code: 'ceb', shortLabel: 'BIS', label: 'Bisaya' },
+  { code: 'ilo', shortLabel: 'ILO', label: 'Ilocano' },
+];
+
+export function pickLang<T>(map: Localized<T>, lang: Lang): T {
+  return map[lang] ?? map.en;
+}
 
 export const SECTOR_LABELS: Record<Sector, Localized> = {
   'Disaster & Recovery': {
@@ -477,9 +488,111 @@ const fil: TranslationSchema = {
   },
 };
 
+const ceb: TranslationSchema = {
+  ...en,
+  english: 'English',
+  filipino: 'Filipino',
+  signIn: 'Mag-sign in',
+  subscribe: 'Mag-subscribe',
+  taglineSuffix: 'Teknolohiya, datos ug bukas nga pangagamhanan sa Pilipinas',
+  nav: {
+    openData: 'Bukas nga Datos',
+    budget: 'Badyet',
+    elections: 'Eleksyon',
+    policy: 'Palisiya',
+    digitalServices: 'Serbisyong Digital',
+    tools: 'Mga Himan',
+    opinion: 'Opinyon',
+    community: 'Komunidad',
+  },
+  home: {
+    ...en.home,
+    byWord: 'Ni',
+    topStories: 'Mga Panguna nga Balita',
+    latest: 'Pinakabag-o',
+    viewAll: 'Tan-awa tanan →',
+    longRead: 'Taas nga Pagbasa',
+    photographsBy: 'Mga hulagway ni',
+  },
+  footer: {
+    ...en.footer,
+    desc: 'Usa ka independenteng newsroom sa BetterGov.ph, ang kalihokan sa mga boluntaryo alang sa transparency, pagka-accessible, ug pagkamay-tulubagon sa Pilipinas.',
+    social: 'Social media',
+    directory: 'Direktoryo',
+    civicTools: 'Mga Himan sa Sibiko',
+    submitEntry: 'Isumiter ang Proyekto / CSO',
+    postUpdate: 'Pag-post og Update',
+    about: 'Mahitungod',
+    aboutBetterGov: 'Mahitungod sa BetterGov.ph',
+    ourMission: 'Atong misyon',
+    editorialStandards: 'Mga sumbanan sa editoryal',
+    corrections: 'Mga pagtul-id',
+    getInvolved: 'Apil kanamo',
+    volunteer: 'Moboluntaryo',
+    contact: 'Kontaka kami',
+    reportProblem: 'I-report ang problema',
+    privacyPolicy: 'Patakaran sa Privacy',
+    termsOfUse: 'Mga Termino sa Paggamit',
+    projectOf: 'Usa ka Proyekto sa',
+    contentLicense: 'Sulod',
+  },
+};
+
+const ilo: TranslationSchema = {
+  ...en,
+  english: 'English',
+  filipino: 'Filipino',
+  signIn: 'Ag-sign in',
+  subscribe: 'Ag-subscribe',
+  taglineSuffix: 'Teknolohiya, datos ken nalukatan a panagturay idiay Pilipinas',
+  nav: {
+    openData: 'Nalukatan a Datos',
+    budget: 'Badyet',
+    elections: 'Eleksion',
+    policy: 'Pagannurotan',
+    digitalServices: 'Serbisio a Digital',
+    tools: 'Dagiti Ramit',
+    opinion: 'Opinyon',
+    community: 'Komunidad',
+  },
+  home: {
+    ...en.home,
+    byWord: 'Ni',
+    topStories: 'Dagiti Kangrunaan a Damag',
+    latest: 'Kabaruanan',
+    viewAll: 'Kitaen amin →',
+    longRead: 'Atiddog a Panagbasa',
+    photographsBy: 'Dagiti ladawan ni',
+  },
+  footer: {
+    ...en.footer,
+    desc: 'Maysa nga independiente a newsroom ti BetterGov.ph, ti tignay dagiti boluntario para iti transparency, panagbalin a nalaka a magun-od, ken panagsungbat iti Pilipinas.',
+    social: 'Social media',
+    directory: 'Direktorio',
+    civicTools: 'Dagiti Ramit ti Sibiko',
+    submitEntry: 'Isumite ti Proyekto / CSO',
+    postUpdate: 'Agipablaak iti Update',
+    about: 'Maipapan',
+    aboutBetterGov: 'Maipapan iti BetterGov.ph',
+    ourMission: 'Ti misionmi',
+    editorialStandards: 'Pagannurotan ti editoryal',
+    corrections: 'Dagiti panagkorehir',
+    getInvolved: 'Makipaset',
+    volunteer: 'Agboluntaryo',
+    contact: 'Kontaken',
+    reportProblem: 'I-report ti parikut',
+    privacyPolicy: 'Polisiya ti Privacy',
+    termsOfUse: 'Dagiti Kondision ti Panagusar',
+    projectOf: 'Maysa a Proyekto ti',
+    contentLicense: 'Linaon',
+  },
+};
+
 export const TRANSLATIONS: Record<Lang, TranslationSchema> = {
   en,
   fil,
+  ceb,
+  ilo,
 };
 
 const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

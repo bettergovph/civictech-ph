@@ -121,7 +121,7 @@ function getRouteFromPath(): RouteState {
 export function getInitialLang(): Lang {
   try {
     const saved = window.localStorage.getItem('civictech-lang');
-    if (saved === 'fil' || saved === 'en') return saved;
+    if (saved === 'fil' || saved === 'en' || saved === 'ceb' || saved === 'ilo') return saved;
   } catch {
     // ignore storage access errors
   }

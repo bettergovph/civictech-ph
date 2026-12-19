@@ -1,5 +1,5 @@
 import { Show, UserButton, useUser } from '@clerk/react';
-import { useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import {
   ARTICLE_SUBCATEGORIES,
   TOP_NAV_CATEGORIES,
@@ -7,7 +7,7 @@ import {
   type CategorySlug,
 } from '../data/articles';
 import { BRAND, logoWidthFor } from '../brand';
-import type { Lang } from '../data/i18n';
+import { LANG_OPTIONS, pickLang, type Lang } from '../data/i18n';
 import { MobileAuthButton, MobileMenu } from './MobileMenu';
 import { SearchModal } from './SearchModal';
 
@@ -278,6 +278,26 @@ export function SiteHeader({
   activeCategory,
 }: SiteHeaderProps) {
   const [searchOpen, setSearchOpen] = useState(false);
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const langMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+    const onDocClick = (e: globalThis.MouseEvent) => {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setLangMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLangMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [langMenuOpen]);
 
   const isArticleSubActive = Boolean(
     (window.location.pathname.startsWith('/article/') && activeCategory !== 'videos' && activeCategory !== 'events') ||
@@ -317,7 +337,9 @@ export function SiteHeader({
   const handleSwitchLang = (next: Lang) => (e: MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     onLangChange(next);
+    setLangMenuOpen(false);
   };
+  const currentLangOption = LANG_OPTIONS.find((opt) => opt.code === lang) ?? LANG_OPTIONS[0];
 
   return (
     <>
@@ -331,7 +353,7 @@ export function SiteHeader({
         }}
       >
         <a href="#main-content" className="skip-link">
-          {lang === 'en' ? 'Skip to content' : 'Tumuloy sa nilalaman'}
+          {pickLang({ en: 'Skip to content', fil: 'Tumuloy sa nilalaman', ceb: 'Laktaw sa sulod', ilo: 'Laktaw iti linaon' }, lang)}
         </a>
         <div className="site-header-inner">
           <MobileMenu
@@ -392,7 +414,7 @@ export function SiteHeader({
                   : '2px solid transparent',
             }}
           >
-            {lang === 'en' ? 'Articles' : 'Artikulo'}
+            {pickLang({ en: 'Articles', fil: 'Artikulo', ceb: 'Artikulo', ilo: 'Artikulo' }, lang)}
           </a>
 
           {TOP_NAV_CATEGORIES.map((slug) => {
@@ -400,13 +422,11 @@ export function SiteHeader({
             if (!cat) return null;
             const isActive = activeCategory === cat.slug;
             const navLabel =
-              lang === 'fil'
-                ? cat.slug === 'videos'
-                  ? 'Bidyo'
-                  : cat.slug === 'events'
-                    ? 'Kaganapan'
-                    : cat.label.fil
-                : cat.label.en;
+              cat.slug === 'videos'
+                ? pickLang({ en: 'Videos', fil: 'Bidyo', ceb: 'Bidyo', ilo: 'Video' }, lang)
+                : cat.slug === 'events'
+                  ? pickLang({ en: 'Events', fil: 'Kaganapan', ceb: 'Hitabo', ilo: 'Pasamak' }, lang)
+                  : pickLang(cat.label, lang);
             return (
               <a
                 key={cat.slug}
@@ -440,7 +460,7 @@ export function SiteHeader({
                   : '2px solid transparent',
             }}
           >
-            {lang === 'en' ? 'Civic Tools & CSO' : 'Civic Tool at CSO'}
+            Civic Tool &amp; CSO
           </a>
 
           <a
@@ -482,7 +502,7 @@ export function SiteHeader({
                   : '2px solid transparent',
             }}
           >
-            {lang === 'en' ? 'Volunteer' : 'Magboluntaryo'}
+            {pickLang({ en: 'Volunteer', fil: 'Magboluntaryo', ceb: 'Moboluntaryo', ilo: 'Agboluntaryo' }, lang)}
           </a>
         </nav>
 
@@ -509,36 +529,88 @@ export function SiteHeader({
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
-            <span>{lang === 'en' ? 'Search' : 'Hanapin'}</span>
+            <span>{pickLang({ en: 'Search', fil: 'Hanapin', ceb: 'Pangitaa', ilo: 'Biroken' }, lang)}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={handleSwitchLang(lang === 'en' ? 'fil' : 'en')}
-            className="site-lang-btn"
-            aria-label={lang === 'en' ? 'Switch language to Filipino' : 'Switch language to English'}
-            title={lang === 'en' ? 'Switch to Filipino' : 'Switch to English'}
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+          <div ref={langMenuRef} style={{ position: 'relative' }}>
+            <button
+              type="button"
+              onClick={() => setLangMenuOpen((prev) => !prev)}
+              className="site-lang-btn"
+              aria-haspopup="menu"
+              aria-expanded={langMenuOpen}
+              aria-label={`Language: ${currentLangOption.label}`}
+              title={`Language: ${currentLangOption.label}`}
             >
-              <circle cx="12" cy="12" r="10" />
-              <path d="M2 12h20" />
-              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-            </svg>
-            <span>{lang === 'en' ? 'EN' : 'FIL'}</span>
-            <span aria-hidden="true" style={{ fontSize: 10, color: '#666' }}>
-              ▾
-            </span>
-          </button>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <path d="M2 12h20" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+              <span>{currentLangOption.shortLabel}</span>
+              <span aria-hidden="true" style={{ fontSize: 10, color: '#666' }}>
+                ▾
+              </span>
+            </button>
+            {langMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Select language"
+                style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 6px)',
+                  right: 0,
+                  minWidth: 140,
+                  background: '#fff',
+                  border: '1px solid #D4D4D4',
+                  boxShadow: '0 8px 20px rgba(0,0,0,0.1)',
+                  zIndex: 60,
+                }}
+              >
+                {LANG_OPTIONS.map((opt, idx) => {
+                  const active = lang === opt.code;
+                  return (
+                    <button
+                      key={opt.code}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={active}
+                      onClick={handleSwitchLang(opt.code)}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        width: '100%',
+                        padding: '9px 12px',
+                        border: 'none',
+                        borderBottom: idx < LANG_OPTIONS.length - 1 ? '1px solid #F0F0F0' : 'none',
+                        background: active ? '#F4F6FA' : '#fff',
+                        color: active ? ACCENT : '#111',
+                        fontFamily: 'inherit',
+                        fontSize: 13,
+                        fontWeight: active ? 700 : 500,
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <span>{opt.label}</span>
+                      <span style={{ fontSize: 11, color: '#666' }}>{opt.shortLabel}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {HAS_CLERK ? (
             <>
@@ -551,7 +623,7 @@ export function SiteHeader({
                   }}
                   className="site-auth-btn"
                 >
-                  {lang === 'en' ? 'Login / Sign up' : 'Mag-login'}
+                  {pickLang({ en: 'Login / Sign up', fil: 'Mag-login', ceb: 'Mag-login', ilo: 'Ag-login' }, lang)}
                 </a>
               </Show>
               <Show when="signed-in">

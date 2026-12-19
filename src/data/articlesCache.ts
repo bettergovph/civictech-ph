@@ -11,6 +11,7 @@ export interface D1ApiArticle {
   deck_fil?: string;
   body_en: string;
   body_fil?: string;
+  translations_json?: string;
   author_name: string;
   author_bio?: string;
   author_avatar?: string;
@@ -52,34 +53,101 @@ function countWords(raw: string): number {
   return cleaned.split(/\s+/).filter(Boolean).length;
 }
 
-export function estimateReadTime(enText: string, filText?: string): { en: string; fil: string } {
+export function estimateReadTime(
+  enText: string,
+  filText?: string,
+  cebText?: string,
+  iloText?: string
+): { en: string; fil: string; ceb: string; ilo: string } {
   const WORDS_PER_MINUTE = 210;
   const enMins = Math.max(1, Math.round(countWords(enText) / WORDS_PER_MINUTE));
   const filMins = filText
     ? Math.max(1, Math.round(countWords(filText) / WORDS_PER_MINUTE))
     : enMins;
+  const cebMins = cebText
+    ? Math.max(1, Math.round(countWords(cebText) / WORDS_PER_MINUTE))
+    : enMins;
+  const iloMins = iloText
+    ? Math.max(1, Math.round(countWords(iloText) / WORDS_PER_MINUTE))
+    : enMins;
   return {
     en: `${enMins} min read`,
     fil: `${filMins} minutong pagbabasa`,
+    ceb: `${cebMins} min nga pagbasa`,
+    ilo: `${iloMins} min a panagbasa`,
   };
 }
 
+type TranslationFields = { kicker?: string; title?: string; deck?: string; body?: string };
+
+export function parseArticleTranslations(raw?: string): Partial<Record<'ceb' | 'ilo', TranslationFields>> {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== 'object') return {};
+    const out: Partial<Record<'ceb' | 'ilo', TranslationFields>> = {};
+    for (const code of ['ceb', 'ilo'] as const) {
+      const entry = parsed[code];
+      if (entry && typeof entry === 'object') {
+        const rec = entry as Record<string, unknown>;
+        out[code] = {
+          kicker: typeof rec.kicker === 'string' ? rec.kicker : '',
+          title: typeof rec.title === 'string' ? rec.title : '',
+          deck: typeof rec.deck === 'string' ? rec.deck : '',
+          body: typeof rec.body === 'string' ? rec.body : '',
+        };
+      }
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 export function mapD1RowToArticle(a: D1ApiArticle): CachedArticleItem {
+  const extra = parseArticleTranslations(a.translations_json);
+  const ceb = extra.ceb ?? {};
+  const ilo = extra.ilo ?? {};
   const enFull = `${a.deck_en}\n\n${a.body_en}`;
   const filFull = `${a.deck_fil || a.deck_en}\n\n${a.body_fil || a.body_en}`;
+  const cebFull = `${ceb.deck || a.deck_en}\n\n${ceb.body || a.body_en}`;
+  const iloFull = `${ilo.deck || a.deck_en}\n\n${ilo.body || a.body_en}`;
+  const dateStr = a.created_at.slice(0, 10);
   return {
     slug: a.slug,
     category: a.category,
-    kicker: { en: a.kicker_en, fil: a.kicker_fil || a.kicker_en },
-    title: { en: a.title_en, fil: a.title_fil || a.title_en },
-    deck: { en: a.deck_en, fil: a.deck_fil || a.deck_en },
-    author: { en: a.author_name, fil: a.author_name },
-    date: { en: a.created_at.slice(0, 10), fil: a.created_at.slice(0, 10) },
-    readTime: estimateReadTime(enFull, filFull),
-    photoLabel: { en: a.title_en, fil: a.title_fil || a.title_en },
+    kicker: {
+      en: a.kicker_en,
+      fil: a.kicker_fil || a.kicker_en,
+      ceb: ceb.kicker || a.kicker_en,
+      ilo: ilo.kicker || a.kicker_en,
+    },
+    title: {
+      en: a.title_en,
+      fil: a.title_fil || a.title_en,
+      ceb: ceb.title || a.title_en,
+      ilo: ilo.title || a.title_en,
+    },
+    deck: {
+      en: a.deck_en,
+      fil: a.deck_fil || a.deck_en,
+      ceb: ceb.deck || a.deck_en,
+      ilo: ilo.deck || a.deck_en,
+    },
+    author: { en: a.author_name, fil: a.author_name, ceb: a.author_name, ilo: a.author_name },
+    date: { en: dateStr, fil: dateStr, ceb: dateStr, ilo: dateStr },
+    readTime: estimateReadTime(enFull, filFull, cebFull, iloFull),
+    photoLabel: {
+      en: a.title_en,
+      fil: a.title_fil || a.title_en,
+      ceb: ceb.title || a.title_en,
+      ilo: ilo.title || a.title_en,
+    },
     body: {
       en: a.body_en.split(/\n\n+/),
       fil: (a.body_fil || a.body_en).split(/\n\n+/),
+      ceb: (ceb.body || a.body_en).split(/\n\n+/),
+      ilo: (ilo.body || a.body_en).split(/\n\n+/),
     },
     photoUrl: a.photo_url,
     photoCaption: a.photo_caption || '',
