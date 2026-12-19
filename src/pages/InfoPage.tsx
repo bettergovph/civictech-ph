@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
 import { type CategorySlug } from '../data/articles';
-import { type Lang } from '../data/i18n';
+import { pickLang, type Lang } from '../data/i18n';
 import { INFO_PAGES, type InfoPageSlug } from '../data/infoPages';
 
 const ACCENT = '#0A44BD';
@@ -127,7 +127,7 @@ export function InfoPage({
               >
                 {section.heading[lang]}
               </h2>
-              {section.paragraphs[lang].map((p, i) => (
+              {pickLang(section.paragraphs, lang).map((p, i) => (
                 <p key={i} style={{ margin: '0 0 12px' }}>
                   {p}
                 </p>

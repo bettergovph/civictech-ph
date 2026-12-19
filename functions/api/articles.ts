@@ -108,6 +108,7 @@ export async function ensureReviewColumns(db: D1Database) {
     "ALTER TABLE articles ADD COLUMN photo_caption TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN video_aspect TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN video_poster TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE articles ADD COLUMN translations_json TEXT NOT NULL DEFAULT ''",
   ]) {
     try {
       await db.prepare(sql).run();
@@ -116,6 +117,50 @@ export async function ensureReviewColumns(db: D1Database) {
     }
   }
   ensuredReviewColsDbs.add(db);
+}
+
+const TRANSLATION_LANGS = ['fil', 'ceb', 'ilo'] as const;
+type TranslationFields = { kicker?: string; title?: string; deck?: string; body?: string };
+
+function normalizeTranslationsPayload(
+  raw: unknown,
+  fallbackFil: { kicker: string; title: string; deck: string; body: string }
+): {
+  kickerFil: string;
+  titleFil: string;
+  deckFil: string;
+  bodyFil: string;
+  translationsJson: string;
+} {
+  const input = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const filObj = input.fil && typeof input.fil === 'object' ? (input.fil as Record<string, unknown>) : {};
+  const kickerFil = typeof filObj.kicker === 'string' && filObj.kicker.trim() ? filObj.kicker.trim() : fallbackFil.kicker;
+  const titleFil = typeof filObj.title === 'string' && filObj.title.trim() ? filObj.title.trim() : fallbackFil.title;
+  const deckFil = typeof filObj.deck === 'string' && filObj.deck.trim() ? filObj.deck.trim() : fallbackFil.deck;
+  const bodyFil = typeof filObj.body === 'string' && filObj.body.trim() ? filObj.body.trim() : fallbackFil.body;
+
+  const extra: Record<string, TranslationFields> = {};
+  for (const lang of TRANSLATION_LANGS) {
+    if (lang === 'fil') continue;
+    const langObj = input[lang] && typeof input[lang] === 'object' ? (input[lang] as Record<string, unknown>) : null;
+    if (!langObj) continue;
+    const entry: TranslationFields = {};
+    if (typeof langObj.kicker === 'string' && langObj.kicker.trim()) entry.kicker = langObj.kicker.trim();
+    if (typeof langObj.title === 'string' && langObj.title.trim()) entry.title = langObj.title.trim();
+    if (typeof langObj.deck === 'string' && langObj.deck.trim()) entry.deck = langObj.deck.trim();
+    if (typeof langObj.body === 'string' && langObj.body.trim()) entry.body = langObj.body.trim();
+    if (Object.keys(entry).length > 0) {
+      extra[lang] = entry;
+    }
+  }
+
+  return {
+    kickerFil,
+    titleFil,
+    deckFil,
+    bodyFil,
+    translationsJson: Object.keys(extra).length > 0 ? JSON.stringify(extra) : '',
+  };
 }
 
 function resolveWritableStatus(
@@ -150,7 +195,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
   if (slug) {
     await ensureReviewColumns(env.DB);
     const selectSingleSql = `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-              body_en, body_fil, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
+              body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
               event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
        FROM articles
        WHERE slug = ?`;
@@ -197,7 +242,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
     const stmt = canReviewQueue(user.role)
       ? env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                  body_en, body_fil, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
+                  body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
                   (SELECT COUNT(*) FROM article_comments c
                    WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
@@ -208,7 +253,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
         )
       : env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                  body_en, body_fil, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
+                  body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
                   (SELECT COUNT(*) FROM article_comments c
                    WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
@@ -233,7 +278,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
   const stmt = category
     ? env.DB.prepare(
         `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                body_en, body_fil, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
+                body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
                 event_date, event_location, event_url, created_at
          FROM articles
          WHERE status = 'published' AND category = ?
@@ -242,7 +287,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
       ).bind(category)
     : env.DB.prepare(
         `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                body_en, body_fil, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
+                body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, status, is_featured, is_long_read,
                 event_date, event_location, event_url, created_at
          FROM articles
          WHERE status = 'published'
@@ -376,25 +421,32 @@ export async function onRequestPost({ request, env }: PagesContext) {
     const baseSlug = requestedSlug || slugify(title) || 'story';
     const slug = await findUniqueSlug(env.DB, baseSlug);
     const kicker = (body.kicker || category.replace(/-/g, ' ')).trim();
+    const translated = normalizeTranslationsPayload((body as { translations?: unknown }).translations, {
+      kicker,
+      title,
+      deck,
+      body: content,
+    });
 
     await env.DB.prepare(
       `INSERT INTO articles (
          slug, category, kicker_en, kicker_fil, title_en, title_fil,
-         deck_en, deck_fil, body_en, body_fil, author_name, author_email, author_bio, photo_url, photo_caption, video_aspect, video_poster, status,
+         deck_en, deck_fil, body_en, body_fil, translations_json, author_name, author_email, author_bio, photo_url, photo_caption, video_aspect, video_poster, status,
          is_featured, is_long_read, event_date, event_location, event_url
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         slug,
         category,
         kicker,
-        kicker,
+        translated.kickerFil,
         title,
-        title,
+        translated.titleFil,
         deck,
-        deck,
+        translated.deckFil,
         content,
-        content,
+        translated.bodyFil,
+        translated.translationsJson,
         authorName,
         user.email || user.userId,
         authorBio,
@@ -647,10 +699,17 @@ export async function onRequestPatch({ request, env }: PagesContext) {
         ? body.reviewNote.trim().slice(0, 1000)
         : null;
 
+  const translated = normalizeTranslationsPayload((body as { translations?: unknown }).translations, {
+    kicker,
+    title,
+    deck,
+    body: content,
+  });
+
   await env.DB.prepare(
     `UPDATE articles
      SET slug = ?, category = ?, kicker_en = ?, kicker_fil = ?, title_en = ?, title_fil = ?,
-         deck_en = ?, deck_fil = ?, body_en = ?, body_fil = ?, photo_url = ?, photo_caption = ?,
+         deck_en = ?, deck_fil = ?, body_en = ?, body_fil = ?, translations_json = ?, photo_url = ?, photo_caption = ?,
          video_aspect = ?, video_poster = ?,
          status = ?, is_featured = ?, is_long_read = ?,
          event_date = ?, event_location = ?, event_url = ?,
@@ -666,13 +725,14 @@ export async function onRequestPatch({ request, env }: PagesContext) {
       targetSlug,
       category,
       kicker,
-      kicker,
+      translated.kickerFil,
       title,
-      title,
+      translated.titleFil,
       deck,
-      deck,
+      translated.deckFil,
       content,
-      content,
+      translated.bodyFil,
+      translated.translationsJson,
       photoUrl,
       photoCaption,
       videoAspect,
