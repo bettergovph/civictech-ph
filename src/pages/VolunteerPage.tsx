@@ -14,6 +14,8 @@ const VOLUNTEER_ROLES = [
   { id: 'Explainer Writer', en: 'Explainer Writer', fil: 'Manunulat ng Explainer', ceb: 'Tigsulat og Explainer', ilo: 'Mannurat iti Explainer' },
   { id: 'Copyeditor / Reviewer', en: 'Copyeditor / Reviewer', fil: 'Copyeditor / Reviewer', ceb: 'Copyeditor / Reviewer', ilo: 'Copyeditor / Reviewer' },
   { id: 'Photo / Video Contributor', en: 'Photo / Video Contributor', fil: 'Photo / Video Contributor', ceb: 'Photo / Video Contributor', ilo: 'Photo / Video Contributor' },
+  { id: 'Graphic Designer', en: 'Graphic Designer', fil: 'Graphic Designer', ceb: 'Graphic Designer', ilo: 'Graphic Designer' },
+  { id: 'Translator', en: 'Translator', fil: 'Tagasalin', ceb: 'Tighubad', ilo: 'Agipatarus' },
 ];
 
 interface VolunteerPageProps {
