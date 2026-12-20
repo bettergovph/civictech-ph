@@ -3,6 +3,33 @@ import { readFile, readdir } from 'node:fs/promises';
 import { test } from 'node:test';
 import { getPlatformProxy } from 'wrangler';
 import worker, { type Env } from '../worker/index';
+import { STORY_LIMITS } from '../functions/api/story-ideas';
+import { parseStorySheet, parseTsv } from '../src/lib/storySheet';
+
+test('story rows pasted from a spreadsheet keep their columns, line breaks and quotes', () => {
+  assert.deepEqual(parseTsv('a\t"two\nlines"\t"say ""hi"""\r\n\t\t\r\nb\tc\t'), [
+    ['a', 'two lines', 'say "hi"'],
+    ['b', 'c', ''],
+  ]);
+
+  const sheet = [
+    'No.\tPillar\tStory angle (working title)\tPlain-words hook (a 7-year-old gets it)\tFormat\tVoice / lens\tWhat the reader takes away\tPeople or sources to tap\tVideo add-on?\tOwner\tStatus',
+    '1\t1a. Apps\tEagle Eye: what it watches\tLike a lifeguard for public data.\tExplainer\tAll\tHow to read it\tEagle Eye builders\tYes\tTina\tIdea',
+    '2\t1a. Apps\tNo owner yet\tA hook.\tList\tAll\t\t\tNo\t\tIdea',
+    '3\t1a. Apps\t\tRow without a title\tList\tAll\t\t\tNo\t\tIdea',
+  ].join('\n');
+  assert.deepEqual(parseStorySheet(sheet, STORY_LIMITS), [
+    {
+      title: 'Eagle Eye: what it watches',
+      angle: 'Like a lifeguard for public data.',
+      format: 'Explainer',
+      sources: 'Talk to: Eagle Eye builders\nReader takes away: How to read it\nWriter in the sheet: Tina',
+    },
+    { title: 'No owner yet', angle: 'A hook.', format: 'List', sources: '' },
+  ]);
+  // Without the header row the columns are a guess, so ask for it instead.
+  assert.equal(parseStorySheet('1\tApps\tEagle Eye\tA hook', STORY_LIMITS), null);
+});
 
 test('writers pitch and claim, editors approve, and the card follows the draft to publication', async (t) => {
   const platform = await getPlatformProxy<Env>({ persist: false });
