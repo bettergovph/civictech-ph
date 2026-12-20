@@ -46,7 +46,7 @@ export async function resolveRedirectSlug(
  * Records a slug rename redirect (`oldSlug -> newSlug`), collapses any existing
  * redirect chains pointing to `oldSlug`, removes any stale self-redirect on
  * `newSlug`, and updates optional referencing tables (`article_comments`,
- * `news_desk_stories`).
+ * `news_desk_stories`, `story_ideas`).
  */
 export async function recordSlugRename(
   db: RedirectD1Database,
@@ -78,6 +78,7 @@ export async function recordSlugRename(
   for (const stmt of [
     'UPDATE article_comments SET article_slug = ? WHERE article_slug = ?',
     'UPDATE news_desk_stories SET article_slug = ? WHERE article_slug = ?',
+    'UPDATE story_ideas SET article_slug = ? WHERE article_slug = ?',
   ]) {
     try {
       await db.prepare(stmt).bind(newSlug, oldSlug).run();

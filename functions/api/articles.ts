@@ -1,6 +1,7 @@
 import { lookupAuthorAvatar, resolveAuthorAvatarMap } from '../_lib/authorAvatars';
 import { getClerkUser, verifyApiOrClerkRequest } from '../_lib/clerkAuth';
 import { recordSlugRename, resolveRedirectSlug, type RedirectD1Database } from '../_lib/articleRedirects';
+import { reassignStoryArticle, unlinkStoryArticle } from '../_lib/storyIdeas';
 import { countOpenComments, deleteArticleComments, ensureArticleCommentsTable } from './article-comments';
 
 interface D1PreparedStatement {
@@ -536,6 +537,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
        WHERE slug = ? RETURNING slug`
     ).bind(authorName, target.email, target.bio || '', slug).first<{ slug: string }>();
     if (!updated) return json({ ok: false, error: 'Article not found.' }, 404);
+    await reassignStoryArticle(env.DB, slug, { userId: target.userId, name: authorName });
     return json({ ok: true, slug, authorName });
   }
 
@@ -570,6 +572,15 @@ export async function onRequestPatch({ request, env }: PagesContext) {
         { ok: false, error: 'Reviewers cannot publish articles. Tag as ready to publish or request changes instead.' },
         403
       );
+    }
+    if (body.reviewAction !== 'request_changes') {
+      // Drafts started from the story board begin without a body.
+      const current = await env.DB.prepare('SELECT category, body_en FROM articles WHERE slug = ?')
+        .bind(slug)
+        .first<{ category: string; body_en: string }>();
+      if (current && current.category !== 'videos' && !current.body_en.trim()) {
+        return json({ ok: false, error: 'This draft has no article body yet.' }, 400);
+      }
     }
     const openComments = await countOpenComments(env.DB, slug);
     if (body.reviewAction !== 'request_changes' && openComments > 0 && body.acknowledgeOpenComments !== true) {
@@ -781,5 +792,6 @@ export async function onRequestDelete({ request, env }: PagesContext) {
 
   await env.DB.prepare('DELETE FROM articles WHERE slug = ?').bind(slug).run();
   await deleteArticleComments(env.DB, slug);
+  await unlinkStoryArticle(env.DB, slug);
   return json({ ok: true, deleted: slug });
 }
