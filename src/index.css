@@ -2481,8 +2481,16 @@ a:hover .ph--photo img {
   .write-tabs {
     display: grid;
     width: 100%;
+    max-width: calc(100vw - 48px);
+    box-sizing: border-box;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
+    overflow-x: auto;
+  }
+
+  .write-tabs > button {
+    padding: 0 6px !important;
+    font-size: 12px !important;
   }
 
   .write-form-actions {
