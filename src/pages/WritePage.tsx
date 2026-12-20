@@ -10,6 +10,7 @@ import { MediaLibraryModal } from '../components/MediaLibraryModal';
 import { ReviewCommentsPanel } from '../components/ReviewCommentsPanel';
 import { RichBody } from '../components/RichBody';
 import { SeederPanel } from '../components/SeederPanel';
+import { StoryBoardPanel } from '../components/StoryBoardPanel';
 import { SiteHeader } from '../components/SiteHeader';
 import { CATEGORIES, type CategorySlug } from '../data/articles';
 import { clearCachedD1Articles, parseArticleTranslations } from '../data/articlesCache';
@@ -52,7 +53,7 @@ interface D1ArticleRow {
   created_at: string;
 }
 
-export type WriteTab = 'write' | 'archive' | 'seeder' | 'bookmarks';
+export type WriteTab = 'write' | 'stories' | 'archive' | 'seeder' | 'bookmarks';
 export type ArchiveFilter = 'all' | 'pending_review' | 'ready_to_publish' | 'draft' | 'published';
 
 interface WritePageProps {
@@ -499,6 +500,7 @@ function WriteStudio({
       if (res.ok) {
         const data = (await res.json()) as { articles?: D1ArticleRow[] };
         setArticles(data.articles ?? []);
+        return data.articles ?? [];
       }
     } catch {
       // ignore on plain Vite dev
@@ -609,6 +611,16 @@ function WriteStudio({
     onRouteTabChange?.('write');
     window.scrollTo({ top: 0 });
   }, [canReview, isEn, onRouteTabChange]);
+
+  /** Story board: a draft may have been created a moment ago, so reload the list before opening it. */
+  const handleOpenStoryDraft = async (slug: string) => {
+    const match = (await loadArticles())?.find((a) => a.slug === slug);
+    if (match) {
+      handleSelectArticle(match);
+      return true;
+    }
+    return false;
+  };
 
   useEffect(() => {
     const editParam = new URLSearchParams(window.location.search).get('edit');
@@ -977,7 +989,9 @@ function WriteStudio({
               lineHeight: 1.1,
             }}
           >
-            {isReviewer
+            {activeTab === 'stories'
+              ? 'Story board'
+              : isReviewer
               ? isEn
                 ? 'Editorial Review Queue'
                 : 'Pila ng Pagre-review'
@@ -1051,6 +1065,31 @@ function WriteStudio({
             <button
               type="button"
               role="tab"
+              aria-selected={activeTab === 'stories'}
+              disabled={transferringAuthor}
+              onClick={() => {
+                setActiveTab('stories');
+                onRouteTabChange?.('stories');
+              }}
+              style={{
+                minHeight: 40,
+                padding: '0 18px',
+                border: 'none',
+                borderLeft: canCreateOrEdit ? '1px solid #111' : 'none',
+                background: activeTab === 'stories' ? ACCENT : '#fff',
+                color: activeTab === 'stories' ? '#fff' : '#111',
+                fontFamily: 'inherit',
+                fontSize: 13,
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
+              }}
+            >
+              {isEn ? 'Stories' : 'Mga istorya'}
+            </button>
+            <button
+              type="button"
+              role="tab"
               aria-selected={activeTab === 'archive'}
               disabled={transferringAuthor}
               onClick={() => {
@@ -1061,7 +1100,7 @@ function WriteStudio({
                 minHeight: 40,
                 padding: '0 18px',
                 border: 'none',
-                borderLeft: canCreateOrEdit ? '1px solid #111' : 'none',
+                borderLeft: '1px solid #111',
                 background: activeTab === 'archive' ? ACCENT : '#fff',
                 color: activeTab === 'archive' ? '#fff' : '#111',
                 fontFamily: 'inherit',
@@ -2041,6 +2080,15 @@ function WriteStudio({
             )}
           </div>
         </form>
+      ) : activeTab === 'stories' ? (
+        <StoryBoardPanel
+          lang={lang}
+          role={role}
+          currentUserId={user?.id || ''}
+          getToken={getToken}
+          onOpenDraft={handleOpenStoryDraft}
+          onOpenArticle={onOpenArticle}
+        />
       ) : activeTab === 'seeder' ? (
         <SeederPanel lang={lang} getToken={getToken} />
       ) : activeTab === 'bookmarks' ? (

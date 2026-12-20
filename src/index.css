@@ -2393,6 +2393,55 @@ a:hover .ph--photo img {
   border: 1px solid #111;
 }
 
+.story-board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.story-board-declined {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.story-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.story-card-actions:empty {
+  display: none;
+}
+
+.story-board-tabs {
+  display: none;
+}
+
+/* One column at a time on narrow screens, picked with the buttons above the board. */
+@media (max-width: 1023px) {
+  .story-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .story-board-column[data-active='false'] {
+    display: none;
+  }
+
+  .story-board-tabs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+}
+
 .write-two-col {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
