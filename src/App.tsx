@@ -81,6 +81,7 @@ function getRouteFromPath(): RouteState {
   if (path === '/profile/newsletter') return { kind: 'profile', section: 'newsletter' };
   if (path === '/write') return { kind: 'write', tab: 'write' };
   if (path === '/seeder') return { kind: 'write', tab: 'seeder' };
+  if (path === '/stories') return { kind: 'write', tab: 'stories' };
   if (path === '/bookmarks') return { kind: 'write', tab: 'bookmarks' };
   if (path === '/archive') return { kind: 'write', tab: 'archive', filter: 'all' };
   if (path === '/archive/pending') return { kind: 'write', tab: 'archive', filter: 'pending_review' };
@@ -303,7 +304,9 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
       const archivePath =
         route.tab === 'bookmarks'
           ? '/bookmarks'
-          : route.tab === 'seeder'
+          : route.tab === 'stories'
+            ? '/stories'
+            : route.tab === 'seeder'
             ? '/seeder'
             : route.tab === 'archive'
               ? route.filter === 'pending_review'
@@ -323,7 +326,9 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
             en:
               route.tab === 'bookmarks'
                 ? 'Bookmarked Topics — CivicTech Journal'
-                : route.tab === 'seeder'
+                : route.tab === 'stories'
+                  ? 'Story Board — CivicTech Journal'
+                  : route.tab === 'seeder'
                   ? 'Topic Seeder — CivicTech Journal'
                   : route.tab === 'archive'
                     ? 'Newsroom Archive — CivicTech Journal'
@@ -440,6 +445,8 @@ export function App({ onLanguageChange }: { onLanguageChange?: (lang: Lang) => v
     else if (next.kind === 'write') {
       if (next.tab === 'bookmarks') {
         targetPath = '/bookmarks';
+      } else if (next.tab === 'stories') {
+        targetPath = '/stories';
       } else if (next.tab === 'seeder') {
         targetPath = '/seeder';
       } else if (next.tab === 'archive') {
