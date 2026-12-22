@@ -618,7 +618,7 @@ export function HomePage({
               </a>
             </div>
             <div
-              className="home-latest-grid home-media-grid"
+              className="home-latest-grid home-media-grid home-events-grid"
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
@@ -635,7 +635,7 @@ export function HomePage({
                       className="story-card"
                       style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
                     >
-                      <div className="ph ph--photo" style={{ aspectRatio: '3 / 2' }}>
+                      <div className="ph ph--photo home-compact-card-thumb" style={{ aspectRatio: '3 / 2' }}>
                         <img
                           src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                           alt={story.title[lang]}
@@ -643,38 +643,43 @@ export function HomePage({
                           onError={handleVideoThumbError}
                         />
                       </div>
-                      <p
-                        style={{
-                          margin: '14px 0 6px',
-                          fontSize: 11,
-                          fontWeight: 600,
-                          letterSpacing: '0.12em',
-                          textTransform: 'uppercase',
-                          color: ACCENT,
-                        }}
-                      >
-                        {meta || story.kicker[lang]}
-                      </p>
-                      <h3
-                        className="story-title"
-                        style={{
-                          margin: 0,
-                          fontFamily: 'var(--font-sans)',
-                          fontSize: 20,
-                          lineHeight: 1.2,
-                          fontWeight: 700,
-                        }}
-                      >
-                        {story.title[lang]}
-                      </h3>
-                      <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}>
-                        {story.deck[lang]}
-                      </p>
-                      <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
-                        <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
-                        {' · '}
-                        {story.date[lang]}
-                      </p>
+                      <div className="home-compact-card-body">
+                        <p
+                          style={{
+                            margin: '14px 0 6px',
+                            fontSize: 11,
+                            fontWeight: 600,
+                            letterSpacing: '0.12em',
+                            textTransform: 'uppercase',
+                            color: ACCENT,
+                          }}
+                        >
+                          {meta || story.kicker[lang]}
+                        </p>
+                        <h3
+                          className="story-title"
+                          style={{
+                            margin: 0,
+                            fontFamily: 'var(--font-sans)',
+                            fontSize: 20,
+                            lineHeight: 1.2,
+                            fontWeight: 700,
+                          }}
+                        >
+                          {story.title[lang]}
+                        </h3>
+                        <p
+                          className="home-compact-card-deck"
+                          style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}
+                        >
+                          {story.deck[lang]}
+                        </p>
+                        <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
+                          <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
+                          {' · '}
+                          {story.date[lang]}
+                        </p>
+                      </div>
                     </a>
                   </article>
                 );
