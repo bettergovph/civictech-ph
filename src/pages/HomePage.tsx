@@ -72,16 +72,19 @@ export function HomePage({
   }, []);
 
   const feedStories: CachedArticleItem[] = d1Stories;
-  const leadStory: CachedArticleItem | undefined = feedStories[0];
-  const topStories = feedStories.slice(1, 6);
+  const articleFeed = feedStories.filter(
+    (s) => s.category !== 'videos' && s.category !== 'events'
+  );
+  const leadStory: CachedArticleItem | undefined = articleFeed[0];
+  const topStories = articleFeed.slice(1, 6);
   const topSlugs = new Set(
     [leadStory?.slug, ...topStories.map((s) => s.slug)].filter(Boolean) as string[]
   );
-  const latestStories = feedStories
-    .filter((s) => !topSlugs.has(s.slug) && s.category !== 'videos' && s.category !== 'events')
+  const latestStories = articleFeed
+    .filter((s) => !topSlugs.has(s.slug))
     .slice(0, 4);
   const longReadStory: CachedArticleItem | undefined =
-    feedStories.find((s) => s.isLongRead) ?? leadStory;
+    articleFeed.find((s) => s.isLongRead) ?? leadStory;
   const allVideoStories = feedStories.filter((s) => s.category === 'videos');
   const allEventStories = feedStories.filter((s) => s.category === 'events');
   const videoStories = allVideoStories.slice(0, 3);
