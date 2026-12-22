@@ -164,9 +164,20 @@ export function HomePage({
     articleFeed.find((s) => s.isLongRead) ?? leadStory;
   const allVideoStories = feedStories.filter((s) => s.category === 'videos');
   const allEventStories = feedStories.filter((s) => s.category === 'events');
-  const videoStories = allVideoStories.slice(0, 6);
+  const featuredVideoStories = allVideoStories
+    .filter((s) => (s.videoType || 'featured') === 'featured')
+    .slice(0, 3);
+  const explainerVideoStories = allVideoStories
+    .filter((s) => s.videoType === 'explainer')
+    .slice(0, 3);
+  const shownVideoSlugs = new Set([
+    ...featuredVideoStories.map((s) => s.slug),
+    ...explainerVideoStories.map((s) => s.slug),
+  ]);
   const eventStories = allEventStories.slice(0, 3);
-  const moreVideoStories = allVideoStories.slice(6, 10);
+  const moreVideoStories = allVideoStories
+    .filter((s) => !shownVideoSlugs.has(s.slug))
+    .slice(0, 4);
   const moreEventStories = allEventStories.slice(3, 6);
   const opinionStories = feedStories.filter((s) => s.category === 'opinion').slice(0, 3);
 
@@ -525,130 +536,151 @@ export function HomePage({
           </div>
         </section>
 
-        {/* Latest Videos */}
-        {videoStories.length > 0 && (
-          <section
-            aria-labelledby="latest-videos"
-            className="home-section"
-            style={{ padding: '32px 0', borderBottom: '1px solid #E5E5E5' }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'baseline',
-                justifyContent: 'space-between',
-                borderBottom: '2px solid #111',
-                paddingBottom: 10,
-                marginBottom: 24,
-              }}
-            >
-              <h2
-                id="latest-videos"
-                style={{
-                  margin: 0,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                }}
+        {/* Featured Videos & Explainer Videos */}
+        {[
+          {
+            id: 'featured-videos',
+            heading: pickLang(
+              { en: 'Featured Videos', fil: 'Mga Tampok na Video', ceb: 'Mga Piniling Bidyo', ilo: 'Dagiti Tampok a Video' },
+              lang
+            ),
+            items: featuredVideoStories,
+          },
+          {
+            id: 'explainer-videos',
+            heading: pickLang(
+              { en: 'Explainer Videos', fil: 'Mga Explainer Video', ceb: 'Mga Explainer Bidyo', ilo: 'Dagiti Explainer Video' },
+              lang
+            ),
+            items: explainerVideoStories,
+          },
+        ].map(
+          (section) =>
+            section.items.length > 0 && (
+              <section
+                key={section.id}
+                aria-labelledby={section.id}
+                className="home-section"
+                style={{ padding: '32px 0', borderBottom: '1px solid #E5E5E5' }}
               >
-                {pickLang({ en: 'Latest Videos', fil: 'Mga Pinakabagong Video', ceb: 'Pinakabag-ong Bidyo', ilo: 'Kabaruanan a Video' }, lang)}
-              </h2>
-              <a
-                href="/category/videos"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenCategory('videos');
-                }}
-                className="section-more-link"
-                style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}
-              >
-                {t.home.viewAll}
-              </a>
-            </div>
-            <div
-              className="home-latest-grid home-media-grid home-videos-grid"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
-                gap: 32,
-              }}
-            >
-              {videoStories.map((story) => (
-                <article key={story.slug} style={{ display: 'flex' }}>
-                  <a
-                    href={`/article/${story.slug}`}
-                    onClick={handleOpenArticle(story.slug)}
-                    className="story-card"
-                    style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    justifyContent: 'space-between',
+                    borderBottom: '2px solid #111',
+                    paddingBottom: 10,
+                    marginBottom: 24,
+                  }}
+                >
+                  <h2
+                    id={section.id}
+                    style={{
+                      margin: 0,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      letterSpacing: '0.12em',
+                      textTransform: 'uppercase',
+                    }}
                   >
-                    <div
-                      className="ph ph--photo home-compact-card-thumb"
-                      style={{ aspectRatio: '16 / 9', position: 'relative' }}
-                    >
-                      <img
-                        src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
-                        alt={story.title[lang]}
-                        loading="lazy"
-                        onError={handleVideoThumbError}
-                      />
-                      <span
-                        className="home-video-badge"
-                        aria-hidden="true"
-                        style={{
-                          position: 'absolute',
-                          left: 10,
-                          bottom: 10,
-                          background: 'rgba(13, 27, 42, 0.9)',
-                          color: '#fff',
-                          fontSize: 10,
-                          fontWeight: 700,
-                          letterSpacing: '0.1em',
-                          padding: '5px 9px',
-                          textTransform: 'uppercase',
-                        }}
-                      >
-                        <VideoWatchBadge
-                          story={story}
-                          fallback={pickLang({ en: 'Watch', fil: 'Panoorin', ceb: 'Tan-awa', ilo: 'Buyaen' }, lang)}
-                        />
-                      </span>
-                    </div>
-                    <div className="home-compact-card-body">
-                      <p
-                        style={{
-                          margin: '14px 0 6px',
-                          fontSize: 11,
-                          fontWeight: 600,
-                          letterSpacing: '0.12em',
-                          textTransform: 'uppercase',
-                          color: ACCENT,
-                        }}
-                      >
-                        {story.kicker[lang]}
-                      </p>
-                      <h3
-                        className="story-title"
-                        style={{
-                          margin: 0,
-                          fontFamily: 'var(--font-sans)',
-                          fontSize: 20,
-                          lineHeight: 1.2,
-                          fontWeight: 700,
-                        }}
-                      >
-                        {story.title[lang]}
-                      </h3>
-                      <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
-                        {story.date[lang]}
-                        <VideoDurationInline story={story} />
-                      </p>
-                    </div>
+                    {section.heading}
+                  </h2>
+                  <a
+                    href="/category/videos"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onOpenCategory('videos');
+                    }}
+                    className="section-more-link"
+                    style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}
+                  >
+                    {t.home.viewAll}
                   </a>
-                </article>
-              ))}
-            </div>
-          </section>
+                </div>
+                <div
+                  className="home-latest-grid home-media-grid home-videos-grid"
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
+                    gap: 32,
+                  }}
+                >
+                  {section.items.map((story) => (
+                    <article key={story.slug} style={{ display: 'flex' }}>
+                      <a
+                        href={`/article/${story.slug}`}
+                        onClick={handleOpenArticle(story.slug)}
+                        className="story-card"
+                        style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
+                      >
+                        <div
+                          className="ph ph--photo home-compact-card-thumb"
+                          style={{ aspectRatio: '16 / 9', position: 'relative' }}
+                        >
+                          <img
+                            src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
+                            alt={story.title[lang]}
+                            loading="lazy"
+                            onError={handleVideoThumbError}
+                          />
+                          <span
+                            className="home-video-badge"
+                            aria-hidden="true"
+                            style={{
+                              position: 'absolute',
+                              left: 10,
+                              bottom: 10,
+                              background: 'rgba(13, 27, 42, 0.9)',
+                              color: '#fff',
+                              fontSize: 10,
+                              fontWeight: 700,
+                              letterSpacing: '0.1em',
+                              padding: '5px 9px',
+                              textTransform: 'uppercase',
+                            }}
+                          >
+                            <VideoWatchBadge
+                              story={story}
+                              fallback={pickLang({ en: 'Watch', fil: 'Panoorin', ceb: 'Tan-awa', ilo: 'Buyaen' }, lang)}
+                            />
+                          </span>
+                        </div>
+                        <div className="home-compact-card-body">
+                          <p
+                            style={{
+                              margin: '14px 0 6px',
+                              fontSize: 11,
+                              fontWeight: 600,
+                              letterSpacing: '0.12em',
+                              textTransform: 'uppercase',
+                              color: ACCENT,
+                            }}
+                          >
+                            {story.kicker[lang]}
+                          </p>
+                          <h3
+                            className="story-title"
+                            style={{
+                              margin: 0,
+                              fontFamily: 'var(--font-sans)',
+                              fontSize: 20,
+                              lineHeight: 1.2,
+                              fontWeight: 700,
+                            }}
+                          >
+                            {story.title[lang]}
+                          </h3>
+                          <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
+                            {story.date[lang]}
+                            <VideoDurationInline story={story} />
+                          </p>
+                        </div>
+                      </a>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            )
         )}
 
         {/* Latest Events */}

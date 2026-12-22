@@ -53,6 +53,10 @@ export function CategoryPage({
     () => readCachedD1Articles() ?? []
   );
   const [visibleCount, setVisibleCount] = useState(12);
+  const [videoFilter, setVideoFilter] = useState<'all' | 'featured' | 'explainer'>(() => {
+    const param = new URLSearchParams(window.location.search).get('type');
+    return param === 'featured' || param === 'explainer' ? param : 'all';
+  });
 
   const randomTools = useMemo(() => {
     const pool = DIRECTORY_ENTRIES.filter((e) => Boolean(e.website));
@@ -65,6 +69,12 @@ export function CategoryPage({
 
   useEffect(() => {
     setVisibleCount(12);
+    if (categorySlug === 'videos') {
+      const param = new URLSearchParams(window.location.search).get('type');
+      setVideoFilter(param === 'featured' || param === 'explainer' ? param : 'all');
+    } else {
+      setVideoFilter('all');
+    }
     fetch('/api/articles')
       .then((r) => (r.ok ? r.json() : null))
       .then((data: { ok?: boolean; articles?: D1ApiArticle[] } | null) => {
@@ -83,7 +93,11 @@ export function CategoryPage({
     ...d1Stories,
     ...ARTICLES.filter((a) => !d1Slugs.has(a.slug)),
   ];
-  const stories = isAll ? allStories : allStories.filter((a) => a.category === category!.slug);
+  const baseStories = isAll ? allStories : allStories.filter((a) => a.category === category!.slug);
+  const stories =
+    !isAll && category?.slug === 'videos' && videoFilter !== 'all'
+      ? baseStories.filter((a) => (a.videoType || 'featured') === videoFilter)
+      : baseStories;
   const visibleStories = stories.slice(0, visibleCount);
   const hasMore = stories.length > visibleCount;
   const moreStories = isAll
@@ -137,7 +151,9 @@ export function CategoryPage({
             textAlign: 'center',
             marginBottom: 32,
             paddingBottom:
-              isAll || ARTICLE_SUBCATEGORIES.includes(categorySlug as CategorySlug) ? 0 : undefined,
+              isAll || categorySlug === 'videos' || ARTICLE_SUBCATEGORIES.includes(categorySlug as CategorySlug)
+                ? 0
+                : undefined,
           }}
         >
           <p
@@ -249,6 +265,69 @@ export function CategoryPage({
                     }}
                   >
                     {cat.label[lang]}
+                  </a>
+                );
+              })}
+            </nav>
+          )}
+          {!isAll && categorySlug === 'videos' && (
+            <nav
+              className="category-subnav"
+              aria-label={pickLang({ en: 'Filter videos', fil: 'Salain ang mga video', ceb: 'Salain ang mga bidyo', ilo: 'Pilien dagiti video' }, lang)}
+              style={{
+                marginTop: 24,
+                borderTop: '1px solid #EAEAEA',
+                borderBottom: '1px solid #EAEAEA',
+                padding: '0 8px',
+                display: 'flex',
+                flexWrap: 'wrap',
+                justifyContent: 'center',
+                gap: '4px 24px',
+              }}
+            >
+              {(
+                [
+                  {
+                    key: 'all',
+                    label: pickLang({ en: 'All', fil: 'Lahat', ceb: 'Tanan', ilo: 'Amin' }, lang),
+                    href: '/category/videos',
+                  },
+                  {
+                    key: 'featured',
+                    label: pickLang({ en: 'Featured', fil: 'Tampok', ceb: 'Pinili', ilo: 'Tampok' }, lang),
+                    href: '/category/videos?type=featured',
+                  },
+                  {
+                    key: 'explainer',
+                    label: pickLang({ en: 'Explainers', fil: 'Explainers', ceb: 'Explainers', ilo: 'Explainers' }, lang),
+                    href: '/category/videos?type=explainer',
+                  },
+                ] as const
+              ).map((tab) => {
+                const active = videoFilter === tab.key;
+                return (
+                  <a
+                    key={tab.key}
+                    href={tab.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setVideoFilter(tab.key);
+                      setVisibleCount(12);
+                      window.history.replaceState(null, '', tab.href);
+                    }}
+                    aria-current={active ? 'page' : undefined}
+                    style={{
+                      padding: '12px 2px',
+                      fontSize: 12,
+                      fontWeight: active ? 700 : 600,
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      color: active ? ACCENT : '#333',
+                      borderBottom: active ? `2px solid ${ACCENT}` : '2px solid transparent',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {tab.label}
                   </a>
                 );
               })}
