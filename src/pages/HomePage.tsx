@@ -82,14 +82,14 @@ export function HomePage({
   );
   const latestStories = articleFeed
     .filter((s) => !topSlugs.has(s.slug))
-    .slice(0, 4);
+    .slice(0, 8);
   const longReadStory: CachedArticleItem | undefined =
     articleFeed.find((s) => s.isLongRead) ?? leadStory;
   const allVideoStories = feedStories.filter((s) => s.category === 'videos');
   const allEventStories = feedStories.filter((s) => s.category === 'events');
-  const videoStories = allVideoStories.slice(0, 3);
+  const videoStories = allVideoStories.slice(0, 6);
   const eventStories = allEventStories.slice(0, 3);
-  const moreVideoStories = allVideoStories.slice(3, 7);
+  const moreVideoStories = allVideoStories.slice(6, 10);
   const moreEventStories = allEventStories.slice(3, 6);
   const opinionStories = feedStories.filter((s) => s.category === 'opinion').slice(0, 3);
 
@@ -439,9 +439,6 @@ export function HomePage({
                   >
                     {story.title[lang]}
                   </h3>
-                  <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}>
-                    {story.deck[lang]}
-                  </p>
                   <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
                     <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
                     {' · '}
@@ -498,7 +495,7 @@ export function HomePage({
               className="home-latest-grid home-media-grid"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
                 gap: 32,
               }}
             >
@@ -562,9 +559,6 @@ export function HomePage({
                     >
                       {story.title[lang]}
                     </h3>
-                    <p style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}>
-                      {story.deck[lang]}
-                    </p>
                     <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
                       <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
                       {' · '}
@@ -622,7 +616,7 @@ export function HomePage({
               className="home-latest-grid home-media-grid"
               style={{
                 display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
                 gap: 32,
               }}
             >
