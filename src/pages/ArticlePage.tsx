@@ -1055,7 +1055,7 @@ export function ArticlePage({
                             </span>
                             <span className="ph ph--photo article-latest-thumb">
                               <img
-                                src={resolveArticleImage(story.photoUrl, story.slug)}
+                                src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                                 alt=""
                                 loading="lazy"
                                 onError={handleVideoThumbError}
@@ -1132,7 +1132,7 @@ export function ArticlePage({
               >
                 <div className="ph ph--photo" style={{ aspectRatio: '16 / 9' }}>
                   <img
-                    src={resolveArticleImage(story.photoUrl, story.slug)}
+                    src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                     alt={story.photoLabel[lang]}
                     loading="lazy"
                     onError={handleVideoThumbError}

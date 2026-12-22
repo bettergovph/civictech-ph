@@ -29,6 +29,83 @@ import type { InfoPageSlug } from '../data/infoPages';
 
 const ACCENT = '#0A44BD';
 
+const probedVideoDurationCache = new Map<string, string>();
+
+function formatDurationSeconds(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '';
+  const total = Math.round(seconds);
+  const hrs = Math.floor(total / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  if (hrs > 0) return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  return `${mins}:${String(secs).padStart(2, '0')}`;
+}
+
+function isDirectVideoSrc(url?: string): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  return /^\/media\/videos\//i.test(trimmed) || /\.(mp4|webm|mov|ogg)(\?|$)/i.test(trimmed);
+}
+
+function useVideoDuration(story: CachedArticleItem): string {
+  const saved = (story.videoDuration || '').trim();
+  const src = (story.photoUrl || '').trim();
+  const [detected, setDetected] = useState<string>(() =>
+    saved || (src ? probedVideoDurationCache.get(src) || '' : '')
+  );
+
+  useEffect(() => {
+    if (saved) {
+      setDetected(saved);
+      return;
+    }
+    if (!src || !isDirectVideoSrc(src)) return;
+    const cached = probedVideoDurationCache.get(src);
+    if (cached !== undefined) {
+      setDetected(cached);
+      return;
+    }
+    let cancelled = false;
+    const video = document.createElement('video');
+    video.preload = 'metadata';
+    video.muted = true;
+    const cleanup = () => {
+      video.onloadedmetadata = null;
+      video.onerror = null;
+      video.removeAttribute('src');
+      video.load();
+    };
+    video.onloadedmetadata = () => {
+      const formatted = formatDurationSeconds(video.duration);
+      probedVideoDurationCache.set(src, formatted);
+      if (!cancelled && formatted) setDetected(formatted);
+      cleanup();
+    };
+    video.onerror = () => {
+      probedVideoDurationCache.set(src, '');
+      cleanup();
+    };
+    video.src = src;
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
+  }, [saved, src]);
+
+  return saved || detected;
+}
+
+function VideoDurationInline({ story }: { story: CachedArticleItem }) {
+  const duration = useVideoDuration(story);
+  if (!duration) return null;
+  return <> · {duration}</>;
+}
+
+function VideoWatchBadge({ story, fallback }: { story: CachedArticleItem; fallback: string }) {
+  const duration = useVideoDuration(story);
+  return <>▶ {duration || fallback}</>;
+}
+
 interface HomePageProps {
   lang: Lang;
   onLangChange: (lang: Lang) => void;
@@ -274,9 +351,7 @@ export function HomePage({
                   {leadStory.deck[lang]}
                 </p>
                 <p style={{ margin: '16px 0 0', fontSize: 13, color: '#555' }}>
-                  {t.home.byWord}{' '}
-                  <span style={{ color: '#111', fontWeight: 600 }}>{leadStory.author[lang]}</span>{' '}
-                  &nbsp;·&nbsp; {leadStory.readTime[lang]}
+                  {leadStory.date[lang]} · {leadStory.readTime[lang]}
                 </p>
               </>
             )}
@@ -441,9 +516,7 @@ export function HomePage({
                       {story.title[lang]}
                     </h3>
                     <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
-                      <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
-                      {' · '}
-                      {story.date[lang]}
+                      {story.date[lang]} · {story.readTime[lang]}
                     </p>
                   </div>
                 </a>
@@ -535,7 +608,10 @@ export function HomePage({
                           textTransform: 'uppercase',
                         }}
                       >
-                        ▶ {pickLang({ en: 'Watch', fil: 'Panoorin', ceb: 'Tan-awa', ilo: 'Buyaen' }, lang)}
+                        <VideoWatchBadge
+                          story={story}
+                          fallback={pickLang({ en: 'Watch', fil: 'Panoorin', ceb: 'Tan-awa', ilo: 'Buyaen' }, lang)}
+                        />
                       </span>
                     </div>
                     <div className="home-compact-card-body">
@@ -564,9 +640,8 @@ export function HomePage({
                         {story.title[lang]}
                       </h3>
                       <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
-                        <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
-                        {' · '}
                         {story.date[lang]}
+                        <VideoDurationInline story={story} />
                       </p>
                     </div>
                   </a>
@@ -675,9 +750,7 @@ export function HomePage({
                           {story.deck[lang]}
                         </p>
                         <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
-                          <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
-                          {' · '}
-                          {story.date[lang]}
+                          {story.date[lang]} · {story.readTime[lang]}
                         </p>
                       </div>
                     </a>
@@ -747,9 +820,7 @@ export function HomePage({
               {longReadStory.deck[lang]}
             </p>
             <p style={{ margin: '16px 0 0', fontSize: 13, color: '#9FB1C8' }}>
-              {t.home.byWord}{' '}
-              <span style={{ color: '#fff', fontWeight: 600 }}>{longReadStory.author[lang]}</span>{' '}
-              &nbsp;·&nbsp; {longReadStory.readTime[lang]}
+              {longReadStory.date[lang]} · {longReadStory.readTime[lang]}
             </p>
           </div>
         </section>
@@ -836,7 +907,10 @@ export function HomePage({
                             textTransform: 'uppercase',
                           }}
                         >
-                          ▶ {pickLang({ en: 'Watch', fil: 'Panoorin', ceb: 'Tan-awa', ilo: 'Buyaen' }, lang)}
+                          <VideoWatchBadge
+                            story={story}
+                            fallback={pickLang({ en: 'Watch', fil: 'Panoorin', ceb: 'Tan-awa', ilo: 'Buyaen' }, lang)}
+                          />
                         </span>
                       </div>
                       <p
@@ -853,6 +927,7 @@ export function HomePage({
                         <span style={{ color: '#666', fontWeight: 500, letterSpacing: '0.02em' }}>
                           {' · '}
                           {story.date[lang]}
+                          <VideoDurationInline story={story} />
                         </span>
                       </p>
                       <h3
@@ -1050,8 +1125,8 @@ export function HomePage({
                         flexWrap: 'wrap',
                       }}
                     >
-                      <span style={{ fontSize: 13, fontWeight: 600, color: '#333' }}>
-                        {story.author[lang]}
+                      <span style={{ fontSize: 12, color: '#666' }}>
+                        {story.date[lang]}
                       </span>
                       <span style={{ fontSize: 12, color: '#666' }}>
                         {story.readTime[lang]}
