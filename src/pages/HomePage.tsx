@@ -393,7 +393,7 @@ export function HomePage({
             </a>
           </div>
           <div
-            className="home-latest-grid"
+            className="home-latest-grid home-top-stories-grid"
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
@@ -408,42 +408,44 @@ export function HomePage({
                   className="story-card"
                   style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
                 >
-                  <div className="ph ph--photo" style={{ aspectRatio: '3 / 2' }}>
+                  <div className="ph ph--photo home-compact-card-thumb" style={{ aspectRatio: '3 / 2' }}>
                     <img
                       src={resolveArticleImage(story.photoUrl, story.slug, story.videoPoster)}
                       alt={story.title[lang]}
                       loading="lazy"
                     />
                   </div>
-                  <p
-                    style={{
-                      margin: '14px 0 6px',
-                      fontSize: 11,
-                      fontWeight: 600,
-                      letterSpacing: '0.12em',
-                      textTransform: 'uppercase',
-                      color: ACCENT,
-                    }}
-                  >
-                    {getCategoryBySlug(story.category)?.label[lang] ?? story.kicker[lang]}
-                  </p>
-                  <h3
-                    className="story-title"
-                    style={{
-                      margin: 0,
-                      fontFamily: 'var(--font-sans)',
-                      fontSize: 20,
-                      lineHeight: 1.2,
-                      fontWeight: 700,
-                    }}
-                  >
-                    {story.title[lang]}
-                  </h3>
-                  <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
-                    <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
-                    {' · '}
-                    {story.date[lang]}
-                  </p>
+                  <div className="home-compact-card-body">
+                    <p
+                      style={{
+                        margin: '14px 0 6px',
+                        fontSize: 11,
+                        fontWeight: 600,
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        color: ACCENT,
+                      }}
+                    >
+                      {getCategoryBySlug(story.category)?.label[lang] ?? story.kicker[lang]}
+                    </p>
+                    <h3
+                      className="story-title"
+                      style={{
+                        margin: 0,
+                        fontFamily: 'var(--font-sans)',
+                        fontSize: 20,
+                        lineHeight: 1.2,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {story.title[lang]}
+                    </h3>
+                    <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
+                      <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
+                      {' · '}
+                      {story.date[lang]}
+                    </p>
+                  </div>
                 </a>
               </article>
             ))}
@@ -492,7 +494,7 @@ export function HomePage({
               </a>
             </div>
             <div
-              className="home-latest-grid home-media-grid"
+              className="home-latest-grid home-media-grid home-videos-grid"
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 340px), 1fr))',
@@ -508,7 +510,7 @@ export function HomePage({
                     style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
                   >
                     <div
-                      className="ph ph--photo"
+                      className="ph ph--photo home-compact-card-thumb"
                       style={{ aspectRatio: '16 / 9', position: 'relative' }}
                     >
                       <img
@@ -518,6 +520,7 @@ export function HomePage({
                         onError={handleVideoThumbError}
                       />
                       <span
+                        className="home-video-badge"
                         aria-hidden="true"
                         style={{
                           position: 'absolute',
@@ -535,35 +538,37 @@ export function HomePage({
                         ▶ {pickLang({ en: 'Watch', fil: 'Panoorin', ceb: 'Tan-awa', ilo: 'Buyaen' }, lang)}
                       </span>
                     </div>
-                    <p
-                      style={{
-                        margin: '14px 0 6px',
-                        fontSize: 11,
-                        fontWeight: 600,
-                        letterSpacing: '0.12em',
-                        textTransform: 'uppercase',
-                        color: ACCENT,
-                      }}
-                    >
-                      {story.kicker[lang]}
-                    </p>
-                    <h3
-                      className="story-title"
-                      style={{
-                        margin: 0,
-                        fontFamily: 'var(--font-sans)',
-                        fontSize: 20,
-                        lineHeight: 1.2,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {story.title[lang]}
-                    </h3>
-                    <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
-                      <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
-                      {' · '}
-                      {story.date[lang]}
-                    </p>
+                    <div className="home-compact-card-body">
+                      <p
+                        style={{
+                          margin: '14px 0 6px',
+                          fontSize: 11,
+                          fontWeight: 600,
+                          letterSpacing: '0.12em',
+                          textTransform: 'uppercase',
+                          color: ACCENT,
+                        }}
+                      >
+                        {story.kicker[lang]}
+                      </p>
+                      <h3
+                        className="story-title"
+                        style={{
+                          margin: 0,
+                          fontFamily: 'var(--font-sans)',
+                          fontSize: 20,
+                          lineHeight: 1.2,
+                          fontWeight: 700,
+                        }}
+                      >
+                        {story.title[lang]}
+                      </h3>
+                      <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
+                        <span style={{ fontWeight: 600, color: '#222' }}>{story.author[lang]}</span>
+                        {' · '}
+                        {story.date[lang]}
+                      </p>
+                    </div>
                   </a>
                 </article>
               ))}
