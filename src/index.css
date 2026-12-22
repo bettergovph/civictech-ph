@@ -292,6 +292,89 @@ a:hover .ph--photo img {
   margin-bottom: 8px;
 }
 
+.rich-list-circle {
+  list-style-type: circle;
+}
+
+.rich-list-square {
+  list-style-type: square;
+}
+
+.rich-list-dash {
+  list-style-type: none;
+  padding-left: 22px;
+}
+
+.rich-list-dash > li,
+li.rich-list-dash {
+  position: relative;
+  list-style-type: none;
+}
+
+.rich-list-dash > li::before,
+li.rich-list-dash::before {
+  content: '–';
+  position: absolute;
+  left: -15px;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.rich-list-checklist {
+  list-style-type: none;
+  padding-left: 26px;
+}
+
+.rich-list-checklist > li {
+  position: relative;
+}
+
+.rich-list-checkbox {
+  position: absolute;
+  left: -24px;
+  top: 4px;
+  width: 15px;
+  height: 15px;
+  border: 1.5px solid #9aa3b2;
+  border-radius: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  background: #fff;
+  color: #fff;
+}
+
+.rich-list-checkbox.is-checked {
+  background: var(--accent, #1a4fd6);
+  border-color: var(--accent, #1a4fd6);
+}
+
+.rich-list-lower-alpha {
+  list-style-type: lower-alpha;
+}
+
+.rich-list-upper-alpha {
+  list-style-type: upper-alpha;
+}
+
+.rich-list-lower-roman {
+  list-style-type: lower-roman;
+}
+
+.rich-list-upper-roman {
+  list-style-type: upper-roman;
+}
+
+.rich-highlight {
+  background: #fef08a;
+  color: inherit;
+  padding: 1px 4px;
+  border-radius: 2px;
+}
+
 /* Utility bar (Homepage) */
 .utility-bar-inner {
   max-width: 1380px;
