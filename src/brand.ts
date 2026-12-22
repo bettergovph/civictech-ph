@@ -37,11 +37,13 @@ export const BRAND = {
   logoOnDark,
 } as const;
 
-/** BetterGov.ph social profiles, in the order the footer shows them. */
+/** CivicTech Journal social profiles, in the order the footer shows them. */
 export const SOCIAL_LINKS = [
-  { id: 'linkedin', label: 'LinkedIn', url: 'https://www.linkedin.com/company/bettergovph/' },
-  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/bettergovph' },
-  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/bettergovph' },
+  { id: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/civictechjournal/' },
+  { id: 'tiktok', label: 'TikTok', url: 'https://www.tiktok.com/@civictechjournal' },
+  { id: 'youtube', label: 'YouTube', url: 'https://www.youtube.com/@CivictechJournal' },
+  { id: 'facebook', label: 'Facebook', url: 'https://www.facebook.com/profile.php?id=61597893811571' },
+  { id: 'twitter', label: 'X (Twitter)', url: 'https://x.com/civictechph' },
 ] as const;
 
 export type SocialId = (typeof SOCIAL_LINKS)[number]['id'];

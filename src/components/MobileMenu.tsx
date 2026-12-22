@@ -6,7 +6,8 @@ import {
   getCategoryBySlug,
   type CategorySlug,
 } from '../data/articles';
-import { BRAND, logoWidthFor } from '../brand';
+import { BRAND, SOCIAL_LINKS, logoWidthFor } from '../brand';
+import { SocialIcon } from './SocialIcon';
 import { LANG_OPTIONS, TRANSLATIONS, pickLang, type Lang } from '../data/i18n';
 import { useDialogFocus } from '../lib/useDialogFocus';
 
@@ -155,12 +156,14 @@ export function MobileMenu({
               zIndex: 1001,
               width: 300,
               maxWidth: '85vw',
-              height: '100%',
+              height: '100dvh',
+              maxHeight: '100%',
               background: '#fff',
               borderRight: '1px solid #E5E5E5',
               boxShadow: '4px 0 24px rgba(0, 0, 0, 0.12)',
               overflowY: 'auto',
-              padding: '12px 20px 32px',
+              WebkitOverflowScrolling: 'touch',
+              padding: '12px 20px calc(32px + env(safe-area-inset-bottom, 0px))',
               boxSizing: 'border-box',
               display: 'flex',
               flexDirection: 'column',
@@ -175,12 +178,13 @@ export function MobileMenu({
                 justifyContent: 'space-between',
                 paddingBottom: 12,
                 borderBottom: '1px solid #E5E5E5',
+                flexShrink: 0,
               }}
             >
               <a
                 href="/"
                 onClick={handleHome}
-                style={{ display: 'inline-flex', alignItems: 'center' }}
+                style={{ display: 'inline-flex', alignItems: 'center', maxWidth: 'calc(100% - 44px)' }}
               >
                 <img
                   src={BRAND.logoOnLight}
@@ -222,6 +226,7 @@ export function MobileMenu({
                 gap: 10,
                 paddingBottom: 16,
                 borderBottom: '1px solid #E5E5E5',
+                flexShrink: 0,
               }}
             >
               {onOpenSearch && (
@@ -398,7 +403,10 @@ export function MobileMenu({
             </div>
 
             {/* Article categories */}
-            <nav aria-label={pickLang({ en: 'Categories', fil: 'Mga Kategorya', ceb: 'Mga Kategorya', ilo: 'Dagiti Kategoria' }, lang)}>
+            <nav
+              aria-label={pickLang({ en: 'Categories', fil: 'Mga Kategorya', ceb: 'Mga Kategorya', ilo: 'Dagiti Kategoria' }, lang)}
+              style={{ flexShrink: 0 }}
+            >
               <p
                 style={{
                   margin: '0 0 6px',
@@ -490,7 +498,7 @@ export function MobileMenu({
             {onOpenCivicTools && (
               <nav
                 aria-label={pickLang({ en: 'Directory', fil: 'Direktoryo', ceb: 'Direktoryo', ilo: 'Direktorio' }, lang)}
-                style={{ marginTop: 12 }}
+                style={{ marginTop: 12, flexShrink: 0 }}
               >
                 <p
                   style={{
@@ -549,6 +557,68 @@ export function MobileMenu({
                 </div>
               </nav>
             )}
+
+            <div
+              style={{
+                marginTop: 4,
+                paddingTop: 16,
+                borderTop: '1px solid #E5E5E5',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                gap: 10,
+                flexShrink: 0,
+              }}
+            >
+              <span
+                style={{
+                  fontSize: 11,
+                  fontWeight: 700,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  color: '#555',
+                }}
+              >
+                {t.footer.social}
+              </span>
+              <ul
+                style={{
+                  listStyle: 'none',
+                  margin: 0,
+                  padding: 0,
+                  display: 'flex',
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                  gap: 8,
+                }}
+                aria-label={t.footer.social}
+              >
+                {SOCIAL_LINKS.map(({ id, label, url }) => (
+                  <li key={id}>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${BRAND.name} ${t.footer.socialOn} ${label}`}
+                      title={label}
+                      style={{
+                        width: 36,
+                        height: 36,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        border: '1px solid #D4D8E0',
+                        borderRadius: '50%',
+                        color: '#222',
+                        background: '#fff',
+                      }}
+                    >
+                      <SocialIcon id={id} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>,
           document.body
