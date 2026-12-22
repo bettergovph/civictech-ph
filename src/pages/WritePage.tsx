@@ -41,6 +41,7 @@ interface D1ArticleRow {
   video_aspect?: string;
   video_poster?: string;
   video_duration?: string;
+  video_type?: string;
   status: ArticleStatus;
   is_featured?: number;
   is_long_read?: number;
@@ -112,6 +113,7 @@ function WriteStudio({
   const [videoAspect, setVideoAspect] = useState<'' | '16:9' | '9:16'>('');
   const [videoPoster, setVideoPoster] = useState('');
   const [videoDuration, setVideoDuration] = useState('');
+  const [videoType, setVideoType] = useState<'featured' | 'explainer'>('featured');
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingPoster, setUploadingPoster] = useState(false);
   const [watermarkUploads, setWatermarkUploads] = useState(true);
@@ -581,6 +583,7 @@ function WriteStudio({
     setVideoAspect('');
     setVideoPoster('');
     setVideoDuration('');
+    setVideoType('featured');
     setStatus(canReview ? 'published' : 'pending_review');
     setReviewNote('');
     setActiveReviewNote(null);
@@ -632,6 +635,7 @@ function WriteStudio({
     setVideoAspect(art.video_aspect === '9:16' || art.video_aspect === '16:9' ? art.video_aspect : '');
     setVideoPoster(art.video_poster || '');
     setVideoDuration(art.video_duration || '');
+    setVideoType(art.video_type === 'explainer' ? 'explainer' : 'featured');
     // Writers editing a published article must go through re-approval.
     setStatus(!canReview && art.status === 'published' ? 'pending_review' : art.status);
     setReviewNote(art.review_note || '');
@@ -740,6 +744,7 @@ function WriteStudio({
           videoAspect: category === 'videos' ? videoAspect : '',
           videoPoster: category === 'videos' ? videoPoster : '',
           videoDuration: category === 'videos' ? videoDuration : '',
+          videoType: category === 'videos' ? videoType : '',
           status,
           ...(canReview && editingSlug && status === 'draft' ? { reviewNote } : {}),
           isFeatured: canReview ? isFeatured : false,
@@ -1576,6 +1581,16 @@ function WriteStudio({
                   aria-label={isEn ? 'Video duration' : 'Haba ng video'}
                   style={{ ...inputStyle, width: 130, flex: 'none' }}
                 />
+                <select
+                  id="write-video-type"
+                  value={videoType}
+                  onChange={(e) => setVideoType(e.target.value === 'explainer' ? 'explainer' : 'featured')}
+                  aria-label={isEn ? 'Video type' : 'Uri ng video'}
+                  style={{ ...inputStyle, width: 140, flex: 'none' }}
+                >
+                  <option value="featured">{isEn ? 'Featured' : 'Featured'}</option>
+                  <option value="explainer">{isEn ? 'Explainer' : 'Explainer'}</option>
+                </select>
                 <input
                   ref={posterInputRef}
                   type="file"

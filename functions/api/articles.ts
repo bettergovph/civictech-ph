@@ -110,6 +110,7 @@ export async function ensureReviewColumns(db: D1Database) {
     "ALTER TABLE articles ADD COLUMN video_aspect TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN video_poster TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN video_duration TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE articles ADD COLUMN video_type TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN translations_json TEXT NOT NULL DEFAULT ''",
   ]) {
     try {
@@ -197,7 +198,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
   if (slug) {
     await ensureReviewColumns(env.DB);
     const selectSingleSql = `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-              body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, status, is_featured, is_long_read,
+              body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, video_type, status, is_featured, is_long_read,
               event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
        FROM articles
        WHERE slug = ?`;
@@ -244,7 +245,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
     const stmt = canReviewQueue(user.role)
       ? env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                  body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, status, is_featured, is_long_read,
+                  body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, video_type, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
                   (SELECT COUNT(*) FROM article_comments c
                    WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
@@ -255,7 +256,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
         )
       : env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                  body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, status, is_featured, is_long_read,
+                  body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, video_type, status, is_featured, is_long_read,
                   event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
                   (SELECT COUNT(*) FROM article_comments c
                    WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
@@ -280,7 +281,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
   const stmt = category
     ? env.DB.prepare(
         `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, status, is_featured, is_long_read,
+                body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, video_type, status, is_featured, is_long_read,
                 event_date, event_location, event_url, created_at
          FROM articles
          WHERE status = 'published' AND category = ?
@@ -289,7 +290,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
       ).bind(category)
     : env.DB.prepare(
         `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
-                body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, status, is_featured, is_long_read,
+                body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, video_type, status, is_featured, is_long_read,
                 event_date, event_location, event_url, created_at
          FROM articles
          WHERE status = 'published'
@@ -338,6 +339,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
     videoAspect?: string;
     videoPoster?: string;
     videoDuration?: string;
+    videoType?: string;
     status?: 'published' | 'draft';
   };
   try {
@@ -391,6 +393,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
   const videoAspect = body.videoAspect === '9:16' || body.videoAspect === '16:9' ? body.videoAspect : '';
   const videoPoster = String(body.videoPoster || '').trim().slice(0, 500);
   const videoDuration = String(body.videoDuration || '').trim().slice(0, 32);
+  const videoType = body.videoType === 'explainer' ? 'explainer' : category === 'videos' ? 'featured' : '';
   const statusCheck = resolveWritableStatus(body.status, user.role);
   if (!statusCheck.ok) {
     return json({ ok: false, error: statusCheck.error }, 403);
@@ -435,9 +438,9 @@ export async function onRequestPost({ request, env }: PagesContext) {
     await env.DB.prepare(
       `INSERT INTO articles (
          slug, category, kicker_en, kicker_fil, title_en, title_fil,
-         deck_en, deck_fil, body_en, body_fil, translations_json, author_name, author_email, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, status,
+         deck_en, deck_fil, body_en, body_fil, translations_json, author_name, author_email, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, video_type, status,
          is_featured, is_long_read, event_date, event_location, event_url
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         slug,
@@ -459,6 +462,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
         videoAspect,
         videoPoster,
         videoDuration,
+        videoType,
         status,
         isFeatured ? 1 : 0,
         isLongRead ? 1 : 0,
@@ -501,6 +505,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     videoAspect?: string;
     videoPoster?: string;
     videoDuration?: string;
+    videoType?: string;
     status?: ArticleStatus;
     reviewAction?: 'approve' | 'mark_ready' | 'request_changes';
     reviewNote?: string;
@@ -637,6 +642,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   const videoAspect = body.videoAspect === '9:16' || body.videoAspect === '16:9' ? body.videoAspect : '';
   const videoPoster = String(body.videoPoster || '').trim().slice(0, 500);
   const videoDuration = String(body.videoDuration || '').trim().slice(0, 32);
+  const videoType = body.videoType === 'explainer' ? 'explainer' : category === 'videos' ? 'featured' : '';
   const statusCheck = resolveWritableStatus(body.status, user.role);
   if (!statusCheck.ok) {
     return json({ ok: false, error: statusCheck.error }, 403);
@@ -727,7 +733,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     `UPDATE articles
      SET slug = ?, category = ?, kicker_en = ?, kicker_fil = ?, title_en = ?, title_fil = ?,
          deck_en = ?, deck_fil = ?, body_en = ?, body_fil = ?, translations_json = ?, photo_url = ?, photo_caption = ?,
-         video_aspect = ?, video_poster = ?, video_duration = ?,
+         video_aspect = ?, video_poster = ?, video_duration = ?, video_type = ?,
          status = ?, is_featured = ?, is_long_read = ?,
          event_date = ?, event_location = ?, event_url = ?,
          review_note = COALESCE(?, review_note),
@@ -755,6 +761,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
       videoAspect,
       videoPoster,
       videoDuration,
+      videoType,
       status,
       isFeatured ? 1 : 0,
       isLongRead ? 1 : 0,
