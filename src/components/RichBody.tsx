@@ -355,10 +355,10 @@ function renderLinkNode(key: number, href: string, label: string, breakWord = fa
   );
 }
 
-/** Parse inline Markdown (**bold**, *italic*, `code`, [label](url)), {{link:url|label}}, {{email:addr|label}}, bare URLs, and email addresses into React nodes without HTML injection. */
+/** Parse inline Markdown (**bold**, *italic*, <u>underline</u>, ~~strikethrough~~, ==highlight==, `code`, [label](url)), {{link:url|label}}, {{email:addr|label}}, bare URLs, and email addresses into React nodes without HTML injection. */
 function renderInline(text: string): ReactNode[] {
   const nodes: ReactNode[] = [];
-  const pattern = /(\{\{link:([^|}]+?)(?:\|([^}]+))?\}\}|\{\{email:([^|}]+?)(?:\|([^}]+))?\}\}|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*|`([^`]+)`|(https?:\/\/[^\s<]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}))/g;
+  const pattern = /(\{\{link:([^|}]+?)(?:\|([^}]+))?\}\}|\{\{email:([^|}]+?)(?:\|([^}]+))?\}\}|\[([^\]]+)\]\(([^)]+)\)|\*\*([^*]+)\*\*|\*([^*]+)\*|<u>([^<]+)<\/u>|~~([^~]+)~~|==([^=]+)==|`([^`]+)`|(https?:\/\/[^\s<]+)|([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}))/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let key = 0;
@@ -390,6 +390,16 @@ function renderInline(text: string): ReactNode[] {
     } else if (match[9] !== undefined) {
       nodes.push(<em key={key++}>{match[9]}</em>);
     } else if (match[10] !== undefined) {
+      nodes.push(<u key={key++}>{match[10]}</u>);
+    } else if (match[11] !== undefined) {
+      nodes.push(<del key={key++}>{match[11]}</del>);
+    } else if (match[12] !== undefined) {
+      nodes.push(
+        <mark key={key++} className="rich-highlight">
+          {match[12]}
+        </mark>
+      );
+    } else if (match[13] !== undefined) {
       nodes.push(
         <code
           key={key++}
@@ -400,11 +410,11 @@ function renderInline(text: string): ReactNode[] {
             padding: '2px 5px',
           }}
         >
-          {match[10]}
+          {match[13]}
         </code>
       );
-    } else if (match[11] !== undefined) {
-      const rawUrl = match[11];
+    } else if (match[14] !== undefined) {
+      const rawUrl = match[14];
       const trailingMatch = rawUrl.match(/[.,;:!?)\]}]+$/);
       const trailing = trailingMatch ? trailingMatch[0] : '';
       const href = trailing ? rawUrl.slice(0, -trailing.length) : rawUrl;
@@ -414,8 +424,8 @@ function renderInline(text: string): ReactNode[] {
       } else {
         nodes.push(rawUrl);
       }
-    } else if (match[12] !== undefined) {
-      const email = match[12];
+    } else if (match[15] !== undefined) {
+      const email = match[15];
       nodes.push(renderLinkNode(key++, `mailto:${email}`, email, true));
     }
 
@@ -611,23 +621,87 @@ export function RichBody({ blocks, dropCap = false }: RichBodyProps) {
           );
         }
 
-        // Unordered list (- ... or * ...)
-        if (lines.every((l) => /^[-*]\s+/.test(l.trim()))) {
+        // Checklist (- [ ] ... or - [x] ...)
+        if (lines.every((l) => /^[-*]\s+\[[ xX]\]\s+/.test(l.trim()))) {
           return (
-            <ul key={idx} className="rich-list">
-              {lines.map((l, liIdx) => (
-                <li key={liIdx}>{renderInline(l.trim().replace(/^[-*]\s+/, ''))}</li>
-              ))}
+            <ul key={idx} className="rich-list rich-list-checklist">
+              {lines.map((l, liIdx) => {
+                const m = l.trim().match(/^[-*]\s+\[([ xX])\]\s+(.*)$/);
+                const checked = m ? m[1].toLowerCase() === 'x' : false;
+                const itemText = m ? m[2] : l.trim();
+                return (
+                  <li key={liIdx}>
+                    <span
+                      className={`rich-list-checkbox${checked ? ' is-checked' : ''}`}
+                      aria-label={checked ? 'Checked' : 'Unchecked'}
+                    >
+                      {checked ? '✓' : ''}
+                    </span>
+                    <span>{renderInline(itemText)}</span>
+                  </li>
+                );
+              })}
             </ul>
           );
         }
 
-        // Ordered list (1. ...)
-        if (lines.every((l) => /^\d+\.\s+/.test(l.trim()))) {
+        // Unordered list (-, *, •, ○, ■, –)
+        const bulletClassFor = (marker: string): string => {
+          if (marker === '○' || marker === '◦') return 'rich-list-circle';
+          if (marker === '■' || marker === '▪') return 'rich-list-square';
+          if (marker === '–' || marker === '—') return 'rich-list-dash';
+          return '';
+        };
+        if (lines.every((l) => /^[-*•○◦■▪–—]\s+/.test(l.trim()))) {
+          const firstMarker = lines[0].trim().charAt(0);
+          const listVariant = bulletClassFor(firstMarker);
           return (
-            <ol key={idx} className="rich-list">
+            <ul key={idx} className={`rich-list${listVariant ? ` ${listVariant}` : ''}`}>
+              {lines.map((l, liIdx) => {
+                const trimmed = l.trim();
+                const marker = trimmed.charAt(0);
+                const itemVariant = bulletClassFor(marker);
+                return (
+                  <li
+                    key={liIdx}
+                    className={itemVariant && itemVariant !== listVariant ? itemVariant : undefined}
+                  >
+                    {renderInline(trimmed.replace(/^[-*•○◦■▪–—]\s+/, ''))}
+                  </li>
+                );
+              })}
+            </ul>
+          );
+        }
+
+        // Ordered list (1. / a. / A. / i. / I.)
+        const firstLine = lines[0].trim();
+        const orderedVariant = /^\d+\.\s+/.test(firstLine)
+          ? lines.every((l) => /^\d+\.\s+/.test(l.trim()))
+            ? ''
+            : null
+          : /^(?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\.\s+/.test(firstLine)
+            ? lines.every((l) => /^(?:i|ii|iii|iv|v|vi|vii|viii|ix|x)\.\s+/.test(l.trim()))
+              ? 'rich-list-lower-roman'
+              : null
+            : /^(?:I|II|III|IV|V|VI|VII|VIII|IX|X)\.\s+/.test(firstLine)
+              ? lines.every((l) => /^(?:I|II|III|IV|V|VI|VII|VIII|IX|X)\.\s+/.test(l.trim()))
+                ? 'rich-list-upper-roman'
+                : null
+              : /^[a-z]\.\s+/.test(firstLine)
+                ? lines.every((l) => /^[a-z]\.\s+/.test(l.trim()))
+                  ? 'rich-list-lower-alpha'
+                  : null
+                : /^[A-Z]\.\s+/.test(firstLine)
+                  ? lines.every((l) => /^[A-Z]\.\s+/.test(l.trim()))
+                    ? 'rich-list-upper-alpha'
+                    : null
+                  : null;
+        if (orderedVariant !== null) {
+          return (
+            <ol key={idx} className={`rich-list${orderedVariant ? ` ${orderedVariant}` : ''}`}>
               {lines.map((l, liIdx) => (
-                <li key={liIdx}>{renderInline(l.trim().replace(/^\d+\.\s+/, ''))}</li>
+                <li key={liIdx}>{renderInline(l.trim().replace(/^(?:\d+|[a-zA-Z]+)\.\s+/, ''))}</li>
               ))}
             </ol>
           );

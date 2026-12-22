@@ -149,6 +149,25 @@ function WriteStudio({
   const [archiveStatus, setArchiveStatus] = useState<ArchiveFilter>(initialArchiveFilter);
   const [showFrontPageModal, setShowFrontPageModal] = useState(false);
   const [dataBuilderMode, setDataBuilderMode] = useState<BuilderMode | null>(null);
+  const [showBulletMenu, setShowBulletMenu] = useState(false);
+  const [showNumberedMenu, setShowNumberedMenu] = useState(false);
+  const bulletMenuRef = useRef<HTMLDivElement>(null);
+  const numberedMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!showBulletMenu && !showNumberedMenu) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (bulletMenuRef.current && !bulletMenuRef.current.contains(target)) {
+        setShowBulletMenu(false);
+      }
+      if (numberedMenuRef.current && !numberedMenuRef.current.contains(target)) {
+        setShowNumberedMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showBulletMenu, showNumberedMenu]);
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -1829,10 +1848,200 @@ function WriteStudio({
                   { label: 'H3', action: () => insertFormat('\n\n### ', '', 'Subheading') },
                   { label: 'B', action: () => insertFormat('**', '**', 'bold text'), bold: true },
                   { label: 'I', action: () => insertFormat('*', '*', 'italic text'), italic: true },
+                  { label: 'U', action: () => insertFormat('<u>', '</u>', 'underlined text'), underline: true },
+                  { label: 'S', action: () => insertFormat('~~', '~~', 'strikethrough'), strike: true },
+                  { label: 'Mark', action: () => insertFormat('==', '==', 'highlighted text'), highlight: true },
                   { label: 'Link', action: () => insertFormat('[', '](https://)', 'link text') },
                   { label: 'Quote', action: () => insertFormat('\n\n> ', '', 'Key takeaway or quote') },
-                  { label: '• List', action: () => insertFormat('\n\n- ', '', 'List item') },
-                  { label: '1. List', action: () => insertFormat('\n\n1. ', '', 'List item') },
+                ].map((btn) => (
+                  <button
+                    key={btn.label}
+                    type="button"
+                    onClick={btn.action}
+                    style={{
+                      padding: '4px 9px',
+                      border: '1px solid #D4D8E0',
+                      background: btn.highlight ? '#FEF08A' : '#fff',
+                      color: '#111',
+                      fontSize: 12,
+                      fontWeight: btn.bold ? 700 : 600,
+                      fontStyle: btn.italic ? 'italic' : 'normal',
+                      textDecoration: btn.underline
+                        ? 'underline'
+                        : btn.strike
+                          ? 'line-through'
+                          : 'none',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {btn.label}
+                  </button>
+                ))}
+                <div ref={bulletMenuRef} style={{ position: 'relative', display: 'inline-flex' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowNumberedMenu(false);
+                      setShowBulletMenu((prev) => !prev);
+                    }}
+                    aria-expanded={showBulletMenu}
+                    aria-haspopup="menu"
+                    style={{
+                      padding: '4px 9px',
+                      border: '1px solid #D4D8E0',
+                      background: showBulletMenu ? '#EDF2FF' : '#fff',
+                      color: '#111',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    • List ▾
+                  </button>
+                  {showBulletMenu && (
+                    <div
+                      role="menu"
+                      style={{
+                        position: 'absolute',
+                        top: 'calc(100% + 4px)',
+                        left: 0,
+                        zIndex: 30,
+                        minWidth: 164,
+                        background: '#fff',
+                        border: '1px solid #D4D8E0',
+                        boxShadow: '0 6px 18px rgba(15, 23, 42, 0.1)',
+                        padding: 4,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2,
+                      }}
+                    >
+                      {[
+                        { symbol: '•', label: 'Solid bullet', prefix: '\n\n- ' },
+                        { symbol: '○', label: 'Hollow circle', prefix: '\n\n○ ' },
+                        { symbol: '■', label: 'Square', prefix: '\n\n■ ' },
+                        { symbol: '–', label: 'Dash', prefix: '\n\n– ' },
+                        { symbol: '☑', label: 'Checklist', prefix: '\n\n- [ ] ' },
+                      ].map((opt) => (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setShowBulletMenu(false);
+                            insertFormat(opt.prefix, '', 'List item');
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 8,
+                            width: '100%',
+                            padding: '6px 8px',
+                            border: 'none',
+                            background: 'transparent',
+                            color: '#111',
+                            fontSize: 12,
+                            fontWeight: 500,
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = '#F3F5F9';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'transparent';
+                          }}
+                        >
+                          <span style={{ width: 14, textAlign: 'center', fontWeight: 700 }}>{opt.symbol}</span>
+                          <span>{opt.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div ref={numberedMenuRef} style={{ position: 'relative', display: 'inline-flex' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowBulletMenu(false);
+                      setShowNumberedMenu((prev) => !prev);
+                    }}
+                    aria-expanded={showNumberedMenu}
+                    aria-haspopup="menu"
+                    style={{
+                      padding: '4px 9px',
+                      border: '1px solid #D4D8E0',
+                      background: showNumberedMenu ? '#EDF2FF' : '#fff',
+                      color: '#111',
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    1. List ▾
+                  </button>
+                  {showNumberedMenu && (
+                    <div
+                      role="menu"
+                      style={{
+                        position: 'absolute',
+                        top: 'calc(100% + 4px)',
+                        left: 0,
+                        zIndex: 30,
+                        minWidth: 176,
+                        background: '#fff',
+                        border: '1px solid #D4D8E0',
+                        boxShadow: '0 6px 18px rgba(15, 23, 42, 0.1)',
+                        padding: 4,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 2,
+                      }}
+                    >
+                      {[
+                        { symbol: '1.', label: 'Numbers (1, 2, 3)', prefix: '\n\n1. ' },
+                        { symbol: 'a.', label: 'Lowercase (a, b, c)', prefix: '\n\na. ' },
+                        { symbol: 'A.', label: 'Uppercase (A, B, C)', prefix: '\n\nA. ' },
+                        { symbol: 'i.', label: 'Roman (i, ii, iii)', prefix: '\n\ni. ' },
+                        { symbol: 'I.', label: 'Roman (I, II, III)', prefix: '\n\nI. ' },
+                      ].map((opt) => (
+                        <button
+                          key={opt.label}
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setShowNumberedMenu(false);
+                            insertFormat(opt.prefix, '', 'List item');
+                          }}
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 8,
+                            width: '100%',
+                            padding: '6px 8px',
+                            border: 'none',
+                            background: 'transparent',
+                            color: '#111',
+                            fontSize: 12,
+                            fontWeight: 500,
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                          }}
+                          onMouseEnter={(e) => {
+                            e.currentTarget.style.background = '#F3F5F9';
+                          }}
+                          onMouseLeave={(e) => {
+                            e.currentTarget.style.background = 'transparent';
+                          }}
+                        >
+                          <span style={{ width: 18, textAlign: 'center', fontWeight: 700 }}>{opt.symbol}</span>
+                          <span>{opt.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                {[
                   { label: 'Divider', action: () => insertFormat('\n\n---\n\n', '', '') },
                   {
                     label: 'Photo',
@@ -1854,8 +2063,7 @@ function WriteStudio({
                       background: '#fff',
                       color: '#111',
                       fontSize: 12,
-                      fontWeight: btn.bold ? 700 : 600,
-                      fontStyle: btn.italic ? 'italic' : 'normal',
+                      fontWeight: 600,
                       cursor: 'pointer',
                     }}
                   >
