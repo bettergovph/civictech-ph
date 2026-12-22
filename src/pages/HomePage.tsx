@@ -545,6 +545,7 @@ export function HomePage({
               lang
             ),
             items: featuredVideoStories,
+            viewAllHref: '/category/videos?type=featured',
           },
           {
             id: 'explainer-videos',
@@ -553,6 +554,7 @@ export function HomePage({
               lang
             ),
             items: explainerVideoStories,
+            viewAllHref: '/category/videos?type=explainer',
           },
         ].map(
           (section) =>
@@ -586,10 +588,12 @@ export function HomePage({
                     {section.heading}
                   </h2>
                   <a
-                    href="/category/videos"
+                    href={section.viewAllHref}
                     onClick={(e) => {
                       e.preventDefault();
-                      onOpenCategory('videos');
+                      window.history.pushState(null, '', section.viewAllHref);
+                      window.dispatchEvent(new PopStateEvent('popstate'));
+                      window.scrollTo({ top: 0 });
                     }}
                     className="section-more-link"
                     style={{ fontSize: 13, fontWeight: 600, color: ACCENT }}
@@ -775,12 +779,6 @@ export function HomePage({
                         >
                           {story.title[lang]}
                         </h3>
-                        <p
-                          className="home-compact-card-deck"
-                          style={{ margin: '10px 0 0', fontSize: 15, lineHeight: 1.5, color: '#444' }}
-                        >
-                          {story.deck[lang]}
-                        </p>
                         <p style={{ margin: 'auto 0 0', paddingTop: 12, fontSize: 12, color: '#666' }}>
                           {story.date[lang]} · {story.readTime[lang]}
                         </p>
