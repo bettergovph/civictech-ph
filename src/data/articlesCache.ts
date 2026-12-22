@@ -20,6 +20,7 @@ export interface D1ApiArticle {
   photo_caption?: string;
   video_aspect?: string;
   video_poster?: string;
+  video_duration?: string;
   is_featured?: number;
   is_long_read?: number;
   event_date?: string;
@@ -33,6 +34,7 @@ export interface CachedArticleItem extends ArticleItem {
   photoCaption?: string;
   videoAspect?: '16:9' | '9:16' | '';
   videoPoster?: string;
+  videoDuration?: string;
   isLongRead?: boolean;
   authorBio?: string;
   authorAvatar?: string;
@@ -169,6 +171,7 @@ export function mapD1RowToArticle(a: D1ApiArticle): CachedArticleItem {
     photoCaption: a.photo_caption || '',
     videoAspect: a.video_aspect === '9:16' || a.video_aspect === '16:9' ? a.video_aspect : '',
     videoPoster: a.video_poster || '',
+    videoDuration: a.video_duration || '',
     isLongRead: Boolean(a.is_long_read),
     authorBio: a.author_bio || '',
     authorAvatar: a.author_avatar || '',

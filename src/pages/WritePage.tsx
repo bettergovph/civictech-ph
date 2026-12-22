@@ -40,6 +40,7 @@ interface D1ArticleRow {
   photo_caption?: string;
   video_aspect?: string;
   video_poster?: string;
+  video_duration?: string;
   status: ArticleStatus;
   is_featured?: number;
   is_long_read?: number;
@@ -110,6 +111,7 @@ function WriteStudio({
   const [photoCaption, setPhotoCaption] = useState('');
   const [videoAspect, setVideoAspect] = useState<'' | '16:9' | '9:16'>('');
   const [videoPoster, setVideoPoster] = useState('');
+  const [videoDuration, setVideoDuration] = useState('');
   const [uploadingVideo, setUploadingVideo] = useState(false);
   const [uploadingPoster, setUploadingPoster] = useState(false);
   const [watermarkUploads, setWatermarkUploads] = useState(true);
@@ -233,7 +235,21 @@ function WriteStudio({
     }
   };
 
-  const probeVideoMetadata = (file: File): Promise<{ isPortrait: boolean; posterBlob: Blob | null }> =>
+  const formatVideoDuration = (seconds: number): string => {
+    if (!Number.isFinite(seconds) || seconds <= 0) return '';
+    const total = Math.round(seconds);
+    const hrs = Math.floor(total / 3600);
+    const mins = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    if (hrs > 0) {
+      return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+    return `${mins}:${String(secs).padStart(2, '0')}`;
+  };
+
+  const probeVideoMetadata = (
+    file: File
+  ): Promise<{ isPortrait: boolean; posterBlob: Blob | null; duration: string }> =>
     new Promise((resolve) => {
       const objectUrl = URL.createObjectURL(file);
       const video = document.createElement('video');
@@ -241,15 +257,16 @@ function WriteStudio({
       video.muted = true;
       video.playsInline = true;
       let settled = false;
-      const finish = (isPortrait: boolean, posterBlob: Blob | null) => {
+      const finish = (isPortrait: boolean, posterBlob: Blob | null, duration = '') => {
         if (settled) return;
         settled = true;
         URL.revokeObjectURL(objectUrl);
-        resolve({ isPortrait, posterBlob });
+        resolve({ isPortrait, posterBlob, duration });
       };
-      const timer = window.setTimeout(() => finish(false, null), 5000);
+      const timer = window.setTimeout(() => finish(false, null, ''), 5000);
       video.onloadedmetadata = () => {
         const isPortrait = video.videoHeight > video.videoWidth;
+        const duration = formatVideoDuration(video.duration);
         video.currentTime = Math.min(0.5, Number.isFinite(video.duration) && video.duration > 0 ? video.duration / 4 : 0);
         video.onseeked = () => {
           window.clearTimeout(timer);
@@ -261,19 +278,19 @@ function WriteStudio({
             canvas.height = Math.max(1, Math.round((video.videoHeight || 1280) * scale));
             const ctx = canvas.getContext('2d');
             if (!ctx) {
-              finish(isPortrait, null);
+              finish(isPortrait, null, duration);
               return;
             }
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            canvas.toBlob((blob) => finish(isPortrait, blob), 'image/webp', 0.82);
+            canvas.toBlob((blob) => finish(isPortrait, blob, duration), 'image/webp', 0.82);
           } catch {
-            finish(isPortrait, null);
+            finish(isPortrait, null, duration);
           }
         };
       };
       video.onerror = () => {
         window.clearTimeout(timer);
-        finish(false, null);
+        finish(false, null, '');
       };
       video.src = objectUrl;
     });
@@ -309,7 +326,7 @@ function WriteStudio({
 
     setUploadingVideo(true);
     try {
-      const [{ isPortrait, posterBlob }, token] = await Promise.all([
+      const [{ isPortrait, posterBlob, duration }, token] = await Promise.all([
         probeVideoMetadata(file),
         getToken(),
       ]);
@@ -338,6 +355,7 @@ function WriteStudio({
 
       setPhotoUrl(data.url);
       setVideoAspect(isPortrait ? '9:16' : '16:9');
+      if (duration) setVideoDuration(duration);
 
       let posterUploaded = false;
       if (!videoPoster.trim() && posterBlob) {
@@ -562,6 +580,7 @@ function WriteStudio({
     setPhotoCaption('');
     setVideoAspect('');
     setVideoPoster('');
+    setVideoDuration('');
     setStatus(canReview ? 'published' : 'pending_review');
     setReviewNote('');
     setActiveReviewNote(null);
@@ -612,6 +631,7 @@ function WriteStudio({
     setPhotoCaption(art.photo_caption || '');
     setVideoAspect(art.video_aspect === '9:16' || art.video_aspect === '16:9' ? art.video_aspect : '');
     setVideoPoster(art.video_poster || '');
+    setVideoDuration(art.video_duration || '');
     // Writers editing a published article must go through re-approval.
     setStatus(!canReview && art.status === 'published' ? 'pending_review' : art.status);
     setReviewNote(art.review_note || '');
@@ -719,6 +739,7 @@ function WriteStudio({
           photoCaption,
           videoAspect: category === 'videos' ? videoAspect : '',
           videoPoster: category === 'videos' ? videoPoster : '',
+          videoDuration: category === 'videos' ? videoDuration : '',
           status,
           ...(canReview && editingSlug && status === 'draft' ? { reviewNote } : {}),
           isFeatured: canReview ? isFeatured : false,
@@ -1545,6 +1566,15 @@ function WriteStudio({
                   onChange={(e) => setVideoPoster(e.target.value)}
                   placeholder="/media/images/poster.webp"
                   style={{ ...inputStyle, flex: 1, minWidth: 0 }}
+                />
+                <input
+                  id="write-video-duration"
+                  type="text"
+                  value={videoDuration}
+                  onChange={(e) => setVideoDuration(e.target.value)}
+                  placeholder={isEn ? 'Duration (e.g. 1:06)' : 'Haba (hal. 1:06)'}
+                  aria-label={isEn ? 'Video duration' : 'Haba ng video'}
+                  style={{ ...inputStyle, width: 130, flex: 'none' }}
                 />
                 <input
                   ref={posterInputRef}
