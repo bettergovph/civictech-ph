@@ -463,9 +463,37 @@ export function slugifyHeading(text: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
+function normalizeHeadingBlocks(blocks: string[]): string[] {
+  const out: string[] = [];
+  for (const raw of blocks) {
+    const trimmed = raw.trim();
+    if (!trimmed) continue;
+    if (trimmed.startsWith('```') || !trimmed.includes('\n')) {
+      out.push(trimmed);
+      continue;
+    }
+    const lines = trimmed.split('\n');
+    let buf: string[] = [];
+    for (const line of lines) {
+      if (/^#{2,3}\s+/.test(line.trim())) {
+        if (buf.length > 0) {
+          out.push(buf.join('\n'));
+          buf = [];
+        }
+        out.push(line.trim());
+      } else {
+        buf.push(line);
+      }
+    }
+    if (buf.length > 0) {
+      out.push(buf.join('\n'));
+    }
+  }
+  return out;
+}
+
 export function extractHeadings(blocks: string[]): { id: string; text: string }[] {
-  return blocks
-    .map((b) => b.trim())
+  return normalizeHeadingBlocks(blocks)
     .filter((b) => b.startsWith('## '))
     .map((b) => {
       const text = b.slice(3).trim();
@@ -476,10 +504,11 @@ export function extractHeadings(blocks: string[]): { id: string; text: string }[
 
 export function RichBody({ blocks, dropCap = false }: RichBodyProps) {
   let usedDropCap = false;
+  const normalizedBlocks = normalizeHeadingBlocks(blocks);
 
   return (
     <>
-      {blocks.map((rawBlock, idx) => {
+      {normalizedBlocks.map((rawBlock, idx) => {
         const block = rawBlock.trim();
         if (!block) return null;
 
