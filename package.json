@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "sync:directory": "node scripts/build-directory-index.mjs",
+    "sync:bettergov": "node scripts/sync-bettergov-directory.mjs",
     "brand:assets": "node scripts/build-brand-assets.mjs",
     "prebuild": "npm run sync:directory",
     "dev": "vite",
