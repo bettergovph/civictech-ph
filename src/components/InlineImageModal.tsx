@@ -7,6 +7,8 @@ interface InlineImageModalProps {
   lang: Lang;
   imageUrl: string;
   onImageUrlChange: (url: string) => void;
+  watermark?: boolean;
+  onWatermarkChange?: (watermark: boolean) => void;
   getToken: () => Promise<string | null>;
   onOpenLibrary: () => void;
   onInsert: (markdown: string) => void;
@@ -19,6 +21,8 @@ export function InlineImageModal({
   lang,
   imageUrl,
   onImageUrlChange,
+  watermark: controlledWatermark,
+  onWatermarkChange,
   getToken,
   onOpenLibrary,
   onInsert,
@@ -26,7 +30,12 @@ export function InlineImageModal({
 }: InlineImageModalProps) {
   const isEn = lang === 'en';
   const [caption, setCaption] = useState('');
-  const [watermark, setWatermark] = useState(true);
+  const [localWatermark, setLocalWatermark] = useState(controlledWatermark ?? true);
+  const watermark = controlledWatermark ?? localWatermark;
+  const setWatermark = (next: boolean) => {
+    setLocalWatermark(next);
+    onWatermarkChange?.(next);
+  };
   const [uploading, setUploading] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
