@@ -3,11 +3,12 @@ import { BRAND } from '../brand';
 import { Footer } from '../components/Footer';
 import { NewsletterBand } from '../components/NewsletterBand';
 import { SiteHeader } from '../components/SiteHeader';
+import { VideoLightboxModal } from '../components/VideoLightboxModal';
 import {
   getCategoryBySlug,
   type CategorySlug,
 } from '../data/articles';
-import { handleVideoThumbError, resolveArticleImage } from '../data/videoEmbed';
+import { handleVideoThumbError, parseVideoEmbed, resolveArticleImage } from '../data/videoEmbed';
 import {
   mapD1RowToArticle,
   readCachedD1Articles,
@@ -131,6 +132,7 @@ export function HomePage({
   const initialCached = readCachedD1Articles();
   const [d1Stories, setD1Stories] = useState<CachedArticleItem[]>(initialCached ?? []);
   const [loadingFeed, setLoadingFeed] = useState(initialCached === null);
+  const [activeVideoStory, setActiveVideoStory] = useState<CachedArticleItem | null>(null);
   useEffect(() => {
     fetch('/api/articles')
       .then((r) => (r.ok ? r.json() : null))
@@ -189,6 +191,16 @@ export function HomePage({
   const handleOpenArticle = (slug: string) => (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
     onOpenArticle(slug);
+  };
+
+  const handleOpenVideo = (story: CachedArticleItem) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    if (parseVideoEmbed(story.photoUrl)) {
+      setActiveVideoStory(story);
+    } else {
+      onOpenArticle(story.slug);
+    }
   };
 
   const handleOpenCivicTools = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -613,7 +625,7 @@ export function HomePage({
                     <article key={story.slug} style={{ display: 'flex' }}>
                       <a
                         href={`/article/${story.slug}`}
-                        onClick={handleOpenArticle(story.slug)}
+                        onClick={handleOpenVideo(story)}
                         className="story-card"
                         style={{ display: 'flex', flexDirection: 'column', width: '100%' }}
                       >
@@ -908,7 +920,7 @@ export function HomePage({
                     <a
                       key={story.slug}
                       href={`/article/${story.slug}`}
-                      onClick={handleOpenArticle(story.slug)}
+                      onClick={handleOpenVideo(story)}
                       className="story-card"
                       style={{ display: 'block' }}
                     >
@@ -1309,6 +1321,13 @@ export function HomePage({
         onOpenCivicTools={onOpenCivicTools}
         onOpenSubmit={onOpenSubmit}
         onOpenInfo={onOpenInfo}
+      />
+
+      <VideoLightboxModal
+        story={activeVideoStory}
+        lang={lang}
+        onClose={() => setActiveVideoStory(null)}
+        onOpenArticle={onOpenArticle}
       />
     </div>
   );

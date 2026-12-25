@@ -483,13 +483,19 @@ function WriteStudio({
     }
     const start = el.selectionStart ?? activeContent.length;
     const end = el.selectionEnd ?? activeContent.length;
+    const prevScrollTop = el.scrollTop;
+    const prevScrollY = window.scrollY;
     const selected = activeContent.slice(start, end) || placeholder;
     const next = activeContent.slice(0, start) + before + selected + after + activeContent.slice(end);
     setActiveContent(next);
     window.requestAnimationFrame(() => {
-      el.focus();
       const cursor = start + before.length + selected.length;
       el.setSelectionRange(cursor, cursor);
+      el.focus({ preventScroll: true });
+      el.scrollTop = prevScrollTop;
+      if (window.scrollY !== prevScrollY) {
+        window.scrollTo(window.scrollX, prevScrollY);
+      }
     });
   };
 
@@ -2805,6 +2811,8 @@ function WriteStudio({
           lang={lang}
           imageUrl={inlineImageUrl}
           onImageUrlChange={setInlineImageUrl}
+          watermark={watermarkUploads}
+          onWatermarkChange={setWatermarkUploads}
           getToken={getToken}
           onOpenLibrary={() => {
             setMediaTarget('inline');
