@@ -322,9 +322,10 @@
     "tags": [],
     "maintainers": [],
     "dateAdded": "2026-11-26",
-    "lastUpdated": "2026-11-26",
+    "lastUpdated": "2026-12-25",
     "owner": "melmarj0nes23",
-    "website": "https://github.com/melmarj0nes23/betteralcala",
+    "repoUrl": "https://github.com/melmarj0nes23/betteralcala",
+    "website": "https://betteralcala.org",
     "body": "## Update (2026-11-26): Change status from Beta to Stable\n\nChange status from Beta to Stable"
   },
   {
@@ -533,6 +534,30 @@
     "featured": false
   },
   {
+    "slug": "betterlgu-bagabag-nueva-vizcaya",
+    "kind": "project",
+    "title": "BetterLGU: Bagabag, Nueva Vizcaya",
+    "summary": "Independent civic transparency and public services portal for Bagabag, Nueva Vizcaya.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://betterbagabag.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Bagabag, Nueva Vizcaya, listed in the BetterLGU Directory by BetterGov.PH."
+  },
+  {
     "slug": "betterlgu-bagac-bataan",
     "kind": "project",
     "title": "BetterLGU: Bagac, Bataan",
@@ -617,6 +642,31 @@
     "featured": false
   },
   {
+    "slug": "betterlgu-bamban-tarlac",
+    "kind": "project",
+    "title": "BetterLGU: Bamban, Tarlac",
+    "summary": "Independent civic transparency and public services portal for Bamban, Tarlac.",
+    "status": "beta",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/Xerman09/better-bamban-tarlac",
+    "website": "https://bamban.bettertarlac.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Bamban, Tarlac, listed in the BetterLGU Directory by BetterGov.PH."
+  },
+  {
     "slug": "betterlgu-basista-pangasinan",
     "kind": "project",
     "title": "BetterLGU: Basista, Pangasinan",
@@ -699,6 +749,31 @@
     "featured": false
   },
   {
+    "slug": "betterlgu-bayambang-pangasinan",
+    "kind": "project",
+    "title": "BetterLGU: Bayambang, Pangasinan",
+    "summary": "Independent civic transparency and public services portal for Bayambang, Pangasinan.",
+    "status": "beta",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/zeusqolivar/betterbayambang",
+    "website": "https://betterbayambang.vercel.app",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Bayambang, Pangasinan, listed in the BetterLGU Directory by BetterGov.PH."
+  },
+  {
     "slug": "betterlgu-bayawan-city-negros-oriental",
     "kind": "project",
     "title": "BetterLGU: Bayawan City, Negros Oriental",
@@ -761,6 +836,31 @@
     "featured": false
   },
   {
+    "slug": "betterlgu-biliran-province",
+    "kind": "project",
+    "title": "BetterLGU: Biliran Province",
+    "summary": "Independent civic transparency and public services portal for Biliran Province.",
+    "status": "beta",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/0xkenn/better-biliran",
+    "website": "https://betterbiliran.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Biliran Province, listed in the BetterLGU Directory by BetterGov.PH."
+  },
+  {
     "slug": "betterlgu-binan-city-laguna",
     "kind": "project",
     "title": "BetterLGU: Biñan City, Laguna",
@@ -821,6 +921,30 @@
     "dateAdded": "2026-11-21",
     "repoUrl": "https://github.com/ericksondelacruz/betterbocaue",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-bogo-city-cebu",
+    "kind": "project",
+    "title": "BetterLGU: Bogo City, Cebu",
+    "summary": "Independent civic transparency and public services portal for Bogo City, Cebu.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://betterbogo.vercel.app",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Bogo City, Cebu, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-botolan-zambales",
@@ -927,6 +1051,30 @@
     "featured": false
   },
   {
+    "slug": "betterlgu-cainta-rizal",
+    "kind": "project",
+    "title": "BetterLGU: Cainta, Rizal",
+    "summary": "Independent civic transparency and public services portal for Cainta, Rizal.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://bettercainta.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Cainta, Rizal, listed in the BetterLGU Directory by BetterGov.PH."
+  },
+  {
     "slug": "betterlgu-calamba-city-laguna",
     "kind": "project",
     "title": "BetterLGU: Calamba City, Laguna",
@@ -1029,6 +1177,31 @@
     "repoUrl": "https://github.com/angelicatanagras/bettercaloocan",
     "website": "https://www.bettercaloocan.org/",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-camaligan-camarines-sur",
+    "kind": "project",
+    "title": "BetterLGU: Camaligan, Camarines Sur",
+    "summary": "Independent civic transparency and public services portal for Camaligan, Camarines Sur.",
+    "status": "beta",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/AFRkrak/bettercamaligan",
+    "website": "https://bettercamaligan.vercel.app",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Camaligan, Camarines Sur, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-candaba-pampanga",
@@ -1176,6 +1349,30 @@
     "featured": false
   },
   {
+    "slug": "betterlgu-cavite-city-cavite",
+    "kind": "project",
+    "title": "BetterLGU: Cavite City, Cavite",
+    "summary": "Independent civic transparency and public services portal for Cavite City, Cavite.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://bettercavitecity.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Cavite City, Cavite, listed in the BetterLGU Directory by BetterGov.PH."
+  },
+  {
     "slug": "betterlgu-cebu-city-cebu",
     "kind": "project",
     "title": "BetterLGU: Cebu City, Cebu",
@@ -1194,6 +1391,30 @@
     "dateAdded": "2026-11-21",
     "repoUrl": "https://github.com/kyrenmearr/bettercebucity",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-concepcion-romblon",
+    "kind": "project",
+    "title": "BetterLGU: Concepcion, Romblon",
+    "summary": "Independent civic transparency and public services portal for Concepcion, Romblon.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://betterconcepcion.vercel.app",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Concepcion, Romblon, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-corella-bohol",
@@ -1274,7 +1495,9 @@
     ],
     "maintainers": [],
     "dateAdded": "2026-11-21",
+    "lastUpdated": "2026-12-25",
     "repoUrl": "https://github.com/johnloydlao/betterdavao",
+    "website": "https://betterdavaocity.org",
     "featured": false
   },
   {
@@ -1316,6 +1539,31 @@
     "dateAdded": "2026-11-21",
     "repoUrl": "https://github.com/z1on3/betterdipolog",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-dumangas-iloilo",
+    "kind": "project",
+    "title": "BetterLGU: Dumangas, Iloilo",
+    "summary": "Independent civic transparency and public services portal for Dumangas, Iloilo.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/zerozepol/betterdumangas",
+    "website": "https://betterdumangas.vercel.app",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Dumangas, Iloilo, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-gattaran-cagayan",
@@ -1399,6 +1647,55 @@
     "repoUrl": "https://github.com/kenhehe/betterGeneraltrias",
     "website": "https://www.bettergeneraltrias.org/",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-getafe-bohol",
+    "kind": "project",
+    "title": "BetterLGU: Getafe, Bohol",
+    "summary": "Independent civic transparency and public services portal for Getafe, Bohol.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://better-getafe.vercel.app",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Getafe, Bohol, listed in the BetterLGU Directory by BetterGov.PH."
+  },
+  {
+    "slug": "betterlgu-gloria-oriental-mindoro",
+    "kind": "project",
+    "title": "BetterLGU: Gloria, Oriental Mindoro",
+    "summary": "Independent civic transparency and public services portal for Gloria, Oriental Mindoro.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/bettergloriaorg/bettergloria",
+    "website": "https://bettergloria.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Gloria, Oriental Mindoro, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-hermosa-bataan",
@@ -1649,6 +1946,30 @@
     "repoUrl": "https://github.com/kiembully/betterlabo",
     "website": "https://betterlabo.vercel.app",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-laguna-province",
+    "kind": "project",
+    "title": "BetterLGU: Laguna Province",
+    "summary": "Independent civic transparency and public services portal for Laguna Province.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://www.betterlaguna.workers.dev",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Laguna Province, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-lal-lo-cagayan",
@@ -1935,7 +2256,9 @@
     ],
     "maintainers": [],
     "dateAdded": "2026-11-21",
+    "lastUpdated": "2026-12-25",
     "repoUrl": "https://github.com/RyannKim327/BetterLucenaCity",
+    "website": "https://better-lucena-city.vercel.app",
     "featured": false
   },
   {
@@ -2102,6 +2425,31 @@
     "repoUrl": "https://github.com/francisdiaz22/bettermalolos",
     "website": "https://bettermalolos.org/",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-mandaluyong-city-metro-manila",
+    "kind": "project",
+    "title": "BetterLGU: Mandaluyong City, Metro Manila",
+    "summary": "Independent civic transparency and public services portal for Mandaluyong City, Metro Manila.",
+    "status": "beta",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/BetterMandaluyong/bettermandaluyong.org",
+    "website": "https://bettermandaluyong.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Mandaluyong City, Metro Manila, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-manila-city-metro-manila",
@@ -2328,8 +2676,9 @@
     ],
     "maintainers": [],
     "dateAdded": "2026-11-21",
+    "lastUpdated": "2026-12-25",
     "repoUrl": "https://github.com/riecodes/betternaic",
-    "website": "https://betternaic.vercel.app",
+    "website": "https://betternaic.org",
     "featured": false
   },
   {
@@ -2370,7 +2719,9 @@
     ],
     "maintainers": [],
     "dateAdded": "2026-11-21",
+    "lastUpdated": "2026-12-25",
     "repoUrl": "https://github.com/ejsinfuego/betterocampo",
+    "website": "https://betterocampo.org",
     "featured": false
   },
   {
@@ -2414,6 +2765,30 @@
     "repoUrl": "https://github.com/renthelautomations/betterorientalmindoro",
     "website": "https://betterorientalmindoro.org",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-ormoc-city-leyte",
+    "kind": "project",
+    "title": "BetterLGU: Ormoc City, Leyte",
+    "summary": "Independent civic transparency and public services portal for Ormoc City, Leyte.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://betterormoc.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Ormoc City, Leyte, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-pagbilao-quezon",
@@ -2515,8 +2890,35 @@
     ],
     "maintainers": [],
     "dateAdded": "2026-11-21",
+    "lastUpdated": "2026-12-25",
     "repoUrl": "https://github.com/jadolation/betterPangasinan",
+    "website": "https://betterpangasinan.org",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-paombong-bulacan",
+    "kind": "project",
+    "title": "BetterLGU: Paombong, Bulacan",
+    "summary": "Independent civic transparency and public services portal for Paombong, Bulacan.",
+    "status": "beta",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/nathmadgam/betterpaombong",
+    "website": "https://betterpaombong.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Paombong, Bulacan, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-pasay-city-metro-manila",
@@ -2657,7 +3059,9 @@
     ],
     "maintainers": [],
     "dateAdded": "2026-11-21",
+    "lastUpdated": "2026-12-25",
     "repoUrl": "https://github.com/brixavengoza/betterquezoncity",
+    "website": "https://betterquezoncity.org",
     "featured": false
   },
   {
@@ -2700,6 +3104,30 @@
     "dateAdded": "2026-11-21",
     "repoUrl": "https://github.com/njveneracion/betterrizalne",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-rosales-pangasinan",
+    "kind": "project",
+    "title": "BetterLGU: Rosales, Pangasinan",
+    "summary": "Independent civic transparency and public services portal for Rosales, Pangasinan.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://betterrosales.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Rosales, Pangasinan, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-roxas-city-capiz",
@@ -2844,6 +3272,55 @@
     "dateAdded": "2026-11-21",
     "repoUrl": "https://github.com/Better-SJDM/better-sjdm",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-san-manuel-tarlac",
+    "kind": "project",
+    "title": "BetterLGU: San Manuel, Tarlac",
+    "summary": "Independent civic transparency and public services portal for San Manuel, Tarlac.",
+    "status": "beta",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/Xerman09/better-san-manuel-tarlac",
+    "website": "https://sanmanuel.bettertarlac.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for San Manuel, Tarlac, listed in the BetterLGU Directory by BetterGov.PH."
+  },
+  {
+    "slug": "betterlgu-san-miguel-bulacan",
+    "kind": "project",
+    "title": "BetterLGU: San Miguel, Bulacan",
+    "summary": "Independent civic transparency and public services portal for San Miguel, Bulacan.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://bettersanmiguelbulacan.vercel.app",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for San Miguel, Bulacan, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-san-pablo-city-laguna",
@@ -3007,6 +3484,30 @@
     "dateAdded": "2026-11-21",
     "repoUrl": "https://github.com/tanojericko/bettersantodomingo-ilocossur",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-santo-nino-cagayan",
+    "kind": "project",
+    "title": "BetterLGU: Santo Niño, Cagayan",
+    "summary": "Independent civic transparency and public services portal for Santo Niño, Cagayan.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://bettersantonino.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Santo Niño, Cagayan, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-sara-iloilo",
@@ -3277,6 +3778,31 @@
     "featured": false
   },
   {
+    "slug": "betterlgu-tanauan-city-batangas",
+    "kind": "project",
+    "title": "BetterLGU: Tanauan City, Batangas",
+    "summary": "Independent civic transparency and public services portal for Tanauan City, Batangas.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/zerozepol/bettertanauanbatangas",
+    "website": "https://bettertanauanbatangas.vercel.app",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Tanauan City, Batangas, listed in the BetterLGU Directory by BetterGov.PH."
+  },
+  {
     "slug": "betterlgu-tanay-rizal",
     "kind": "project",
     "title": "BetterLGU: Tanay, Rizal",
@@ -3334,8 +3860,35 @@
     ],
     "maintainers": [],
     "dateAdded": "2026-11-21",
+    "lastUpdated": "2026-12-25",
     "repoUrl": "https://github.com/manalilib/betterTanza",
+    "website": "https://better-tanza.vercel.app",
     "featured": false
+  },
+  {
+    "slug": "betterlgu-tayabas-city-quezon",
+    "kind": "project",
+    "title": "BetterLGU: Tayabas City, Quezon",
+    "summary": "Independent civic transparency and public services portal for Tayabas City, Quezon.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "repoUrl": "https://github.com/herseyy/bettertayabas",
+    "website": "https://bettertayabas.org",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Tayabas City, Quezon, listed in the BetterLGU Directory by BetterGov.PH."
   },
   {
     "slug": "betterlgu-taytay-rizal",
@@ -3459,6 +4012,30 @@
     "featured": false
   },
   {
+    "slug": "betterlgu-villasis-pangasinan",
+    "kind": "project",
+    "title": "BetterLGU: Villasis, Pangasinan",
+    "summary": "Independent civic transparency and public services portal for Villasis, Pangasinan.",
+    "status": "stable",
+    "sectors": [
+      "Elections & Governance"
+    ],
+    "legacySectors": [
+      "Elections & Governance"
+    ],
+    "tags": [
+      "betterlgu",
+      "local-government"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://bettervillasis.vercel.app",
+    "body": "A community-maintained BetterLGU digital transparency and public services portal for Villasis, Pangasinan, listed in the BetterLGU Directory by BetterGov.PH."
+  },
+  {
     "slug": "betterlgu-zamboanga-city-zamboanga-del-sur",
     "kind": "project",
     "title": "BetterLGU: Zamboanga City, Zamboanga del Sur",
@@ -3475,8 +4052,9 @@
     ],
     "maintainers": [],
     "dateAdded": "2026-11-21",
+    "lastUpdated": "2026-12-25",
     "repoUrl": "https://github.com/RALPH22222/betterzamboangacity",
-    "website": "https://betterzamboangacity.vercel.app",
+    "website": "https://betterzamboangacity.org",
     "featured": false
   },
   {
@@ -3579,6 +4157,30 @@
     "body": "Congress Datasets + API aggregates and cleans Senate and House records into a graph-powered dataset with public API endpoints, inviting collaborators to help with scraping, FOI requests, entity modeling, and analytics."
   },
   {
+    "slug": "crimewatch",
+    "kind": "project",
+    "title": "CrimeWatch",
+    "summary": "Explore national and regional statistics on recorded crime, police clearance, and public safety. Compare trends and rates with links to official sources and context on what the figures can tell you.",
+    "status": "stable",
+    "sectors": [
+      "Transparency & Procurement"
+    ],
+    "legacySectors": [
+      "Transparency & Procurement"
+    ],
+    "tags": [
+      "bettergov",
+      "open-data"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://crimewatch.bettergov.ph",
+    "body": "Explore national and regional statistics on recorded crime, police clearance, and public safety. Compare trends and rates with links to official sources and context on what the figures can tell you.\n\nPart of the open-source civic tech suite by BetterGov.PH."
+  },
+  {
     "slug": "data-research",
     "kind": "project",
     "title": "Data Research",
@@ -3649,6 +4251,30 @@
       "researchers"
     ],
     "featured": false
+  },
+  {
+    "slug": "flood-watch",
+    "kind": "project",
+    "title": "Flood Watch",
+    "summary": "Browse flood hazards across the Philippines on a 3D map and inspect DPWH flood-control projects near you, with yearly funding over time.",
+    "status": "stable",
+    "sectors": [
+      "Transparency & Procurement"
+    ],
+    "legacySectors": [
+      "Transparency & Procurement"
+    ],
+    "tags": [
+      "bettergov",
+      "open-data"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://flood-control.bettergov.ph",
+    "body": "Browse flood hazards across the Philippines on a 3D map and inspect DPWH flood-control projects near you, with yearly funding over time.\n\nPart of the open-source civic tech suite by BetterGov.PH."
   },
   {
     "slug": "floodtrack",
@@ -4184,6 +4810,30 @@
     "body": "The Philippines Tax Directory aims to become a comprehensive catalog of tax rules, forms, and guidance tailored for Philippine contexts, inviting contributors to expand coverage and keep resources accurate."
   },
   {
+    "slug": "placecheck",
+    "kind": "project",
+    "title": "PlaceCheck",
+    "summary": "Check any Philippine address for nearby schools, transport, health care, and other amenities, alongside population, natural hazards, and wider-area crime context. Every figure names its source.",
+    "status": "stable",
+    "sectors": [
+      "Government Services"
+    ],
+    "legacySectors": [
+      "Government Services"
+    ],
+    "tags": [
+      "bettergov",
+      "open-data"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://placecheck.bettergov.ph",
+    "body": "Check any Philippine address for nearby schools, transport, health care, and other amenities, alongside population, natural hazards, and wider-area crime context. Every figure names its source.\n\nPart of the open-source civic tech suite by BetterGov.PH."
+  },
+  {
     "slug": "politiko",
     "kind": "project",
     "title": "Politiko",
@@ -4255,6 +4905,30 @@
     "body": "An over-engineered Rust implementation of the Philippine Standard Geographic Code (PSGC) API. This project serves as a\nrewrite of the original PSGC-API, leveraging Rust's performance and safety features along with modern database\ntechnologies."
   },
   {
+    "slug": "public-audits",
+    "kind": "project",
+    "title": "Public Audits",
+    "summary": "Explore Commission on Audit annual financial reports for national agencies since 1997 and local governments since 2002, with financial statements, audit findings, and the source PDFs.",
+    "status": "stable",
+    "sectors": [
+      "Transparency & Procurement"
+    ],
+    "legacySectors": [
+      "Transparency & Procurement"
+    ],
+    "tags": [
+      "bettergov",
+      "open-data"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://audits.bettergov.ph",
+    "body": "Explore Commission on Audit annual financial reports for national agencies since 1997 and local governments since 2002, with financial statements, audit findings, and the source PDFs.\n\nPart of the open-source civic tech suite by BetterGov.PH."
+  },
+  {
     "slug": "regov",
     "kind": "project",
     "title": "RE:GOV",
@@ -4289,6 +4963,30 @@
     "demo": "https://regov.app/showcase",
     "license": "MIT",
     "body": "Generated sites are unofficial concepts; agency names, seals and content belong to their respective institutions. The live instance limits concurrent runs and rate-limits submissions, and every site in the showcase was built from public pages or a Wayback Machine capture."
+  },
+  {
+    "slug": "salaries-allowances",
+    "kind": "project",
+    "title": "Salaries & Allowances",
+    "summary": "Explore COA-audited salaries, allowances, and other compensation for government executives and board members across agencies, government corporations, water districts, and state universities.",
+    "status": "stable",
+    "sectors": [
+      "Transparency & Procurement"
+    ],
+    "legacySectors": [
+      "Transparency & Procurement"
+    ],
+    "tags": [
+      "bettergov",
+      "open-data"
+    ],
+    "maintainers": [
+      "volunteers@bettergov.ph"
+    ],
+    "dateAdded": "2026-12-25",
+    "lastUpdated": "2026-12-25",
+    "website": "https://salaries.bettergov.ph",
+    "body": "Explore COA-audited salaries, allowances, and other compensation for government executives and board members across agencies, government corporations, water districts, and state universities.\n\nPart of the open-source civic tech suite by BetterGov.PH."
   },
   {
     "slug": "saln-tracker-ph",

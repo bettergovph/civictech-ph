@@ -1,0 +1,39 @@
+name: Sync BetterGov Directory
+
+on:
+  schedule:
+    # Run every 2 days at 02:00 UTC (10:00 AM PHT)
+    - cron: '0 2 */2 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Sync BetterGov.PH & BetterLGU projects
+        run: node scripts/sync-bettergov-directory.mjs
+
+      - name: Commit and push only if actual changes exist
+        run: |
+          if [ -z "$(git status --porcelain content/projects src/data/directory.generated.json)" ]; then
+            echo "No directory updates detected. Skipping commit and push."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/projects src/data/directory.generated.json
+          git commit -m "chore(directory): sync from lgu.bettergov.ph and about.bettergov.ph"
+          git push origin main

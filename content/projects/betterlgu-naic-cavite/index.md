@@ -3,10 +3,11 @@ title: 'BetterLGU: Naic, Cavite'
 summary: 'Community-maintained transparency portal for Naic, Cavite, listed in the BetterLGU directory.'
 status: 'stable'
 repoUrl: 'https://github.com/riecodes/betternaic'
-website: 'https://betternaic.vercel.app'
+website: 'https://betternaic.org'
 maintainers: []
 tags: ['betterlgu']
 sectors: ['Local Government']
 featured: false
 dateAdded: '2026-11-21'
+lastUpdated: '2026-12-25'
 ---
