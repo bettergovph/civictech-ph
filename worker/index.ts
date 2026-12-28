@@ -22,6 +22,8 @@ import * as volunteers from '../functions/api/volunteers';
 import { onRequestGet as articlePage } from '../functions/article/[slug]';
 import { articlesSitemap, rssFeed } from '../functions/feeds';
 import { serveMedia } from './media';
+import { publishDueArticles } from '../functions/_lib/scheduledPublishing';
+import { NEWS_DESK_CRON, PUBLISH_CRON } from './crons';
 import { runNewsDesk } from '../functions/_lib/newsDesk/pipeline';
 
 export interface Env {
@@ -144,10 +146,16 @@ export default {
     return secureResponse(response, head, api);
   },
 
-  /** Cron trigger (wrangler.jsonc): drafts civic-tech briefs from biasd.news into the review queue. */
+  /** Cron triggers (wrangler.jsonc): publish scheduled articles, and draft civic-tech briefs from biasd.news. */
   // Awaited, not waitUntil: work in waitUntil is cut off about 30 s after the handler returns,
   // while a scheduled handler itself may run up to 15 minutes.
-  async scheduled(_controller: ScheduledController, env: Env): Promise<void> {
-    await runNewsDesk(env);
+  async scheduled(controller: ScheduledController, env: Env): Promise<void> {
+    if (controller.cron === PUBLISH_CRON) {
+      const slugs = await publishDueArticles(env.DB);
+      if (slugs.length > 0) console.log(`[scheduled-publishing] published: ${slugs.join(', ')}`);
+    } else if (controller.cron === NEWS_DESK_CRON) {
+      // The news desk calls a paid API, so it must never run on the 5-minute trigger.
+      await runNewsDesk(env);
+    }
   },
 };

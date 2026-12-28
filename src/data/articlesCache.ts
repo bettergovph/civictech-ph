@@ -1,5 +1,6 @@
 import type { ArticleItem, CategorySlug } from './articles';
 import type { Lang } from './i18n';
+import { toManilaDate } from '../lib/manilaTime';
 
 export interface D1ApiArticle {
   slug: string;
@@ -118,7 +119,7 @@ export function mapD1RowToArticle(a: D1ApiArticle): CachedArticleItem {
   const filFull = `${a.deck_fil || a.deck_en}\n\n${a.body_fil || a.body_en}`;
   const cebFull = `${ceb.deck || a.deck_en}\n\n${ceb.body || a.body_en}`;
   const iloFull = `${ilo.deck || a.deck_en}\n\n${ilo.body || a.body_en}`;
-  const dateStr = a.created_at.slice(0, 10);
+  const dateStr = toManilaDate(a.created_at);
   const availableLangs: Lang[] = ['en'];
   if (
     (a.title_fil && a.title_fil.trim() !== a.title_en.trim()) ||
