@@ -22,7 +22,7 @@ Through the API, send `publishAt` (ISO time with an offset, such as `2027-01-05T
 
 ## Deploy it
 
-Run `npm run db:migrate:remote` before deploying. The code also adds the column if it is missing, so deploying first makes migration `0015` fail with "duplicate column".
+No migration needed. The Worker adds the `publish_at` column by itself after a deploy.
 
 ## Run it locally
 
