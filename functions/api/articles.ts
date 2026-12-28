@@ -185,6 +185,12 @@ function resolveWritableStatus(
   return { ok: true, status: canPublish ? 'published' : 'pending_review' };
 }
 
+/**
+ * Category pages, search and author pages filter this list in the browser, so an article
+ * left out of it can't be found there. Keep this well above the number of articles.
+ */
+const ARTICLE_LIST_LIMIT = 500;
+
 export async function onRequestGet({ request, env }: PagesContext) {
   if (!env.DB) {
     return json({ ok: false, error: 'D1 database binding (DB) is not configured.' }, 503);
@@ -252,7 +258,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
            FROM articles
            ORDER BY CASE status WHEN 'ready_to_publish' THEN 0 WHEN 'pending_review' THEN 1 WHEN 'draft' THEN 2 ELSE 3 END,
                     is_featured DESC, created_at DESC
-           LIMIT 100`
+           LIMIT ${ARTICLE_LIST_LIMIT}`
         )
       : env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
@@ -264,7 +270,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
            WHERE LOWER(author_email) = LOWER(?)
            ORDER BY CASE status WHEN 'draft' THEN 0 WHEN 'pending_review' THEN 1 WHEN 'ready_to_publish' THEN 2 ELSE 3 END,
                     is_featured DESC, created_at DESC
-           LIMIT 100`
+           LIMIT ${ARTICLE_LIST_LIMIT}`
         ).bind(user.email || user.userId);
     const [{ results }, avatarMap] = await Promise.all([
       stmt.all<Record<string, unknown>>(),
@@ -286,7 +292,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
          FROM articles
          WHERE status = 'published' AND category = ?
          ORDER BY is_featured DESC, created_at DESC
-         LIMIT 50`
+         LIMIT ${ARTICLE_LIST_LIMIT}`
       ).bind(category)
     : env.DB.prepare(
         `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
@@ -295,7 +301,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
          FROM articles
          WHERE status = 'published'
          ORDER BY is_featured DESC, created_at DESC
-         LIMIT 50`
+         LIMIT ${ARTICLE_LIST_LIMIT}`
       );
 
   const [{ results }, avatarMap] = await Promise.all([
