@@ -151,6 +151,8 @@ export default {
   // while a scheduled handler itself may run up to 15 minutes.
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
     if (controller.cron === PUBLISH_CRON) {
+      // publish_at might not exist yet right after a deploy
+      await articles.ensureReviewColumns(env.DB);
       const slugs = await publishDueArticles(env.DB);
       if (slugs.length > 0) console.log(`[scheduled-publishing] published: ${slugs.join(', ')}`);
     } else if (controller.cron === NEWS_DESK_CRON) {
