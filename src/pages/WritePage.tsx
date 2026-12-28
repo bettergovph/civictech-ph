@@ -10,6 +10,7 @@ import { MediaLibraryModal } from '../components/MediaLibraryModal';
 import { ReviewCommentsPanel } from '../components/ReviewCommentsPanel';
 import { RichBody } from '../components/RichBody';
 import { SeederPanel } from '../components/SeederPanel';
+import { PublishTimeField, isFutureInput } from '../components/PublishTimeField';
 import { StoryBoardPanel } from '../components/StoryBoardPanel';
 import { SiteHeader } from '../components/SiteHeader';
 import { CATEGORIES, type CategorySlug } from '../data/articles';
@@ -17,6 +18,7 @@ import { clearCachedD1Articles, parseArticleTranslations } from '../data/article
 import { LANG_OPTIONS, type Lang } from '../data/i18n';
 import type { InfoPageSlug } from '../data/infoPages';
 import { optimizeImageToWebp } from '../lib/imageToWebp';
+import { formatManilaTime, fromManilaInput, toManilaInput } from '../lib/manilaTime';
 
 const ACCENT = '#0A44BD';
 const HAS_CLERK = Boolean(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
@@ -52,7 +54,18 @@ interface D1ArticleRow {
   reviewed_by?: string;
   reviewed_at?: string;
   open_comments?: number;
+  /** Set only while the article is scheduled (UTC). */
+  publish_at?: string;
   created_at: string;
+}
+
+type ReviewAction = 'approve' | 'schedule' | 'unschedule' | 'mark_ready' | 'request_changes';
+
+/** What the editor form's status starts at: the choice that matches what saving will do. */
+function formStatus(status: ArticleStatus, publishAt: string | undefined, canReview: boolean): ArticleStatus {
+  if (canReview) return status === 'ready_to_publish' && !publishAt ? 'published' : status;
+  // Writers editing a published, ready or scheduled article must go through re-approval.
+  return status === 'draft' ? 'draft' : 'pending_review';
 }
 
 export type WriteTab = 'write' | 'stories' | 'archive' | 'seeder' | 'bookmarks';
@@ -118,6 +131,7 @@ function WriteStudio({
   const [uploadingPoster, setUploadingPoster] = useState(false);
   const [watermarkUploads, setWatermarkUploads] = useState(true);
   const [status, setStatus] = useState<ArticleStatus>('pending_review');
+  const [publishAtInput, setPublishAtInput] = useState('');
   const [editingOriginalStatus, setEditingOriginalStatus] = useState<ArticleStatus | null>(null);
   const [reviewNote, setReviewNote] = useState('');
   const [activeReviewNote, setActiveReviewNote] = useState<{ note: string; by: string } | null>(null);
@@ -135,10 +149,11 @@ function WriteStudio({
   const [confirmAction, setConfirmAction] = useState<
     | { type: 'publish' }
     | { type: 'delete'; slug: string; title: string }
-    | { type: 'review'; action: 'approve' | 'mark_ready' | 'request_changes'; slug: string; title: string }
+    | { type: 'review'; action: ReviewAction; slug: string; title: string }
     | null
   >(null);
   const [modalReviewNote, setModalReviewNote] = useState('');
+  const [modalPublishAt, setModalPublishAt] = useState('');
   const [acknowledgeOpenComments, setAcknowledgeOpenComments] = useState(false);
   const [commentsSlug, setCommentsSlug] = useState<string | null>(null);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -512,11 +527,15 @@ function WriteStudio({
     confirmAction?.type === 'review'
       ? Number(articles.find((a) => a.slug === confirmAction.slug)?.open_comments ?? 0)
       : 0;
-  const confirmBlockedByComments =
+  const reviewNeedsComments =
     confirmAction?.type === 'review' &&
     confirmAction.action !== 'request_changes' &&
-    confirmOpenComments > 0 &&
-    !acknowledgeOpenComments;
+    confirmAction.action !== 'unschedule';
+  const confirmBlocked =
+    (reviewNeedsComments && confirmOpenComments > 0 && !acknowledgeOpenComments) ||
+    (confirmAction?.type === 'review' && confirmAction.action === 'schedule' && !isFutureInput(modalPublishAt));
+  const editingScheduledFor = articles.find((a) => a.slug === editingSlug)?.publish_at || '';
+  const isScheduling = canReview && status === 'ready_to_publish';
 
   useEffect(() => {
     setActiveTab(initialTab);
@@ -591,6 +610,7 @@ function WriteStudio({
     setVideoDuration('');
     setVideoType('featured');
     setStatus(canReview ? 'published' : 'pending_review');
+    setPublishAtInput('');
     setReviewNote('');
     setActiveReviewNote(null);
     setIsFeatured(false);
@@ -642,8 +662,8 @@ function WriteStudio({
     setVideoPoster(art.video_poster || '');
     setVideoDuration(art.video_duration || '');
     setVideoType(art.video_type === 'explainer' ? 'explainer' : 'featured');
-    // Writers editing a published article must go through re-approval.
-    setStatus(!canReview && art.status === 'published' ? 'pending_review' : art.status);
+    setStatus(formStatus(art.status, art.publish_at, canReview));
+    setPublishAtInput(art.publish_at ? toManilaInput(art.publish_at) : '');
     setReviewNote(art.review_note || '');
     setActiveReviewNote(
       art.review_note
@@ -691,6 +711,7 @@ function WriteStudio({
 
   useEffect(() => {
     setAcknowledgeOpenComments(false);
+    if (confirmAction) setNotice(null);
   }, [confirmAction]);
 
   useEffect(() => {
@@ -752,6 +773,7 @@ function WriteStudio({
           videoDuration: category === 'videos' ? videoDuration : '',
           videoType: category === 'videos' ? videoType : '',
           status,
+          ...(isScheduling ? { publishAt: fromManilaInput(publishAtInput) } : {}),
           ...(canReview && editingSlug && status === 'draft' ? { reviewNote } : {}),
           isFeatured: canReview ? isFeatured : false,
           isLongRead: canReview ? isLongRead : false,
@@ -785,6 +807,10 @@ function WriteStudio({
               ? isEn
                 ? 'Draft saved successfully.'
                 : 'Matagumpay na na-save ang draft.'
+              : isScheduling
+                ? isEn
+                  ? `Saved. Goes live ${formatManilaTime(fromManilaInput(publishAtInput), lang)}, Philippine time.`
+                  : `Na-save. Lalabas sa ${formatManilaTime(fromManilaInput(publishAtInput), lang)}, oras sa Pilipinas.`
               : editingSlug
                 ? isEn
                   ? 'Article updated and published.'
@@ -824,7 +850,7 @@ function WriteStudio({
 
   const executeReviewAction = async (
     slug: string,
-    action: 'approve' | 'mark_ready' | 'request_changes',
+    action: ReviewAction,
     note: string
   ) => {
     setNotice(null);
@@ -843,6 +869,7 @@ function WriteStudio({
           ...(action === 'request_changes' || (action === 'mark_ready' && note.trim())
             ? { reviewNote: note }
             : {}),
+          ...(action === 'schedule' ? { publishAt: fromManilaInput(modalPublishAt) } : {}),
           ...(action !== 'request_changes' && acknowledgeOpenComments ? { acknowledgeOpenComments: true } : {}),
         }),
       });
@@ -860,6 +887,14 @@ function WriteStudio({
             ? isEn
               ? 'Article approved and published.'
               : 'Naaprubahan at nai-publish ang artikulo.'
+            : action === 'schedule'
+              ? isEn
+                ? `Scheduled for ${formatManilaTime(fromManilaInput(modalPublishAt), lang)}, Philippine time.`
+                : `Naka-iskedyul sa ${formatManilaTime(fromManilaInput(modalPublishAt), lang)}, oras sa Pilipinas.`
+            : action === 'unschedule'
+              ? isEn
+                ? 'Schedule cancelled. The article is still ready to publish.'
+                : 'Kinansela ang iskedyul. Handa pa ring i-publish ang artikulo.'
             : action === 'mark_ready'
               ? isEn
                 ? 'Tagged as ready to publish.'
@@ -873,8 +908,10 @@ function WriteStudio({
       await loadArticles();
       if (editingSlug === slug) {
         const nextStatus: ArticleStatus =
-          action === 'approve' ? 'published' : action === 'mark_ready' ? 'ready_to_publish' : 'draft';
-        setStatus(nextStatus);
+          action === 'approve' ? 'published' : action === 'request_changes' ? 'draft' : 'ready_to_publish';
+        const scheduledInput = action === 'schedule' ? modalPublishAt : '';
+        setStatus(formStatus(nextStatus, scheduledInput, canReview));
+        setPublishAtInput(scheduledInput);
         setEditingOriginalStatus(nextStatus);
       }
       setModalReviewNote('');
@@ -1293,6 +1330,24 @@ function WriteStudio({
             </div>
           )}
 
+          {!canReview && editingSlug && editingScheduledFor && (
+            <div
+              role="note"
+              style={{
+                padding: '12px 16px',
+                border: '1px solid #F59E0B',
+                borderLeft: '4px solid #B45309',
+                background: '#FFFBEB',
+                color: '#78350F',
+                fontSize: 13,
+                lineHeight: 1.5,
+              }}
+            >
+              {isEn
+                ? `This article is scheduled for ${formatManilaTime(editingScheduledFor, lang)}, Philippine time. Saving changes cancels the schedule until an editor or admin approves it again.`
+                : `Naka-iskedyul ito sa ${formatManilaTime(editingScheduledFor, lang)}, oras sa Pilipinas. Kapag nag-save ka, makakansela ang iskedyul hanggang maaprubahan ulit ng editor o admin.`}
+            </div>
+          )}
           {!canReview && editingSlug && editingOriginalStatus === 'published' && (
             <div
               role="note"
@@ -1343,6 +1398,11 @@ function WriteStudio({
                 {canReview && (
                   <option value="published">{isEn ? 'Published' : 'Nai-publish'}</option>
                 )}
+                {canReview && !(editingSlug && editingOriginalStatus === 'published') && (
+                  <option value="ready_to_publish">
+                    {isEn ? 'Schedule for later' : 'I-iskedyul'}
+                  </option>
+                )}
                 <option value="pending_review">
                   {canReview
                     ? isEn
@@ -1356,6 +1416,17 @@ function WriteStudio({
               </select>
             </div>
           </div>
+
+          {isScheduling && (
+            <PublishTimeField
+              id="write-publish-at"
+              lang={lang}
+              value={publishAtInput}
+              onChange={setPublishAtInput}
+              labelStyle={labelStyle}
+              inputStyle={inputStyle}
+            />
+          )}
 
           <div className="write-two-col">
             <div>
@@ -2297,6 +2368,10 @@ function WriteStudio({
                     ? isEn
                       ? 'Submit for review'
                       : 'Isumite para sa review'
+                    : isScheduling
+                      ? isEn
+                        ? 'Schedule article'
+                        : 'I-iskedyul ang artikulo'
                     : editingSlug
                       ? isEn
                         ? editingOriginalStatus === 'pending_review'
@@ -2582,7 +2657,11 @@ function WriteStudio({
                           textTransform: 'uppercase',
                         }}
                       >
-                        {art.status === 'ready_to_publish'
+                        {art.publish_at
+                          ? isEn
+                            ? 'SCHEDULED'
+                            : 'NAKA-ISKEDYUL'
+                          : art.status === 'ready_to_publish'
                           ? isEn
                             ? 'READY TO PUBLISH'
                             : 'HANDA NANG I-PUBLISH'
@@ -2619,6 +2698,12 @@ function WriteStudio({
                       <p style={{ margin: 0, fontSize: 12, color: '#666' }}>
                         {art.author_name}
                       </p>
+                      {art.publish_at && (
+                        <p style={{ margin: '6px 0 0', fontSize: 12, fontWeight: 600, color: '#166534' }}>
+                          {isEn ? 'Goes live' : 'Lalabas sa'} {formatManilaTime(art.publish_at, lang)}{' '}
+                          {isEn ? '(Philippine time)' : '(oras sa Pilipinas)'}
+                        </p>
+                      )}
                       {art.review_note && (
                         <p
                           style={{
@@ -2698,7 +2783,34 @@ function WriteStudio({
                             fontSize: 12,
                           }}
                         >
-                          {isEn ? 'Approve & Publish' : 'Aprubahan'}
+                          {art.publish_at
+                            ? isEn ? 'Publish now' : 'I-publish na'
+                            : isEn ? 'Approve & Publish' : 'Aprubahan'}
+                        </button>
+                      )}
+                      {canReview && art.status !== 'published' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setModalPublishAt(art.publish_at ? toManilaInput(art.publish_at) : '');
+                            setConfirmAction({ type: 'review', action: 'schedule', slug: art.slug, title: art.title_en });
+                          }}
+                          style={{ padding: 0, border: 'none', background: 'transparent', color: ACCENT, cursor: 'pointer', fontWeight: 600, fontSize: 12 }}
+                        >
+                          {art.publish_at
+                            ? isEn ? 'Reschedule' : 'Baguhin ang iskedyul'
+                            : isEn ? 'Schedule' : 'I-iskedyul'}
+                        </button>
+                      )}
+                      {canReview && art.publish_at && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setConfirmAction({ type: 'review', action: 'unschedule', slug: art.slug, title: art.title_en })
+                          }
+                          style={{ padding: 0, border: 'none', background: 'transparent', color: '#B45309', cursor: 'pointer', fontWeight: 600, fontSize: 12 }}
+                        >
+                          {isEn ? 'Cancel schedule' : 'Kanselahin ang iskedyul'}
                         </button>
                       )}
                       {canModerate && (art.status === 'pending_review' || art.status === 'ready_to_publish') && (
@@ -2926,6 +3038,10 @@ function WriteStudio({
                     ? isEn
                       ? 'Editorial Approval'
                       : 'Pag-apruba ng Editor'
+                    : confirmAction.action === 'schedule' || confirmAction.action === 'unschedule'
+                      ? isEn
+                        ? 'Scheduled Publishing'
+                        : 'Naka-iskedyul na Pag-publish'
                     : confirmAction.action === 'mark_ready'
                       ? isEn
                         ? 'Tag Ready to Publish'
@@ -2941,6 +3057,10 @@ function WriteStudio({
                       ? isEn
                         ? 'Confirm Draft'
                         : 'Kumpirmahin ang Draft'
+                      : isScheduling
+                        ? isEn
+                          ? 'Confirm Schedule'
+                          : 'Kumpirmahin ang Iskedyul'
                       : editingSlug
                         ? isEn
                           ? 'Confirm Update'
@@ -2969,6 +3089,14 @@ function WriteStudio({
                     ? isEn
                       ? 'Approve and publish live?'
                       : 'Aprubahan at i-publish ito?'
+                    : confirmAction.action === 'schedule'
+                      ? isEn
+                        ? 'When should this go live?'
+                        : 'Kailan ito dapat lumabas?'
+                    : confirmAction.action === 'unschedule'
+                      ? isEn
+                        ? 'Cancel this schedule?'
+                        : 'Kanselahin ang iskedyul na ito?'
                     : confirmAction.action === 'mark_ready'
                       ? isEn
                         ? 'Tag this article as ready to publish?'
@@ -2984,6 +3112,10 @@ function WriteStudio({
                       ? isEn
                         ? 'Save this article as a draft?'
                         : 'I-save ito bilang draft?'
+                      : isScheduling
+                        ? isEn
+                          ? 'Schedule this article?'
+                          : 'I-iskedyul ang artikulong ito?'
                       : editingSlug
                         ? isEn
                           ? 'Save and publish changes?'
@@ -3003,7 +3135,7 @@ function WriteStudio({
                 <p style={{ margin: '0 0 10px', color: '#111', fontWeight: 600 }}>
                   {confirmAction.title}
                 </p>
-                {confirmOpenComments > 0 && confirmAction.action !== 'request_changes' && (
+                {confirmOpenComments > 0 && reviewNeedsComments && (
                   <div
                     role="alert"
                     style={{
@@ -3076,6 +3208,21 @@ function WriteStudio({
                       style={{ ...inputStyle, resize: 'vertical', lineHeight: 1.5 }}
                     />
                   </div>
+                ) : confirmAction.action === 'schedule' ? (
+                  <PublishTimeField
+                    id="modal-publish-at"
+                    lang={lang}
+                    value={modalPublishAt}
+                    onChange={setModalPublishAt}
+                    labelStyle={labelStyle}
+                    inputStyle={inputStyle}
+                  />
+                ) : confirmAction.action === 'unschedule' ? (
+                  <p style={{ margin: 0, fontSize: 13, color: '#555' }}>
+                    {isEn
+                      ? 'It will stay ready to publish, but will not go live until someone publishes it.'
+                      : 'Mananatili itong handa, pero hindi lalabas hangga’t walang nagpa-publish nito.'}
+                  </p>
                 ) : (
                   <p style={{ margin: 0, fontSize: 13, color: '#555' }}>
                     {isEn
@@ -3092,8 +3239,9 @@ function WriteStudio({
                 <p style={{ margin: 0, fontSize: 13, color: '#555' }}>
                   {isEn ? 'Status:' : 'Katayuan:'}{' '}
                   <strong style={{ color: '#111', textTransform: 'uppercase' }}>
-                    {status === 'pending_review' ? 'PENDING REVIEW' : status}
+                    {status === 'pending_review' ? 'PENDING REVIEW' : isScheduling ? (isEn ? 'SCHEDULED' : 'NAKA-ISKEDYUL') : status}
                   </strong>
+                  {isScheduling && ` (${formatManilaTime(fromManilaInput(publishAtInput), lang)}, ${isEn ? 'Philippine time' : 'oras sa Pilipinas'})`}
                   {' · '}
                   {isEn ? 'Author:' : 'May-akda:'}{' '}
                   <strong style={{ color: '#111' }}>
@@ -3103,6 +3251,11 @@ function WriteStudio({
                   </strong>
                 </p>
               </div>
+            )}
+            {notice?.isError && (
+              <p role="alert" style={{ margin: '0 0 14px', fontSize: 13, fontWeight: 600, color: '#C62828' }}>
+                {notice.text}
+              </p>
             )}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
               <button
@@ -3125,7 +3278,7 @@ function WriteStudio({
               </button>
               <button
                 type="button"
-                disabled={saving || Boolean(deletingSlug) || Boolean(reviewingSlug) || confirmBlockedByComments}
+                disabled={saving || Boolean(deletingSlug) || Boolean(reviewingSlug) || confirmBlocked}
                 onClick={() => {
                   if (confirmAction.type === 'delete') {
                     void executeDelete(confirmAction.slug);
@@ -3153,8 +3306,8 @@ function WriteStudio({
                   fontFamily: 'inherit',
                   fontSize: 13,
                   fontWeight: 600,
-                  cursor: saving || deletingSlug || reviewingSlug ? 'wait' : confirmBlockedByComments ? 'not-allowed' : 'pointer',
-                  opacity: saving || deletingSlug || reviewingSlug ? 0.7 : confirmBlockedByComments ? 0.45 : 1,
+                  cursor: saving || deletingSlug || reviewingSlug ? 'wait' : confirmBlocked ? 'not-allowed' : 'pointer',
+                  opacity: saving || deletingSlug || reviewingSlug ? 0.7 : confirmBlocked ? 0.45 : 1,
                 }}
               >
                 {confirmAction.type === 'delete'
@@ -3174,6 +3327,14 @@ function WriteStudio({
                         ? isEn
                           ? 'Approve & Publish'
                           : 'Aprubahan at I-publish'
+                        : confirmAction.action === 'schedule'
+                          ? isEn
+                            ? 'Schedule'
+                            : 'I-iskedyul'
+                        : confirmAction.action === 'unschedule'
+                          ? isEn
+                            ? 'Cancel schedule'
+                            : 'Kanselahin ang iskedyul'
                         : confirmAction.action === 'mark_ready'
                           ? isEn
                             ? 'Tag Ready to Publish'
@@ -3193,6 +3354,10 @@ function WriteStudio({
                           ? isEn
                             ? 'Save draft'
                             : 'I-save ang draft'
+                          : isScheduling
+                            ? isEn
+                              ? 'Confirm schedule'
+                              : 'Kumpirmahin ang iskedyul'
                           : editingSlug
                             ? isEn
                               ? 'Confirm & Update'

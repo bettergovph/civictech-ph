@@ -42,9 +42,11 @@
     }
   ],
   "workers_dev": false,
-  // News desk: every 4 hours. It does nothing unless NEWS_DESK_ENABLED is "true" (see docs/NEWS_DESK.md).
+  // Every 5 minutes: publish scheduled articles (see docs/SCHEDULED_PUBLISHING.md).
+  // Every 4 hours: news desk. It does nothing unless NEWS_DESK_ENABLED is "true" (see docs/NEWS_DESK.md).
+  // worker/index.ts tells them apart by these exact strings.
   "triggers": {
-    "crons": ["0 */4 * * *"]
+    "crons": ["*/5 * * * *", "0 */4 * * *"]
   },
   "vars": {
     "SITE_URL": "https://civictech.ph",

@@ -1,6 +1,7 @@
 import { lookupAuthorAvatar, resolveAuthorAvatarMap } from '../_lib/authorAvatars';
 import { getClerkUser, verifyApiOrClerkRequest } from '../_lib/clerkAuth';
 import { recordSlugRename, resolveRedirectSlug, type RedirectD1Database } from '../_lib/articleRedirects';
+import { parsePublishAt } from '../_lib/scheduledPublishing';
 import { reassignStoryArticle, unlinkStoryArticle } from '../_lib/storyIdeas';
 import { countOpenComments, deleteArticleComments, ensureArticleCommentsTable } from './article-comments';
 
@@ -112,6 +113,8 @@ export async function ensureReviewColumns(db: D1Database) {
     "ALTER TABLE articles ADD COLUMN video_duration TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN video_type TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN translations_json TEXT NOT NULL DEFAULT ''",
+    // no migration for publish_at, it would fail as a duplicate since merging deploys first
+    "ALTER TABLE articles ADD COLUMN publish_at TEXT NOT NULL DEFAULT ''",
   ]) {
     try {
       await db.prepare(sql).run();
@@ -168,21 +171,48 @@ function normalizeTranslationsPayload(
 
 function resolveWritableStatus(
   rawStatus: unknown,
-  role: string
-): { ok: true; status: ArticleStatus } | { ok: false; error: string } {
+  role: string,
+  rawPublishAt: unknown
+): { ok: true; status: ArticleStatus; publishAt: string } | { ok: false; error: string; code: 400 | 403 } {
   const canPublish = canEditAny(role);
-  if (rawStatus === 'draft') return { ok: true, status: 'draft' };
-  if (rawStatus === 'pending_review') return { ok: true, status: 'pending_review' };
+  if (canPublish && rawStatus === 'ready_to_publish' && rawPublishAt) {
+    const schedule = parsePublishAt(rawPublishAt);
+    return schedule.ok
+      ? { ok: true, status: 'ready_to_publish', publishAt: schedule.publishAt }
+      : { ok: false, error: schedule.error, code: 400 };
+  }
+  if (rawStatus === 'draft') return { ok: true, status: 'draft', publishAt: '' };
+  if (rawStatus === 'pending_review') return { ok: true, status: 'pending_review', publishAt: '' };
   if (rawStatus === 'published') {
     if (!canPublish) {
       return {
         ok: false,
         error: 'Writers cannot publish directly. Save as draft or submit for editorial review.',
+        code: 403,
       };
     }
-    return { ok: true, status: 'published' };
+    return { ok: true, status: 'published', publishAt: '' };
   }
-  return { ok: true, status: canPublish ? 'published' : 'pending_review' };
+  return { ok: true, status: canPublish ? 'published' : 'pending_review', publishAt: '' };
+}
+
+/**
+ * Only one article is the homepage lead, and one the long read. A scheduled article takes the
+ * spot when it goes live (publishDueArticles), so until then the current one stays.
+ */
+async function releaseHomepageSpots(
+  db: D1Database,
+  next: { isFeatured: boolean; isLongRead: boolean; publishAt: string },
+  keepSlug = ''
+) {
+  if (next.publishAt) return;
+  for (const [taken, column] of [[next.isFeatured, 'is_featured'], [next.isLongRead, 'is_long_read']] as const) {
+    if (!taken) continue;
+    await db
+      .prepare(`UPDATE articles SET ${column} = 0 WHERE ${column} = 1 AND publish_at = '' AND slug != ?`)
+      .bind(keepSlug)
+      .run();
+  }
 }
 
 /**
@@ -205,7 +235,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
     await ensureReviewColumns(env.DB);
     const selectSingleSql = `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
               body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, video_type, status, is_featured, is_long_read,
-              event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at
+              event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, publish_at, created_at, updated_at
        FROM articles
        WHERE slug = ?`;
     let row = await env.DB.prepare(selectSingleSql).bind(slug).first<Record<string, unknown>>();
@@ -230,13 +260,14 @@ export async function onRequestGet({ request, env }: PagesContext) {
       author_email: authorEmail,
       review_note: reviewNote,
       reviewed_at: reviewedAt,
+      publish_at: publishAt,
       ...publicFields
     } = row;
     const authorAvatar = lookupAuthorAvatar(avatarMap, authorEmail, row.author_name);
     return json({
       ok: true,
       article: isStaffViewer
-        ? { ...publicFields, author_avatar: authorAvatar, review_note: reviewNote, reviewed_at: reviewedAt }
+        ? { ...publicFields, author_avatar: authorAvatar, review_note: reviewNote, reviewed_at: reviewedAt, publish_at: publishAt }
         : { ...publicFields, author_avatar: authorAvatar },
     });
   }
@@ -252,7 +283,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
       ? env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                   body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, video_type, status, is_featured, is_long_read,
-                  event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
+                  event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, publish_at, created_at, updated_at,
                   (SELECT COUNT(*) FROM article_comments c
                    WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
            FROM articles
@@ -263,7 +294,7 @@ export async function onRequestGet({ request, env }: PagesContext) {
       : env.DB.prepare(
           `SELECT author_email, slug, category, kicker_en, kicker_fil, title_en, title_fil, deck_en, deck_fil,
                   body_en, body_fil, translations_json, author_name, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, video_type, status, is_featured, is_long_read,
-                  event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, created_at, updated_at,
+                  event_date, event_location, event_url, review_note, reviewed_by, reviewed_at, publish_at, created_at, updated_at,
                   (SELECT COUNT(*) FROM article_comments c
                    WHERE c.article_slug = articles.slug AND c.parent_id = '' AND c.status = 'open') AS open_comments
            FROM articles
@@ -346,7 +377,8 @@ export async function onRequestPost({ request, env }: PagesContext) {
     videoPoster?: string;
     videoDuration?: string;
     videoType?: string;
-    status?: 'published' | 'draft';
+    status?: ArticleStatus;
+    publishAt?: string;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -400,11 +432,11 @@ export async function onRequestPost({ request, env }: PagesContext) {
   const videoPoster = String(body.videoPoster || '').trim().slice(0, 500);
   const videoDuration = String(body.videoDuration || '').trim().slice(0, 32);
   const videoType = body.videoType === 'explainer' ? 'explainer' : category === 'videos' ? 'featured' : '';
-  const statusCheck = resolveWritableStatus(body.status, user.role);
+  const statusCheck = resolveWritableStatus(body.status, user.role, body.publishAt);
   if (!statusCheck.ok) {
-    return json({ ok: false, error: statusCheck.error }, 403);
+    return json({ ok: false, error: statusCheck.error }, statusCheck.code);
   }
-  const status = statusCheck.status;
+  const { status, publishAt } = statusCheck;
   const isFeatured = Boolean((body as { isFeatured?: boolean }).isFeatured);
   const isLongRead = Boolean((body as { isLongRead?: boolean }).isLongRead);
   if (!canEditAny(user.role) && (isFeatured || isLongRead)) {
@@ -423,12 +455,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
 
   try {
     await ensureReviewColumns(env.DB);
-    if (isFeatured) {
-      await env.DB.prepare('UPDATE articles SET is_featured = 0 WHERE is_featured = 1').run();
-    }
-    if (isLongRead) {
-      await env.DB.prepare('UPDATE articles SET is_long_read = 0 WHERE is_long_read = 1').run();
-    }
+    await releaseHomepageSpots(env.DB, { isFeatured, isLongRead, publishAt });
 
     const requestedSlug = slugify(body.slug || '');
     const baseSlug = requestedSlug || slugify(title) || 'story';
@@ -445,8 +472,8 @@ export async function onRequestPost({ request, env }: PagesContext) {
       `INSERT INTO articles (
          slug, category, kicker_en, kicker_fil, title_en, title_fil,
          deck_en, deck_fil, body_en, body_fil, translations_json, author_name, author_email, author_bio, photo_url, photo_caption, video_aspect, video_poster, video_duration, video_type, status,
-         is_featured, is_long_read, event_date, event_location, event_url
-       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         is_featured, is_long_read, event_date, event_location, event_url, publish_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
       .bind(
         slug,
@@ -474,11 +501,12 @@ export async function onRequestPost({ request, env }: PagesContext) {
         isLongRead ? 1 : 0,
         eventDate,
         eventLocation,
-        eventUrl
+        eventUrl,
+        publishAt
       )
       .run();
 
-    return json({ ok: true, slug, status }, 201);
+    return json({ ok: true, slug, status, publishAt }, 201);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to save article.';
     return json({ ok: false, error: message }, 500);
@@ -513,7 +541,9 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     videoDuration?: string;
     videoType?: string;
     status?: ArticleStatus;
-    reviewAction?: 'approve' | 'mark_ready' | 'request_changes';
+    /** ISO time with an offset. Used with status "ready_to_publish" or reviewAction "schedule". */
+    publishAt?: string;
+    reviewAction?: 'approve' | 'schedule' | 'unschedule' | 'mark_ready' | 'request_changes';
     reviewNote?: string;
     acknowledgeOpenComments?: boolean;
     isFeatured?: boolean;
@@ -574,20 +604,34 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     const slug = typeof body.slug === 'string' ? body.slug.trim() : '';
     if (
       !slug ||
-      (body.reviewAction !== 'approve' &&
-        body.reviewAction !== 'mark_ready' &&
-        body.reviewAction !== 'request_changes')
+      !['approve', 'schedule', 'unschedule', 'mark_ready', 'request_changes'].includes(body.reviewAction)
     ) {
       return json(
-        { ok: false, error: 'Valid slug and reviewAction ("approve", "mark_ready", or "request_changes") are required.' },
+        { ok: false, error: 'Valid slug and reviewAction ("approve", "schedule", "unschedule", "mark_ready", or "request_changes") are required.' },
         400
       );
     }
-    if (body.reviewAction === 'approve' && !canEditAny(user.role)) {
+    if (['approve', 'schedule', 'unschedule'].includes(body.reviewAction) && !canEditAny(user.role)) {
       return json(
-        { ok: false, error: 'Reviewers cannot publish articles. Tag as ready to publish or request changes instead.' },
+        { ok: false, error: 'Reviewers cannot publish or schedule articles. Tag as ready to publish or request changes instead.' },
         403
       );
+    }
+    if (body.reviewAction === 'unschedule') {
+      const cancelled = await env.DB.prepare(
+        `UPDATE articles SET publish_at = '', updated_at = datetime('now')
+         WHERE slug = ? AND status = 'ready_to_publish' AND publish_at != '' RETURNING slug`
+      )
+        .bind(slug)
+        .first<{ slug: string }>();
+      if (!cancelled) return json({ ok: false, error: 'This article is no longer scheduled.' }, 409);
+      return json({ ok: true, slug, status: 'ready_to_publish', publishAt: '' });
+    }
+    let publishAt = '';
+    if (body.reviewAction === 'schedule') {
+      const schedule = parsePublishAt(body.publishAt);
+      if (!schedule.ok) return json({ ok: false, error: schedule.error }, 400);
+      publishAt = schedule.publishAt;
     }
     if (body.reviewAction !== 'request_changes') {
       // Drafts started from the story board begin without a body.
@@ -612,11 +656,11 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     const nextStatus: ArticleStatus =
       body.reviewAction === 'approve'
         ? 'published'
-        : body.reviewAction === 'mark_ready'
+        : body.reviewAction === 'mark_ready' || body.reviewAction === 'schedule'
           ? 'ready_to_publish'
           : 'draft';
     const nextNote =
-      body.reviewAction === 'approve'
+      body.reviewAction === 'approve' || body.reviewAction === 'schedule'
         ? ''
         : typeof body.reviewNote === 'string'
           ? body.reviewNote.trim().slice(0, 1000)
@@ -624,14 +668,25 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     const reviewer = (user.name || user.email || user.userId).trim();
     const updated = await env.DB.prepare(
       `UPDATE articles
-       SET status = ?, review_note = ?, reviewed_by = ?, reviewed_at = datetime('now'), updated_at = datetime('now')
-       WHERE slug = ?
-       RETURNING slug`
+       SET status = ?, publish_at = ?, review_note = ?, reviewed_by = ?, reviewed_at = datetime('now'), updated_at = datetime('now')
+       WHERE slug = ? AND (? = '' OR status != 'published')
+       RETURNING slug, is_featured, is_long_read`
     )
-      .bind(nextStatus, nextNote, reviewer, slug)
-      .first<{ slug: string }>();
+      .bind(nextStatus, publishAt, nextNote, reviewer, slug, publishAt)
+      .first<{ slug: string; is_featured: number; is_long_read: number }>();
+    if (!updated && publishAt && (await env.DB.prepare('SELECT slug FROM articles WHERE slug = ?').bind(slug).first())) {
+      return json({ ok: false, error: 'This article is already published.' }, 409);
+    }
+    if (updated && nextStatus === 'published') {
+      // It may have been scheduled as the lead or long read, which leaves the current one in place until now.
+      await releaseHomepageSpots(
+        env.DB,
+        { isFeatured: Boolean(updated.is_featured), isLongRead: Boolean(updated.is_long_read), publishAt: '' },
+        slug
+      );
+    }
     if (!updated) return json({ ok: false, error: 'Article not found.' }, 404);
-    return json({ ok: true, slug, status: nextStatus, reviewNote: nextNote, reviewedBy: reviewer, openComments });
+    return json({ ok: true, slug, status: nextStatus, publishAt, reviewNote: nextNote, reviewedBy: reviewer, openComments });
   }
 
   if (!canWrite(user.role)) {
@@ -649,11 +704,11 @@ export async function onRequestPatch({ request, env }: PagesContext) {
   const videoPoster = String(body.videoPoster || '').trim().slice(0, 500);
   const videoDuration = String(body.videoDuration || '').trim().slice(0, 32);
   const videoType = body.videoType === 'explainer' ? 'explainer' : category === 'videos' ? 'featured' : '';
-  const statusCheck = resolveWritableStatus(body.status, user.role);
+  const statusCheck = resolveWritableStatus(body.status, user.role, body.publishAt);
   if (!statusCheck.ok) {
-    return json({ ok: false, error: statusCheck.error }, 403);
+    return json({ ok: false, error: statusCheck.error }, statusCheck.code);
   }
-  const status = statusCheck.status;
+  const { status, publishAt } = statusCheck;
   const isFeatured = Boolean(body.isFeatured);
   const isLongRead = Boolean(body.isLongRead);
   if (!canEditAny(user.role) && (isFeatured || isLongRead)) {
@@ -689,11 +744,15 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     targetSlug = normalized;
   }
 
-  const existing = await env.DB.prepare('SELECT author_email FROM articles WHERE slug = ?')
+  const existing = await env.DB.prepare('SELECT author_email, status FROM articles WHERE slug = ?')
     .bind(slug)
-    .first<{ author_email?: string }>();
+    .first<{ author_email?: string; status: string }>();
   if (!existing) {
     return json({ ok: false, error: 'Article not found.' }, 404);
+  }
+  // Scheduling a live article would take it offline until then.
+  if (publishAt && existing.status === 'published') {
+    return json({ ok: false, error: 'This article is already published.' }, 409);
   }
 
   if (!canEditAny(user.role)) {
@@ -713,16 +772,11 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     }
   }
 
-  if (isFeatured) {
-    await env.DB.prepare('UPDATE articles SET is_featured = 0 WHERE is_featured = 1').run();
-  }
-  if (isLongRead) {
-    await env.DB.prepare('UPDATE articles SET is_long_read = 0 WHERE is_long_read = 1').run();
-  }
+  await releaseHomepageSpots(env.DB, { isFeatured, isLongRead, publishAt });
 
   const reviewer = canEditAny(user.role) ? (user.name || user.email || user.userId).trim() : null;
   const nextReviewNote =
-    status === 'published' || status === 'pending_review'
+    status === 'published' || status === 'pending_review' || publishAt
       ? ''
       : canEditAny(user.role) && typeof body.reviewNote === 'string'
         ? body.reviewNote.trim().slice(0, 1000)
@@ -741,7 +795,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
          deck_en = ?, deck_fil = ?, body_en = ?, body_fil = ?, translations_json = ?, photo_url = ?, photo_caption = ?,
          video_aspect = ?, video_poster = ?, video_duration = ?, video_type = ?,
          status = ?, is_featured = ?, is_long_read = ?,
-         event_date = ?, event_location = ?, event_url = ?,
+         event_date = ?, event_location = ?, event_url = ?, publish_at = ?,
          review_note = COALESCE(?, review_note),
          reviewed_by = COALESCE(?, reviewed_by),
          reviewed_at = CASE WHEN ? IS NOT NULL THEN datetime('now') ELSE reviewed_at END,
@@ -774,6 +828,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
       eventDate,
       eventLocation,
       eventUrl,
+      publishAt,
       nextReviewNote,
       reviewer,
       reviewer,
@@ -788,7 +843,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     await recordSlugRename(env.DB as unknown as RedirectD1Database, slug, targetSlug);
   }
 
-  return json({ ok: true, slug: targetSlug, status });
+  return json({ ok: true, slug: targetSlug, status, publishAt });
 }
 
 export async function onRequestDelete({ request, env }: PagesContext) {
