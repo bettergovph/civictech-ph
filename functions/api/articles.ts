@@ -113,6 +113,7 @@ export async function ensureReviewColumns(db: D1Database) {
     "ALTER TABLE articles ADD COLUMN video_duration TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN video_type TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE articles ADD COLUMN translations_json TEXT NOT NULL DEFAULT ''",
+    // no migration for publish_at, it would fail as a duplicate since merging deploys first
     "ALTER TABLE articles ADD COLUMN publish_at TEXT NOT NULL DEFAULT ''",
   ]) {
     try {

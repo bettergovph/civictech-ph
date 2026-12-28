@@ -60,6 +60,13 @@ test('editors schedule articles, and only approved ones go live when their time 
     }
     await env.DB.prepare('DELETE FROM articles').run();
 
+    // the timer can run before anything else after a deploy
+    const hasColumn = async () =>
+      (await env.DB.prepare("SELECT name FROM pragma_table_info('articles') WHERE name = 'publish_at'").all()).results.length === 1;
+    assert.equal(await hasColumn(), false, 'No migration adds publish_at');
+    await worker.scheduled({ cron: PUBLISH_CRON } as ScheduledController, env);
+    assert.equal(await hasColumn(), true, 'The Worker adds publish_at itself');
+
     const pair = await crypto.subtle.generateKey(
       { name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
       true,
