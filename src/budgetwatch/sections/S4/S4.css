@@ -1,5 +1,5 @@
 .bw-s4-chart {
-  padding-top: 2.25rem;
+  padding-top: 1.5rem;
 }
 
 .bw-s4-table {
@@ -49,17 +49,10 @@
 }
 
 .bw-s4-table .bw-track {
-  --bw-bar: 26px;
-  --bw-bar-inset: 4px;
+  --bw-bar: 17px;
+  --bw-bar-inset: 1px;
   grid-column: 1 / -1;
-  margin: 0 0 4px;
-}
-
-/* A bar is thin, but the whole row can be pressed. */
-.bw-s4-table .bw-bar::before {
-  content: '';
-  position: absolute;
-  inset: -22px 0 -4px;
+  margin: 0 0 3px;
 }
 
 .bw-s4-apart {
@@ -87,9 +80,5 @@
     grid-column: 2;
     grid-row: 1;
     margin: 0;
-  }
-
-  .bw-s4-table .bw-bar::before {
-    inset: 0;
   }
 }

@@ -11,7 +11,7 @@
 }
 
 .bw-lights {
-  margin-top: 2.75rem;
+  margin-top: 2.25rem;
 }
 
 .bw-lights-label {
@@ -168,12 +168,12 @@
     margin-left: 50%;
   }
 
-  /* The picture takes two thirds. The count stands beside the lights, on rows the picture shares. */
+  /* The picture takes the whole width: a road with large gates, and the lights as a line or a wall. The
+     numbers stand beside the gates, straight above their lights. */
   .bw-lights {
     margin-top: 5rem;
     display: grid;
     grid-template-columns: 2fr 1fr;
-    grid-template-rows: auto auto auto auto;
     column-gap: 48px;
   }
 
@@ -182,28 +182,38 @@
   }
 
   .bw-lights-picture {
+    grid-column: 1 / -1;
     grid-row: 2;
+    padding-bottom: 14px;
   }
 
   .bw-gates {
-    padding-left: 238px;
+    padding-left: 384px;
   }
 
   .bw-gate {
-    min-height: 84px;
+    min-height: 116px;
+    font: var(--bw-text-say);
+  }
+
+  .bw-gate strong {
+    font: var(--bw-text-stop);
   }
 
   .bw-gate img {
-    right: calc(100% + 20px);
-    width: 176px;
+    right: calc(100% + 34px);
+    width: 320px;
   }
 
   .bw-gate-both {
-    left: 84px;
+    left: 108px;
+    right: auto;
+    max-width: 12.5rem;
+    font: var(--bw-text-say);
   }
 
   .bw-gate-both::before {
-    height: 96px;
+    height: 140px;
   }
 
   .bw-lights-field {
@@ -211,39 +221,24 @@
   }
 
   .bw-lights .bw-lights-result {
+    position: relative;
+    z-index: 1;
     grid-column: 2;
-    grid-row: 2 / 5;
-    display: grid;
-    grid-template-rows: subgrid;
-    margin: 0;
+    grid-row: 2;
+    align-self: start;
+    margin: 26px 0 0;
     padding: 0;
   }
 
-  .bw-lights-result > .bw-lights-count {
-    align-self: end;
+  .bw-lights-sentence {
+    margin-top: 10px;
   }
 
   .bw-lights .bw-lights-amount {
-    margin: 18px 0 0;
+    margin: 20px 0 0;
   }
 
-  .bw-lights-sentence {
-    position: relative;
-    margin-top: 6px;
-  }
-
-  /* The larger group stands beside its field, and ends where the field ends. */
-  .bw-lights-chambers .bw-lights-result {
-    grid-row: 2;
-    align-self: end;
-    display: block;
-  }
-
-  /* From under the rings to the first line of the sentence beside the picture. */
   .bw-lights-bicam .bw-lights-sentence::before {
-    left: calc(-200% - 42px);
-    top: -2px;
-    width: calc(200% + 34px);
-    height: 1.9rem;
+    content: none;
   }
 }

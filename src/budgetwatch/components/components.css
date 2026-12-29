@@ -178,7 +178,7 @@
 .bw-stop-sides {
   position: relative;
   width: min(100% - 100px, 27rem);
-  margin: 430px auto 0;
+  margin: 372px auto 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
@@ -191,7 +191,7 @@
 
 .bw-stop-end {
   width: 300px;
-  margin: 290px auto 0;
+  margin: 246px auto 0;
 }
 
 .bw-stop-end .bw-object {
@@ -203,7 +203,7 @@
 .bw-way-line .bw-stop-start {
   width: 240px;
   margin: 0 auto;
-  padding-top: 40px;
+  padding-top: 24px;
   display: flex;
   flex-direction: column-reverse;
 }
@@ -216,11 +216,11 @@
 
 .bw-way-line .bw-stop-sides {
   width: min(100% - 96px, 27rem);
-  margin-top: 270px;
+  margin-top: 222px;
 }
 
 .bw-way-line .bw-stop-end {
-  margin-top: 270px;
+  margin-top: 232px;
 }
 
 /* When the loop with both answers stands in the middle of the window, the picture waits there for a
@@ -367,6 +367,13 @@
 
 button.bw-bar {
   cursor: pointer;
+}
+
+/* A bar is thin, but its line of words can be pressed too. */
+button.bw-bar::before {
+  content: '';
+  position: absolute;
+  inset: -14px 0 -2px;
 }
 
 .bw-bar i {

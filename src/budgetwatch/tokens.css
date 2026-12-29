@@ -149,7 +149,7 @@
   --bw-text-section: 560 2.25rem / 1.04 var(--font-sans);
   --bw-text-request: 850 min(16.5vw, 4.5rem) / 0.92 var(--font-sans);
   --bw-text-title: 850 min(12vw, 3rem) / 0.96 var(--font-sans);
-  --bw-text-finding: 560 1.5rem / 1.2 var(--font-sans);
+  --bw-text-finding: 560 1.4375rem / 1.18 var(--font-sans);
   --bw-text-name: 850 1.75rem / 1.05 var(--font-sans);
   --bw-text-count: 850 1.75rem / 1.1 var(--font-sans);
   --bw-text-stop: 800 1.1875rem / 1.12 var(--font-sans);
@@ -176,21 +176,21 @@
   --bw-margin: 20px;
   --bw-page: 1120px;
   --bw-column: 34rem;
-  --bw-between: 4rem;
-  --bw-letter-before: 11vh;
-  --bw-letter-after: 5vh;
+  --bw-between: 2.75rem;
+  --bw-letter-before: 5vh;
+  --bw-letter-after: 2vh;
   --bw-header: 60px;
   --bw-touch: 44px;
   --bw-button: 52px;
-  --bw-bar: 44px;
-  --bw-bar-inset: 7px;
+  --bw-bar: 30px;
+  --bw-bar-inset: 3px;
   /* Room to the right of a bar for the court-ordered return to slide into. */
   --bw-bar-room: 26px;
   --bw-slide: 22px;
   --bw-slide-label: 6px;
 
   /* How much scrolling the picture of a loop waits for. motion/road.ts reads it from the page. */
-  --bw-hold: 26vh;
+  --bw-hold: 14vh;
 
   --bw-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --bw-ease-bar: cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -205,7 +205,7 @@
     --bw-text-title: 850 4rem / 0.94 var(--font-sans);
     --bw-text-finding: 560 2rem / 1.16 var(--font-sans);
     --bw-text-name: 850 2.25rem / 1 var(--font-sans);
-    --bw-text-count: 850 2.5rem / 1.05 var(--font-sans);
+    --bw-text-count: 850 3.75rem / 0.98 var(--font-sans);
     --bw-text-stop: 800 1.625rem / 1.1 var(--font-sans);
     --bw-text-group: 700 1.25rem / 1.25 var(--font-sans);
     --bw-text-say: 450 1.5rem / 1.4 var(--font-sans);
@@ -213,10 +213,13 @@
     --bw-text-amount: 800 1.25rem / 1.3 var(--font-sans);
     --bw-wide: 122%;
     --bw-margin: 96px;
-    --bw-between: 8rem;
-    --bw-letter-before: 26vh;
-    --bw-letter-after: 14vh;
+    --bw-between: 7rem;
+    --bw-hold: 26vh;
+    --bw-letter-before: 13vh;
+    --bw-letter-after: 7vh;
     --bw-header: 76px;
+    --bw-bar: 44px;
+    --bw-bar-inset: 7px;
     --bw-bar-room: 40px;
     --bw-slide: 36px;
     --bw-slide-label: 36px;

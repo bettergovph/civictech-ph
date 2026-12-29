@@ -1,7 +1,7 @@
 /* The line of first light, before the script draws the road that runs to it. */
 .bw-s6-horizon {
-  height: 52vh;
-  min-height: 340px;
+  height: 42vh;
+  min-height: 300px;
   margin-top: 1rem;
   background: linear-gradient(90deg, transparent 12%, var(--bw-dawn), transparent 88%) no-repeat 0 46% / 100% 1.5px;
 }
@@ -17,9 +17,15 @@
 }
 
 .bw-s6-after {
-  padding-top: 2rem;
+  padding-top: 1.25rem;
 }
 
 .bw-s6-after > * + * {
   margin-top: 18px;
+}
+
+@media (min-width: 900px) {
+  .bw-s6-horizon {
+    height: 58vh;
+  }
 }

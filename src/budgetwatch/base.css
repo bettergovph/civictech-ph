@@ -180,9 +180,9 @@ html body {
 
 /* An object in the free space beside a heading or a finding. */
 .bw-beside {
-  width: 210px;
-  height: 150px;
-  margin: 8px -8px -12px auto;
+  width: 200px;
+  height: 130px;
+  margin: 0 -8px -14px auto;
 }
 
 .bw-text {
@@ -209,7 +209,7 @@ html body {
 
 .bw-notes-below {
   max-width: 44rem;
-  margin-top: 2.5rem;
+  margin-top: 1.75rem;
 }
 
 .bw-notes-below > * + * {

@@ -3,7 +3,7 @@
 }
 
 .bw-s2c .bw-finding-row {
-  margin-top: 2.25rem;
+  margin-top: 1.5rem;
 }
 
 .bw-s2c-group {
@@ -37,7 +37,7 @@
 .bw-s2c-rows {
   margin-top: 16px;
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 /* The name of the stage and its amount on one line. If they do not fit, the amount goes below. */
@@ -94,7 +94,7 @@
 }
 
 .bw-s2c-after {
-  margin-top: 2.5rem;
+  margin-top: 1.75rem;
 }
 
 @media (min-width: 900px) {
@@ -114,5 +114,12 @@
 
   .bw-s2c-rows {
     margin-top: 0;
+  }
+}
+
+/* On a phone the bill has just been on screen. */
+@media (max-width: 899px) {
+  .bw-s2c .bw-beside {
+    display: none;
   }
 }
