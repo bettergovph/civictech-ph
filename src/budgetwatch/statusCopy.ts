@@ -87,6 +87,15 @@ const CHECKING_SHARE_TEXT =
 const EXECUTIVE_ORDER =
   'Rules on aid can still be issued, for example through an executive order, which is an instruction from the President to government agencies.';
 
+const CLOSING_NOTHING_VETOED =
+  'The added projects stay in the budget. The letter also asked for checks before money is released, and that can still be done.';
+const COMPARE = 'Compare the result with what the letter asked.';
+const RESULT_SHARE_TEXT =
+  'A letter asked for vetoes on added projects and clear rules on aid. Here is the result so far.';
+
+const regionsHappened = (published: boolean) =>
+  published ? 'We have found these amounts published.' : 'We have not found these amounts published.';
+
 const AFTER = {
   requestsHeading: 'The letter asked for vetoes on projects, rules on aid, and wider reforms.',
   uncertainAmounts:
@@ -188,6 +197,42 @@ export function getStatusCopy(status: Status): StatusCopy {
         },
       };
 
+    case 'law-without-signature-results': {
+      const rules = rulesResultCopy(status.rulesResult);
+      const rulesIssued = status.rulesResult.kind === 'issued';
+      const noVeto =
+        'The budget became law without the President’s signature. We found no veto of the added projects in the official documents.';
+      return {
+        ...AFTER,
+        seo: {
+          title: '2027 budget, law without a signature: what happened to the added projects — CivicTech Journal',
+          description:
+            'The 2027 budget became law without the President’s signature. See what happened to the projects Congress added, and to the request for rules on aid.',
+          shareTitle: 'The 2027 budget is law without a signature. What happened to the added projects',
+          shareText: RESULT_SHARE_TEXT,
+        },
+        headline: rulesIssued
+          ? 'The 2027 budget became law without the President’s signature. Here is what happened to the added projects and to the rules on aid'
+          : 'The 2027 budget became law without the President’s signature. Here is what happened to the added projects, and what is still open on aid',
+        intro: ASKED_INTRO,
+        statusLine: {
+          date: `As of ${asOf}: became law on ${formatDate(status.signedOn)}, without a signature`,
+          veto: `Veto: ${VETO_RESULT.none.line}`,
+          rules: `Rules on aid: ${rules.line}`,
+        },
+        ask: {
+          label: ASKED_LABEL,
+          happened: { aid: rules.happened, projects: noVeto, regions: regionsHappened(status.regionalAmountsPublished) },
+        },
+        next: {
+          heading: rulesIssued
+            ? 'The budget is law without a signature, and new rules on aid are out.'
+            : 'The budget is law without a signature. Rules on aid can still come.',
+          paragraphs: [`${noVeto} ${rules.happened}`, CLOSING_NOTHING_VETOED, COMPARE],
+        },
+      };
+    }
+
     case 'results': {
       const veto = VETO_RESULT[status.vetoResult];
       const rules = rulesResultCopy(status.rulesResult);
@@ -199,8 +244,7 @@ export function getStatusCopy(status: Status): StatusCopy {
           description:
             'The 2027 budget is law. See what happened to the projects Congress added, and to the request for rules on aid.',
           shareTitle: 'What happened to the projects added to the 2027 budget',
-          shareText:
-            'A letter asked for vetoes on added projects and clear rules on aid. Here is the result so far.',
+          shareText: RESULT_SHARE_TEXT,
         },
         headline: rulesIssued
           ? 'The 2027 budget is law. Here is what happened to the added projects and to the rules on aid'
@@ -216,9 +260,7 @@ export function getStatusCopy(status: Status): StatusCopy {
           happened: {
             aid: rules.happened,
             projects: veto.happened,
-            regions: status.regionalAmountsPublished
-              ? 'We have found these amounts published.'
-              : 'We have not found these amounts published.',
+            regions: regionsHappened(status.regionalAmountsPublished),
           },
         },
         next: {
@@ -228,9 +270,9 @@ export function getStatusCopy(status: Status): StatusCopy {
           paragraphs: [
             `${veto.happened} ${rules.happened}`,
             status.vetoResult === 'none'
-              ? 'The added projects stay in the budget. The letter also asked for checks before money is released, and that can still be done.'
+              ? CLOSING_NOTHING_VETOED
               : 'The letter also asked for checks before money is released for the projects that stay. That can still be done.',
-            'Compare the result with what the letter asked.',
+            COMPARE,
           ],
           vetoMessageUrl: status.vetoMessageUrl,
         },

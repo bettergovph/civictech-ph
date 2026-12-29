@@ -12,6 +12,13 @@ export const SAMPLE_STATUSES: Record<string, Status> = {
   before: { state: 'before', asOf: '2026-12-29' },
   checking: { state: 'checking', asOf, signedOn },
   'law-without-signature': { state: 'law-without-signature', asOf, signedOn },
+  'law-without-signature-results': {
+    state: 'law-without-signature-results', asOf, signedOn, rulesResult: { kind: 'none' }, regionalAmountsPublished: false,
+  },
+  'law-without-signature-results-rules': {
+    state: 'law-without-signature-results', asOf, signedOn, regionalAmountsPublished: true,
+    rulesResult: { kind: 'issued', on: '2027-01-12', referrals: true },
+  },
   'results-none': {
     state: 'results', asOf, signedOn, vetoResult: 'none', rulesResult: { kind: 'none' }, regionalAmountsPublished: false,
   },

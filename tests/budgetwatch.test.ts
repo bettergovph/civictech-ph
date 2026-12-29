@@ -107,6 +107,11 @@ test('the status switch drives wording that follows the result', () => {
   assert.equal(all.statusLine.rules, 'Rules on aid: issued on 12 January 2027');
   assert.equal(getStatusCopy(SAMPLE_STATUSES.before).ask.happened, null);
   assert.match(getStatusCopy(SAMPLE_STATUSES['law-without-signature']).statusLine.date, /became law on 4 January 2027, without a signature$/);
+  for (const name of ['law-without-signature-results', 'law-without-signature-results-rules']) {
+    const copy = strings(getStatusCopy(SAMPLE_STATUSES[name])).join('\n');
+    assert.doesNotMatch(copy, /signed on|The President (?:vetoed|did not veto)/, name);
+    assert.match(copy, /became law on 4 January 2027, without a signature/, name);
+  }
   assert.throws(() => formatDate('2027-02-30'), /not a YYYY-MM-DD date/);
   assert.ok(STATUS.asOf <= new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10), 'the "as of" date is in the future');
 });
