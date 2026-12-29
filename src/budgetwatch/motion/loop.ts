@@ -76,7 +76,12 @@ export function startLoop(still = false): Loop {
   }, { passive: true });
   document.addEventListener('visibilitychange', wake);
   window.addEventListener('resize', layout);
-  new ResizeObserver(layout).observe(document.body);
+  // It reports once right away, when everything has just been measured.
+  let first = true;
+  new ResizeObserver(() => {
+    if (!first) layout();
+    first = false;
+  }).observe(document.body);
   // Late fonts move words without changing the size of the page.
   void document.fonts?.ready.then(layout);
 

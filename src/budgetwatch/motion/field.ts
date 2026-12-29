@@ -45,6 +45,8 @@ void main(){
   gl_FragColor=vec4(c,1.);
 }`;
 
+const GRAIN = 128;
+
 /** One small tile of film grain, made here and repeated: no download, and no work per frame. */
 function grainTile(size: number, paint: (value: number) => [number, number, number, number]): string {
   const canvas = document.createElement('canvas');
@@ -62,8 +64,8 @@ export function startGrain(palette: Palette) {
   const ratio = Math.min(3, window.devicePixelRatio || 1);
   const cell = Math.max(1, Math.round((isWide() ? 1.35 : 1) * ratio));
   const [dark, light] = [channels(palette.night), channels(palette.speck)];
-  grain.style.backgroundImage = grainTile(200, (v) => (v < 0 ? [...dark, Math.min(210, -v * 200)] : [...light, v * 24]));
-  grain.style.backgroundSize = `${(200 * cell) / ratio}px`;
+  grain.style.backgroundImage = grainTile(GRAIN, (v) => (v < 0 ? [...dark, Math.min(210, -v * 200)] : [...light, v * 24]));
+  grain.style.backgroundSize = `${(GRAIN * cell) / ratio}px`;
 }
 
 export function startField({ now, each, onLayout }: Loop, palette: Palette) {

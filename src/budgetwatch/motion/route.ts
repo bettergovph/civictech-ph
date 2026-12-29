@@ -42,6 +42,8 @@ interface Bend {
   points: Point[];
   /** How round the bends are, in pixels. */
   soft: number;
+  /** Bends may not swing out further than this, left and right. */
+  within?: readonly [number, number];
 }
 
 export interface Plan {
@@ -71,7 +73,8 @@ export function planRoute({ kind, width: W, height: H, wide, from, to, start, si
   if (!start || !sides || !end || !to) throw new Error('budgetwatch: a way that splits needs its start, sides and end');
 
   const middle = W / 2;
-  const page = Math.min(W, 1120);
+  // A phone's road keeps to a phone's width, on any window that has one column.
+  const page = Math.min(W, wide ? 1120 : 430);
   const left = (W - page) / 2;
   const below = start.y + start.height;
   // How far the loop reaches above and below its words. The page leaves room for it: components.css.
@@ -86,10 +89,14 @@ export function planRoute({ kind, width: W, height: H, wide, from, to, start, si
     const [x, y] = from ?? [middle, below];
     const swing = (wide ? 0.12 : 0.2) * page;
     trunk = { soft: 40 * scale, points: [[x, y], [x, y + 30 * scale], [middle - swing, y + (split - y) * 0.46], [middle, split - 50 * scale], [middle, split]] };
-  } else if (wide) {
-    trunk = { soft: 54, points: [[W + 60, 70], [middle + page * 0.3, 60], [left + page * 0.16, 110], [left + page * 0.03, start.y + start.height * 0.62], [left + page * 0.22, below + 50], [left + page * 0.7, below + 40], [left + page * 0.9, below + 130], [left + page * 0.72, below + 220], [middle + 90, split - 160], [middle, split - 84], [middle, split]] };
   } else {
-    trunk = { soft: 24, points: [[W + 30, 40], [W * 0.55, 34], [W * 0.12, 90], [W * 0.09, start.y + start.height * 0.68], [W * 0.35, below + 26], [W * 0.8, below + 44], [W * 0.9, below + 112], [W * 0.6, below + 168], [W * 0.16, below + 206], [W * 0.18, below + 276], [middle - 24, split - 78], [middle, split - 42], [middle, split]] };
+    // In from the right, a wide bend to the left round the start, a tight one to the right, and down to
+    // the split. Its heights are shares of the room below the start, so no pass can touch another.
+    const room = split - below;
+    const at = (x: number, y: number): Point => [left + page * x, below + room * y];
+    trunk = wide
+      ? { soft: 54, points: [[W + 60, 70], [left + page * 0.8, 60], [left + page * 0.16, 110], [left + page * 0.03, start.y + start.height * 0.62], at(0.22, 0.14), at(0.66, 0.12), at(0.88, 0.4), at(0.7, 0.66), at(0.55, 0.72), [middle, split - 60], [middle, split]] }
+      : { soft: 24, points: [[W + 30, 40], [left + page * 0.55, 34], [left + page * 0.12, 90], [left + page * 0.09, start.y + start.height * 0.68], at(0.32, 0.1), at(0.74, 0.14), at(0.9, 0.4), at(0.68, 0.64), at(0.53, 0.76), [middle, split - 30], [middle, split]] };
   }
 
   const foot = sides.y + sides.height;
@@ -98,7 +105,7 @@ export function planRoute({ kind, width: W, height: H, wide, from, to, start, si
     [0, split], [0, split + 44 * scale], [out * 0.72, split + 112 * scale], [out, sides.y + 34], [out, foot - 20], [out * 0.95, foot + gap * 0.16],
     [out * 0.72, foot + gap * 0.44], [out * 0.42, foot + gap * 0.66], [0, join - 40 * scale], [0, join],
   ];
-  const side = (sign: 1 | -1): Bend => ({ soft: 40 * (wide ? 1 : 0.5), points: branch.map(([x, y]) => [middle + sign * x, y]) });
+  const side = (sign: 1 | -1): Bend => ({ soft: 40 * (wide ? 1 : 0.5), within: [middle - out, middle + out], points: branch.map(([x, y]) => [middle + sign * x, y]) });
   return {
     trunk,
     left: side(-1),
@@ -148,7 +155,7 @@ function round(line: Point[], radius: number): Point[] {
 }
 
 /** A smooth line through points: centripetal Catmull-Rom, which never loops back on itself. */
-export function traceBend({ points, soft }: Bend): Point[] {
+export function traceBend({ points, soft, within: [least, most] = [-Infinity, Infinity] }: Bend): Point[] {
   const all = [points[0], ...points, points[points.length - 1]];
   const line: Point[] = [];
   const distance = (a: Point, b: Point) => Math.max(1e-3, Math.hypot(b[0] - a[0], b[1] - a[1]) ** 0.5);
@@ -170,7 +177,7 @@ export function traceBend({ points, soft }: Bend): Point[] {
     }
   }
   line.push(points[points.length - 1]);
-  return space(round(space(line), soft));
+  return space(round(space(line).map(([x, y]) => [Math.max(least, Math.min(most, x)), y]), soft));
 }
 
 export interface Part {

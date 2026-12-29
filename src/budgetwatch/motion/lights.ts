@@ -82,12 +82,17 @@ export function startLights({ now, each, onLayout, wake }: Loop, colours: Palett
     result.style.setProperty('--bw-across', `${Math.round(Math.max(0, across))}px`);
   }
 
+  // Laying out thousands of lights takes a phone a moment. It waits until the reader is a few screens away.
   const later = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 30));
   let busy = false;
   function layOut() {
-    const group = groups.find(({ work }) => work);
+    const group = groups.find(({ work, picture }) => work && picture.getBoundingClientRect().top < now.height * 4);
     busy = group !== undefined;
     if (!group?.work) return;
+    later(() => step(group));
+  }
+  function step(group: Group) {
+    if (!group.work) return layOut();
     const { done, value } = group.work.next();
     if (done) {
       group.work = null;
@@ -95,7 +100,7 @@ export function startLights({ now, each, onLayout, wake }: Loop, colours: Palett
       place(group);
       wake();
     }
-    later(layOut);
+    layOut();
   }
 
   onLayout(() => {
@@ -112,7 +117,6 @@ export function startLights({ now, each, onLayout, wake }: Loop, colours: Palett
           width, pitch: spacing(width), road: { x: middle / width, width: road / width },
           ...(marked && { marks: { count: marked, x: below() ? 0.03 : 0.68, edge: below() ? 'bottom' as const : 'top' as const } }),
         });
-        if (!busy) { busy = true; later(layOut); }
       }
       place(group);
     }
@@ -144,6 +148,7 @@ export function startLights({ now, each, onLayout, wake }: Loop, colours: Palett
 
   each((seconds) => {
     let more = false;
+    if (!busy && groups.some(({ work }) => work)) layOut();
     const share = 1 - Math.exp(-seconds * 7);
     for (const group of groups) {
       const { element, picture, field, lights, width, height, top, gates } = group;

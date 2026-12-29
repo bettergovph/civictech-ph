@@ -4,6 +4,7 @@
 @import './base.css';
 @import './art/type.css';
 @import './art/bars.css';
+@import './art/button.css';
 @import './art/points.css';
 @import './components/components.css';
 @import './sections/S1/S1.css';

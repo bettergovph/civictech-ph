@@ -108,6 +108,12 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
     let head = -1;
     let pulse: number | null = null;
     let march = 0;
+    /** Lays the road itself. That takes a phone a moment, so it waits until the reader comes near. */
+    let layAhead: (() => void) | null = null;
+    const layNow = () => {
+      layAhead?.();
+      layAhead = null;
+    };
 
     const layout = () => {
       const room = measure(figure, kind);
@@ -130,7 +136,9 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       surface = new Path2D();
       ribbons = [];
       lamps = [];
-      if (kind !== 'line') layRoad(plan.road, room.wide, [room.start, room.sides, room.end].filter((box) => box !== undefined));
+      const stops = [room.start, room.sides, room.end].filter((box) => box !== undefined);
+      layAhead = kind === 'line' ? null : () => layRoad(plan.road, room.wide, stops);
+      if (kind === 'lead-in') layNow();
 
       const ratio = Math.min(2, window.devicePixelRatio || 1);
       const below = kind === 'lead-in' ? 60 : 0;
@@ -483,7 +491,8 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
         }
         waited = 0;
       }
-      for (const tile of tiles) if (tile.stale && near(tile, 0.6)) drawTile(tile);
+      if (layAhead && top - now.y < now.height * 3 && top + figure.offsetHeight > now.y - now.height) layNow();
+      if (!layAhead) for (const tile of tiles) if (tile.stale && near(tile, 0.6)) drawTile(tile);
       return head !== target || pulse !== null;
     });
 

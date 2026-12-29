@@ -1,0 +1,112 @@
+/*
+ * The main button, built like the large letters: the same light, falling from icy to lilac, and the same
+ * film grain on a solid plate, which stands in front of a thin wireframe body. It is the only solid plate on the page, so it stays the clearest thing to press.
+ *
+ *   <a class="letter-button"><span>Read the full letter</span></a>
+ *
+ *   hover     the plate comes a little further out of its body, and a light passes over it once, taking the grain along
+ *   pressed   the plate is pushed flat into its body
+ *   focus     a second frame round the whole button, clear of both the plate and the body
+ *
+ * The element itself never moves, only what is painted: the area to press stays where it is.
+ *
+ * Tokens: --plate-high and --plate-low (icy to lilac, the light of the large letters), --plate-lit (the passing light), --plate-ink (the words),
+ *         --plate-calm (a tone between high and low, at about 70%), --wire, --focus, --type-grain
+ */
+.letter-button {
+  --shift: 0px;
+  --out: 5px; /* how far the plate stands in front of its body */
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 28px;
+  /* Room for the body, so that nothing beside the button touches it. */
+  margin: 0 8px 8px 0;
+  color: var(--plate-ink);
+  text-decoration: none;
+  translate: 0 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The plate. */
+.letter-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(104deg, transparent 41%, var(--plate-lit) 48%, var(--plate-lit) 52%, transparent 59%) 115% 0 / 320% 100% no-repeat,
+    var(--type-grain) 0 0 / 128px 128px,
+    linear-gradient(172deg, var(--plate-high) 8%, var(--plate-low) 96%);
+  transition: background-position 0s;
+}
+
+/* The body: a frame further back, with the short lines that join it to three corners of the plate. */
+.letter-button::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--out) * -1) calc(var(--out) * -1) 0;
+  z-index: -2;
+  --line: 1.4px;
+  --deep: var(--out);
+  background:
+    linear-gradient(45deg, transparent calc(50% - 0.8px), var(--wire) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)) 100% 0 / var(--deep) var(--deep),
+    linear-gradient(45deg, transparent calc(50% - 0.8px), var(--wire) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)) 0 100% / var(--deep) var(--deep),
+    linear-gradient(var(--wire) 0 0) 100% 100% / var(--line) calc(100% - var(--deep)),
+    linear-gradient(var(--wire) 0 0) 100% 100% / calc(100% - var(--deep)) var(--line),
+    linear-gradient(45deg, transparent calc(50% - 0.8px), var(--wire) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)) 100% 100% / var(--deep) var(--deep);
+  background-repeat: no-repeat;
+}
+
+/* The words lie on a calm patch: the grain stays, but much weaker behind them. */
+.letter-button > span::before {
+  content: '';
+  position: absolute;
+  inset: 6px 10px;
+  z-index: -1;
+  background: radial-gradient(50% 60% at 50% 50%, var(--plate-calm) 50%, transparent 100%);
+}
+
+/* The words and the plate move together; the body stays. */
+.letter-button > span,
+.letter-button::before {
+  translate: var(--shift) var(--shift);
+}
+
+@media (hover: hover) {
+  .letter-button:hover { --shift: -2px; }
+  .letter-button:hover::after { inset: -2px calc(var(--out) * -1) calc(var(--out) * -1) -2px; --deep: calc(var(--out) + 2px); }
+  .letter-button:hover::before { background-position: -15% 0, 0 0, 0 0; }
+}
+
+.letter-button:active { --shift: 5px; }
+.letter-button:active::after { opacity: 0; }
+.letter-button:active::before { background-position: 115% 0, 0 0, 0 0; }
+
+.letter-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter-button > span,
+  .letter-button::before { transition: translate 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
+  .letter-button:hover::before { transition: translate 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-position 0.9s ease-out; }
+  .letter-button:active > span,
+  .letter-button:active::before { transition-duration: 0.06s; }
+}
+
+@media (forced-colors: active) {
+  .letter-button { border: 2px solid ButtonText; }
+  .letter-button::before,
+  .letter-button::after { content: none; }
+}
+
+@media print {
+  .letter-button { color: currentColor; border: 1px solid; }
+  .letter-button::before,
+  .letter-button::after { content: none; }
+}

@@ -32,7 +32,6 @@ export function startMotion() {
   startCharts();
   if (!document.querySelector('[data-field]')) return;
   const palette = readPalette();
-  startGrain(palette);
   const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const loop = startLoop(still);
   if (!still) {
@@ -47,10 +46,12 @@ export function startMotion() {
   startLights(loop, palette);
   startHorizon(loop, palette);
   document.documentElement.dataset.motion = '';
-  if (still) return;
   // The words and the still field come first.
   const later = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 200));
-  const begin = () => later(() => startField(loop, palette));
+  const begin = () => later(() => {
+    startGrain(palette);
+    if (!still) later(() => startField(loop, palette));
+  });
   if (document.readyState === 'complete') begin();
   else window.addEventListener('load', begin);
 }

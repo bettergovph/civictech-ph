@@ -15,20 +15,26 @@ import { isNotchedWheel } from '../src/budgetwatch/motion/wheel';
 import { SAMPLE_STATUSES } from '../src/budgetwatch/sampleStatuses';
 import { Sections } from '../src/budgetwatch/Sections';
 
-/** How wide the page makes the words between the branches: components.css. */
-const between = (width: number) => (width >= 900 ? Math.min(width - 340, 820) : Math.min(width - 100, 432));
-
-/** A way as the page lays it out, with the words between the branches `tall` pixels high. */
-function way(kind: Exclude<Kind, 'lead-in'>, width: number, tall = 300) {
-  const middle = width / 2;
+/** A way as components.css lays it out, with the words between the branches `tall` pixels high. */
+function layOut(kind: Exclude<Kind, 'lead-in'>, width: number, tall: number) {
   const wide = width >= 900;
-  return buildRoute(planRoute({
-    kind, width, height: 1900 + tall, wide, from: [middle, 290], to: [middle, 1400 + tall],
-    start: { x: middle - 80, y: 90, width: 160, height: 190 },
-    sides: { x: middle - between(width) / 2, y: 760, width: between(width), height: tall },
-    end: { x: middle - 150, y: 1360 + tall, width: 300, height: 240 },
-  }));
+  const middle = width / 2;
+  const [start, before, after] = kind === 'road' ? (wide ? [477, 470, 370] : [266, 372, 246]) : wide ? [365, 380, 350] : [247, 222, 232];
+  const across = wide ? Math.min(width - 340, 820) : Math.min(width - (kind === 'road' ? 100 : 96), 432);
+  const box = (x: number, y: number, w: number, h: number) => ({ x, y, width: w, height: h });
+  const sides = box(middle - across / 2, start + before, across, tall);
+  const end = box(middle - 150, sides.y + tall + after, 300, wide ? 399 : 221);
+  const first = wide ? box(0, 0, width, start) : kind === 'road' ? box(middle - 49, 0, Math.min(width * 0.6, 225), start) : box(middle - 120, 0, 240, start);
+  const room = { kind, width, height: end.y + end.height, wide, from: [middle, start - 4] as const, to: [middle, end.y + 60] as const, start: first, sides, end };
+  // The words of the start stand under its object. Those of a hospital bill stand above it.
+  const label = kind === 'road' ? box(wide ? middle - 100 : first.x + first.width / 2 - 65, start - 30, wide ? 200 : 130, 28) : box(middle - 80, 24, 160, 24);
+  // The board and the door are drawn inside their boxes; the words fill the whole width below them.
+  const [air, art] = wide ? [40, tall - 80] : [14, 130];
+  const objects = box(sides.x + air, sides.y + 12, across - 2 * air, art - 12);
+  const texts = box(sides.x, sides.y + art + 6, across, tall - art - 10);
+  return { plan: planRoute(room), words: [label, objects, texts] };
 }
+const way = (kind: Exclude<Kind, 'lead-in'>, width: number, tall = 300) => buildRoute(layOut(kind, width, tall).plan);
 const SHAPES = (['road', 'line'] as const).flatMap((kind) => [320, 375, 768, 1440].flatMap((width) => [300, 900].map((tall) => ({ kind, width, tall }))));
 
 test('the two branches are exact mirror images, whatever the size of the text', () => {
@@ -56,13 +62,28 @@ test('the lights only depend on where the reader is, move on without jumps, and 
   }
 });
 
-test('the way stays in the window and off the words between its branches', () => {
-  for (const { kind, width, tall } of SHAPES) {
-    for (const { name, spots } of way(kind, width, tall).parts) {
-      for (const { x, y } of spots) {
-        if (name !== 'trunk') assert.ok(x > 0 && x < width, `${kind} ${width} ${name}: ${x}`);
-        const inWords = Math.abs(x - width / 2) < between(width) / 2 && y > 790 && y < 730 + tall;
-        assert.ok(!inWords, `${kind} ${width} ${name}: ${x}, ${y}`);
+test('at every width the way never meets itself, and never runs under its words', () => {
+  for (const kind of ['road', 'line'] as const) for (let width = 320; width <= 1920; width += 9) for (const tall of [240, 422]) {
+    const { plan, words } = layOut(kind, width, tall);
+    const { parts, length, split, join } = buildRoute(plan);
+    const [thin, thick] = kind === 'road' ? plan.road : [6, 6];
+    const half = (s: number) => (thin + ((thick - thin) * s) / length) / 2;
+    const name = `${kind}, ${width} wide, ${tall} tall`;
+    // Every fourth point is enough: 24 pixels apart.
+    const spots = parts.flatMap((part) => part.spots.filter((_, i) => i % 4 === 0).map((spot) => ({ ...spot, part: part.name })));
+    for (const a of spots) {
+      if (a.part !== 'trunk') assert.ok(a.x - half(a.s) > -4 && a.x + half(a.s) < width + 4, `${name}: ${a.part} leaves the window at ${Math.round(a.x)}`);
+      for (const { x, y, width: w, height: h } of words) {
+        const [dx, dy] = [Math.max(x - a.x, 0, a.x - x - w), Math.max(y - a.y, 0, a.y - y - h)];
+        assert.ok(Math.hypot(dx, dy / 0.62) > half(a.s), `${name}: ${a.part} runs under words at ${Math.round(a.x)}, ${Math.round(a.y)}`);
+      }
+      for (const b of spots) {
+        const reach = half(a.s) + half(b.s);
+        const twins = (a.part === 'left' && b.part === 'right');
+        // Neighbours along the way touch, of course, and so do the branches where they part and meet.
+        if (b.s - a.s < 3 * reach && !twins) continue;
+        if (twins && Math.min(a.s - split!, b.s - split!, join! - a.s, join! - b.s) < Math.max(3 * reach, 100)) continue;
+        assert.ok(Math.hypot(b.x - a.x, (b.y - a.y) / 0.62) > reach + 6, `${name}: ${a.part} meets ${b.part} at ${Math.round(a.x)}, ${Math.round(a.y)}`);
       }
     }
   }

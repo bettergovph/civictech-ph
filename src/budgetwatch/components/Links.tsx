@@ -4,8 +4,8 @@ import { LETTER_URL } from '../config';
 export function LetterButton({ letterSize }: { letterSize?: string }) {
   return (
     <p className="bw-action">
-      <a className="bw-button btn-press" href={LETTER_URL} target="_blank" rel="noopener">
-        Read the full letter<span className="sr-only"> (opens in a new tab)</span>
+      <a className="letter-button" href={LETTER_URL} target="_blank" rel="noopener">
+        <span>Read the full letter<span className="sr-only"> (opens in a new tab)</span></span>
       </a>
       <span className="bw-action-note">{letterSize ? `PDF, ${letterSize}` : 'PDF'}</span>
     </p>

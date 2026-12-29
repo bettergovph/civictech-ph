@@ -122,6 +122,14 @@
   /* The few lights of a group that the words speak about. Not amber, which is money. */
   --bw-mark: #ff6a2b;
   --bw-mark-core: #ffd8c2;
+  /* The main button: art/button.css */
+  --plate-high: #f4feff;
+  --plate-low: #b4baf0;
+  --plate-lit: #ffffff;
+  --plate-calm: rgb(214 226 247 / 0.72);
+  --plate-ink: var(--bw-night);
+  --wire: var(--bw-mesh);
+  --focus: var(--bw-ink-strong);
   /* The bars: art/bars.css */
   --bar-deep: #a35e1c;
   --bar: var(--bw-money);
@@ -185,7 +193,6 @@
   --bw-letter-after: 2vh;
   --bw-header: 60px;
   --bw-touch: 44px;
-  --bw-button: 52px;
   --bw-bar: 30px;
   --bw-bar-inset: 3px;
   /* Room to the right of a bar for the court-ordered return to slide into. */
