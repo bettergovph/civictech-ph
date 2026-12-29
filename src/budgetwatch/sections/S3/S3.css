@@ -41,15 +41,30 @@
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   font: var(--bw-text-column-head);
+  letter-spacing: var(--bw-track-column-head);
 }
 
-.bw-s3-heads span {
-  padding-left: 6px;
-  overflow-wrap: anywhere;
+.bw-s3-heads span,
+.bw-s3-empty {
+  padding-left: 8px;
 }
 
-.bw-s3-heads span:first-child {
-  padding-left: var(--bw-gutter);
+/* What an empty column says, standing on the line. */
+.bw-s3-empty {
+  position: absolute;
+  bottom: calc(var(--bw-line) + 8px);
+  width: 25%;
+  padding-right: 4px;
+  font: var(--bw-text-column-empty);
+  color: var(--bw-ink-quiet);
+}
+
+.bw-s3-empty:nth-child(2) {
+  left: 25%;
+}
+
+.bw-s3-empty:nth-child(3) {
+  left: 50%;
 }
 
 .bw-s3-zone {
@@ -141,9 +156,41 @@
   .bw-s3-zone {
     min-height: 160px;
   }
+
+  .bw-s3-heads span,
+  .bw-s3-empty {
+    padding-left: 12px;
+  }
+
+  .bw-s3-heads span:first-child,
+  .bw-s3-empty:first-child {
+    padding-left: var(--bw-gutter);
+  }
 }
 
-@media (min-width: 1100px) {
+/* A phone with very large text: names and words read upwards, so they stay whole. */
+@media (max-width: 17em) {
+  .bw-s3-heads {
+    align-items: end;
+  }
+
+  /* Turned half round, so space on the right becomes space on the left. */
+  .bw-s3-heads span,
+  .bw-s3-empty {
+    width: auto;
+    padding: 0 8px 0 0;
+    justify-self: start;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+  }
+
+  .bw-s3-zone {
+    min-height: 9.5rem;
+  }
+}
+
+@media (min-width: 1100px) and (min-width: 68.75em) {
   .bw-s3-result {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -200,6 +247,10 @@
   .bw-s3-columns[data-step]:not([data-reached~='4']) .bw-s3-first :is(.bw-s3-mark, .bw-s3-result),
   .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-second,
   .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-outline,
+  .bw-s3-columns[data-step]:not([data-reached~='1']) .bw-s3-first .bw-s3-empty:nth-child(1),
+  .bw-s3-columns[data-step]:not([data-reached~='2']) .bw-s3-first .bw-s3-empty:nth-child(2),
+  .bw-s3-columns[data-step]:not([data-reached~='3']) .bw-s3-first .bw-s3-empty:nth-child(3),
+  .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-second .bw-s3-empty,
   .bw-s3-columns[data-step]:not([data-reached~='6']) .bw-s3-second :is(.bw-s3-mark, .bw-s3-result) {
     opacity: 0;
   }
@@ -237,6 +288,11 @@
     transition-duration: calc(var(--bw-step) / 2);
   }
 
+  /* The words appear once the line has crossed their column. */
+  .bw-s3-columns[data-move='forward'] .bw-s3-empty {
+    transition: opacity var(--bw-appear) linear var(--bw-step);
+  }
+
   .bw-s3-columns[data-move='forward'] :is(.bw-s3-mark, .bw-s3-result) {
     transition: opacity var(--bw-appear) linear calc(var(--bw-step) / 2);
   }
@@ -265,7 +321,7 @@
     transition: opacity var(--bw-appear) linear calc(var(--bw-step) * 1.5);
   }
 
-  .bw-s3-columns[data-move='back'] :is(.bw-s3-mark, .bw-s3-result) {
+  .bw-s3-columns[data-move='back'] :is(.bw-s3-mark, .bw-s3-result, .bw-s3-empty) {
     transition: opacity var(--bw-appear) linear;
   }
 }

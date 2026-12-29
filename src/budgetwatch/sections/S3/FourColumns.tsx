@@ -5,8 +5,7 @@ import { TextBlock } from '../../components/Section';
 import type { FactId } from '../../facts';
 import { Scene } from '../../scenes/Scene';
 
-/** The soft hyphens show only if a reader's text is too large for a column. */
-const HEADS = ['Pro\u00ADposal', 'House', 'Sen\u00ADate', 'Bicam'];
+const HEADS = ['Proposal', 'House', 'Senate', 'Bicam'];
 
 /** The chart's one scale: both bars are measured against the second row's amount. */
 const LONGEST: FactId = 'F-027';
@@ -16,12 +15,14 @@ interface RowProps {
   label: string;
   /** The heads and marks in words, for a reader who cannot see them. */
   picture: string;
+  /** How many columns, from the left, say that the projects are not in that version. */
+  empty: number;
   /** An outline from the House column to the Senate column. */
   outline?: boolean;
   children: ReactNode;
 }
 
-function Row({ name, label, picture, outline, children }: RowProps) {
+function Row({ name, label, picture, empty, outline, children }: RowProps) {
   return (
     <div className={`bw-s3-row bw-s3-${name}`}>
       <h4 className="bw-s3-label">{label}</h4>
@@ -32,6 +33,7 @@ function Row({ name, label, picture, outline, children }: RowProps) {
         <div className="bw-s3-zone">
           <i className="bw-s3-rules" />
           <div className="bw-s3-stand">
+            {HEADS.slice(0, empty).map((head) => <span key={head} className="bw-s3-empty">Not in this version</span>)}
             {outline && <i className="bw-s3-outline" />}
             <i className="bw-s3-mark" />
             <i className="bw-s3-base" />
@@ -68,6 +70,7 @@ export function FourColumns() {
           name="first"
           label="First seen in the bicam, on BetterGov.ph’s list"
           picture="Proposal: Not in this version. House: Not in this version. Senate: Not in this version. Bicam: In this version."
+          empty={3}
         >
           <FactGroup includes={['F-536']} className="bw-s3-result">
             <p className="bw-s3-count"><Fact id="F-006" /></p>
@@ -83,6 +86,7 @@ export function FourColumns() {
           name="second"
           label="Began in the House or the Senate"
           picture="Proposal: Not in this version. House and Senate: First appeared in the House or the Senate version. Bicam: In this version."
+          empty={1}
           outline
         >
           <div className="bw-s3-result">
