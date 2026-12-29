@@ -8,7 +8,7 @@
 >
 > **What the words mean.** The NEP is the President's budget proposal. "Bicam" is the committee that combined the House and Senate versions. An "insertion" is a project with no amount in the NEP. An insertion or a red flag is something to check, not proof of wrongdoing.
 >
-> **Revised on 29 December 2026, after a fact-check.** The changes: notes and corrections where the first version was incomplete, wrong or out of date; web addresses that are not public services and some internal details taken out; and the sections put in a new order.
+> **Revised on 30 December 2026.** Section 10 was added, with the sources for the two examples, the aid section and the regions. An earlier revision, on 29 December, followed a fact-check. Its changes: notes and corrections where the first version was incomplete, wrong or out of date; web addresses that are not public services and some internal details taken out; and the sections put in a new order.
 
 - **Checked:** 29 December 2026, by loading each page and recording what it requested, calling the endpoints, and reading the public source repositories.
 - **Scope:** the 10 distinct `bettergov.ph` URLs (19 links), the People's Budget Coalition (PBC) assessment on `ajamontesa.github.io` (9 distinct URLs, 15 links) because it feeds the same tables and reuses BetterGov data, and `budget.naga.gov.ph`. News and government links in the letter are not covered.
@@ -24,6 +24,7 @@
 7. [Raw document register](#7-raw-document-register)
 8. [API reference](#8-api-reference)
 9. [Pull it yourself](#9-pull-it-yourself)
+10. [Sources for the two examples and the aid section](#10-sources-for-the-two-examples-and-the-aid-section)
 
 ## 1. Short answer
 
@@ -456,3 +457,53 @@ git clone https://github.com/bettergovph/ai-budget
 To trace one project by hand: find its row in `insertions.csv`, open the listed PDF at the listed page, then compare that page with the same volume on the [Senate portal](https://budget-transparency-portal.senate.gov.ph/public/Documents?gaa_year=2027).
 
 <!-- fold on phones: end -->
+
+## 10. Sources for the two examples and the aid section
+
+These are the sources for the steps and rules on the page. Laws and memoranda say what should happen. They do not prove what happened in each case. "The letter" is the [letter to the President](https://civictech.ph/budgetwatch/veto-letter-2027-budget.pdf); page numbers are its PDF pages.
+
+### Example 1: a hospital bill
+
+<!-- show as stacked cards on phones -->
+
+| What the page says | Source | Limit |
+| --- | --- | --- |
+| Every Filipino is covered by PhilHealth, and no one has to refer you | [Universal Health Care Act, Republic Act 11223](https://lawphil.net/statutes/repacts/ra2019/ra_11223_2019.html), sections 5 and 9 | The law gives coverage. It does not say PhilHealth pays every cost. |
+| PhilHealth pays set benefits, with no co-payment in a basic or ward bed | The same law, section 9 | This is what the law says, not proof of what each patient is charged. |
+| You can apply yourself | [Malasakit Centers Act, Republic Act 11463](https://lawphil.net/statutes/repacts/ra2019/ra_11463_2019.html), section 9 | The law lets patients ask directly. It does not promise approval. |
+| A social worker assesses your need, and the agency decides | The same law, sections 8 and 9 | It covers Malasakit Centers, which are required in health department hospitals and the Philippine General Hospital. |
+| The agency decides if it pays, and how much | Social welfare department (DSWD) pages of [3 January 2024](https://www.dswd.gov.ph/dswds-issuance-of-guarantee-letter-under-aics-is-back/) and [6 January 2026](https://www.dswd.gov.ph/dswd-resumes-issuance-of-guarantee-letters-for-pinoys-in-crisis-situation/) | These describe medical and burial help under one program, AICS. |
+| House and Senate offices help people apply and follow up | 2027 bill, [Volume I-A, PDF page 1079](https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ia.pdf#page=1079) (printed page 1069), Medical Assistance Program provision | The bill says these offices help. It does not say they decide. |
+| Or someone, such as a politician’s office, refers you | The letter, page 11 | This is what the letter says happens. No official rule we read gives politicians this role. |
+
+### Example 2: a road project
+
+<!-- show as stacked cards on phones -->
+
+| What the page says | Source | Limit |
+| --- | --- | --- |
+| An agency proposes the project. Budget rules ask for papers, such as studies and designs | Budget department (DBM) [Memorandum 157](https://www.dbm.gov.ph/wp-content/uploads/Issuances/2026/National-Budget-Memorandum/NATIONAL-BUDGET-MEMORANDUM-NO-157-dated-March-16-2026.pdf), PDF page 6 | This is a requirement for new proposals, not proof that every project met it. |
+| A regional review, where one applies | [Memorandum 156](https://www.dbm.gov.ph/wp-content/uploads/Issuances/2026/National-Budget-Memorandum/NATIONAL-BUDGET-MEMORANDUM-NO-156.pdf), PDF page 5, and Memorandum 157, PDF page 8 | Some proposals do not need this review. |
+| The House, the Senate or the bicam puts a project in | [1987 Constitution](https://lawphil.net/consti/cons1987.html), Article VI, sections 24 and 25; the letter, pages 6 and 7 | Congress may change the proposal, but may not raise its total. That the bicam may not add projects of its own is the letter’s argument. |
+| The letter says added projects skip the planning and costing that agencies do | The letter, page 22 (Table 2) | This is the letter’s claim. We did not check it project by project. |
+
+### Aid in the budget
+
+<!-- show as stacked cards on phones -->
+
+| What the page says | Source | Limit |
+| --- | --- | --- |
+| Who gets 4Ps is set by law | [4Ps Act, Republic Act 11310](https://lawphil.net/statutes/repacts/ra2019/ra_11310_2019.html), sections 5 and 6 | The law sets who qualifies. The budget still limits how many are reached. |
+| Elected officials may not influence or take part in the actual distribution of aid | 2027 bill, [Volume I-B, PDF page 756](https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ib.pdf#page=756) (printed page 744), general provision 20 | The text does not mention referrals or guarantee letters. |
+| The Senate finance chair said politicians may only refer patients, not sign guarantee letters | [Daily Tribune, 22 December 2026](https://tribune.net.ph/2026/12/22/2027-budget-seeks-to-bar-lawmakers-from-issuing-medical-guarantee-letters). The title is from the letter, page 3 | This is a news report of what was said, not official text. |
+| No ban on guarantee letters found in the 2027 bill | Our text search of all four volumes: I-A, I-B, I-C and II | This shows the words are not there. How a court or agency would read general provision 20 is a legal question. |
+
+### Regions
+
+<!-- show as stacked cards on phones -->
+
+| What the page says | Source | Limit |
+| --- | --- | --- |
+| People in each region, 2024 | Philippine Statistics Authority, 2024 census, [table 0191A6DTHP8](https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__1A__PO_2024/0191A6DTHP8.px) | Read through BetterGov.ph’s copy, not on the agency’s own site. |
+| People in poverty, 2023 | Philippine Statistics Authority, [table 0031F3DF020](https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__1F__FY/0031F3DF020.px) | These are survey estimates and count people, not families. The rate for Zamboanga Peninsula is our own estimate, with Sulu included. |
+| No whole budget is shown per region | Budget department tables [B.6.c](https://www.dbm.gov.ph/wp-content/uploads/BESF/BESF2027/B6c.pdf) and [B.4.c](https://www.dbm.gov.ph/wp-content/uploads/BESF/BESF2027/B4c.pdf) | These cover only the President’s proposal, and 36.1% of it has no region. We found no such table for the bill Congress passed. |

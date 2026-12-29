@@ -80,7 +80,10 @@ export interface StatusCopy {
   subhead: string;
   /** What a veto is, and what the letter does not ask for. */
   intro: string;
-  statusLine: { date: string; veto: string; rules: string };
+  /** The results, above the button at the end. Null before the signing, when there is nothing to report. */
+  statusLine: { date: string; veto: string; rules: string } | null;
+  /** When the budget's status was last checked, and what it was. Always visible, in the notes. */
+  statusChecked: string;
   ask: {
     label: string;
     /** The sentence after "What happened:", for each ask line. Null while the request is open. */
@@ -140,11 +143,8 @@ export function getStatusCopy(status: Status): StatusCopy {
         subhead:
           'Before signing, the President can still reject items in it. Three groups ask for a veto of many projects Congress added, and for rules that keep politicians out of aid.',
         intro: 'A veto rejects items in the budget bill. The letter does not ask for a veto of medical or cash aid.',
-        statusLine: {
-          date: `As of ${asOf}: not signed`,
-          veto: 'Veto: requested',
-          rules: 'Rules on aid: requested',
-        },
+        statusLine: null,
+        statusChecked: `Budget status checked on ${asOf}: not signed.`,
         ask: { label: 'What the letter asks here', happened: null },
         requestsHeading: 'The letter asks for vetoes on projects, rules on aid, and wider reforms.',
         next: {
@@ -175,6 +175,7 @@ export function getStatusCopy(status: Status): StatusCopy {
           veto: 'Veto: checking',
           rules: 'Rules on aid: checking',
         },
+        statusChecked: `Budget status checked on ${asOf}: signed on ${formatDate(status.signedOn)}. The results are still being checked.`,
         ask: ASK_CHECKING,
         next: {
           heading: 'The budget is signed. The results still need checking.',
@@ -203,6 +204,7 @@ export function getStatusCopy(status: Status): StatusCopy {
           veto: 'Veto: checking',
           rules: 'Rules on aid: checking',
         },
+        statusChecked: `Budget status checked on ${asOf}: became law on ${formatDate(status.signedOn)}, without a signature.`,
         ask: ASK_CHECKING,
         next: {
           heading: 'The budget is now law without a signature. We are checking what that means.',
@@ -234,6 +236,7 @@ export function getStatusCopy(status: Status): StatusCopy {
           veto: `Veto: ${VETO_RESULT.none.line}`,
           rules: `Rules on aid: ${rules.line}`,
         },
+        statusChecked: `Budget status checked on ${asOf}: became law on ${formatDate(status.signedOn)}, without a signature.`,
         ask: {
           label: ASKED_LABEL,
           happened: { aid: rules.happened, projects: noVeto, regions: regionsHappened(status.regionalAmountsPublished) },
@@ -268,6 +271,7 @@ export function getStatusCopy(status: Status): StatusCopy {
           veto: `Veto: ${veto.line}`,
           rules: `Rules on aid: ${rules.line}`,
         },
+        statusChecked: `Budget status checked on ${asOf}: signed on ${formatDate(status.signedOn)}.`,
         ask: {
           label: ASKED_LABEL,
           happened: {

@@ -1,6 +1,6 @@
 import { drawHorizon } from '../art/wire';
 import type { Loop } from './loop';
-import type { Palette } from './palette';
+import { withAlpha, type Palette } from './palette';
 import { presence } from './presence';
 
 /**
@@ -39,6 +39,17 @@ export function startHorizon({ now, each, onLayout }: Loop, colours: Palette) {
       width, height, dpr: ratio, edges: edges * amount, lights: lights * amount, dawn: dawn * amount,
       colors: { edge: colours.icy, mesh: colours.mesh, light: colours.light, travel: colours.money, dawn: colours.dawn, haze: colours.haze },
     });
+    // The road does not stop at the picture's edge: it fades out just above the button it leads to.
+    const fade = context.createLinearGradient(0, height * 0.7, 0, height);
+    fade.addColorStop(0, withAlpha(colours.night, 0));
+    fade.addColorStop(0.92, colours.night);
+    context.save();
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    context.globalAlpha = 1;
+    context.globalCompositeOperation = 'destination-out';
+    context.fillStyle = fade;
+    context.fillRect(0, height * 0.7, width, height * 0.3 + 1);
+    context.restore();
     return false;
   });
 }

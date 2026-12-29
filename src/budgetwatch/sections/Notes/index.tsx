@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { TextLink } from '../../components/Links';
-import { MAKER, REPORT_ERROR_URL, SOURCES } from '../../config';
+import { REPORT_ERROR_URL, SOURCES } from '../../config';
 import type { SectionProps } from '../types';
 
 function Note({ title, children }: { title: string; children: ReactNode }) {
@@ -15,15 +15,6 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
         <h2 className="bw-finding" id="about-heading">About this page</h2>
 
         <Note title="Who made it">
-          <p className="bw-byline">
-            <img src={MAKER.photo} alt={MAKER.name} width="192" height="192" loading="lazy" />
-            <span>
-              Made by{' '}
-              <a href={MAKER.url} target="_blank" rel="noopener">
-                {MAKER.name}<span className="sr-only"> (LinkedIn, opens in a new tab)</span>
-              </a>
-            </span>
-          </p>
           <p>
             CivicTech Journal is a project of BetterGov.ph, one of the three groups that wrote the letter. The letter is addressed to the
             President and the budget secretary. This page explains what the letter asks. It is <strong>not an independent review</strong> of the letter, and it is not a government page.
@@ -49,9 +40,11 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
 
         <Note title="What the Senate finance chair said about guarantee letters">
           <p>
-            Daily Tribune, 22 December 2026. We found no ban on guarantee letters in the text of the 2027 bill (Volumes I-A, I-B and I-C).
+            Daily Tribune, 22 December 2026. We found no ban on guarantee letters in the text of the 2027 bill (Volumes I-A, I-B, I-C and II).
           </p>
         </Note>
+
+        <p className="bw-notes-item bw-note">{copy.statusChecked}</p>
 
         <Note title="What is uncertain">
           <ul>

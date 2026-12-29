@@ -121,13 +121,13 @@ test('every budget status renders a complete page with no typed figure', () => {
 test('the status switch drives wording that follows the result', () => {
   const none = getStatusCopy(SAMPLE_STATUSES['results-none']);
   assert.match(none.subhead, /None of the added projects were vetoed\. No new rule on referrals has been found\.$/);
-  assert.equal(none.statusLine.veto, 'Veto: none of the added projects');
+  assert.equal(none.statusLine?.veto, 'Veto: none of the added projects');
   assert.match(none.next.paragraphs[1], /^The added projects stay in the budget/);
   const all = getStatusCopy(SAMPLE_STATUSES['results-all']);
   assert.match(all.subhead, /The added projects the letter named were vetoed\. New rules on aid now cover referrals\.$/);
-  assert.equal(all.statusLine.rules, 'Rules on aid: issued on 12 January 2027');
+  assert.equal(all.statusLine?.rules, 'Rules on aid: issued on 12 January 2027');
   assert.equal(getStatusCopy(SAMPLE_STATUSES.before).ask.happened, null);
-  assert.match(getStatusCopy(SAMPLE_STATUSES['law-without-signature']).statusLine.date, /became law on 4 January 2027, without a signature$/);
+  assert.match(getStatusCopy(SAMPLE_STATUSES['law-without-signature']).statusLine!.date, /became law on 4 January 2027, without a signature$/);
   for (const name of ['law-without-signature-results', 'law-without-signature-results-rules']) {
     const copy = strings(getStatusCopy(SAMPLE_STATUSES[name])).join('\n');
     assert.doesNotMatch(copy, /signed on|The President (?:vetoed|did not veto)/, name);
@@ -146,6 +146,21 @@ test('only the page before the signing says that the budget is waiting', () => {
   // Social platforms keep old previews, so the share text never says it.
   const { shareTitle, shareText } = getStatusCopy(SAMPLE_STATUSES.before).seo;
   assert.doesNotMatch(shareTitle + shareText, /waiting/i);
+});
+
+test('every state says when it was checked, and reports results once, only when there are any', () => {
+  for (const [name, status] of Object.entries(SAMPLE_STATUSES)) {
+    const page = html(h(Sections, { status }));
+    const { statusLine, statusChecked } = getStatusCopy(status);
+    assert.ok(statusChecked.startsWith(`Budget status checked on ${formatDate(status.asOf)}: `), name);
+    assert.equal(page.split(statusChecked).length - 1, 1, `${name}: the checked date stands once in the notes`);
+    assert.equal(/not signed\.$/.test(statusChecked), status.state === 'before', name);
+    if (status.state !== 'before') assert.ok(statusChecked.includes(formatDate(status.signedOn)), name);
+    assert.equal(statusLine === null, status.state === 'before', name);
+    assert.equal(page.match(/class="bw-status"/g)?.length ?? 0, statusLine ? 1 : 0, name);
+    for (const text of statusLine ? [statusLine.date, statusLine.veto, statusLine.rules] : []) assert.equal(page.split(text).length - 1, 1, `${name}: ${text}`);
+    assert.equal(page.match(/class="bw-byline"/g)?.length, 1, name);
+  }
 });
 
 test('section code has no typed figures and no raw colours or fonts', () => {

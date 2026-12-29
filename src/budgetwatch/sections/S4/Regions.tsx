@@ -102,8 +102,8 @@ export function Regions() {
       </p>
       <div className="bw-notes-below bw-note">
         <p>
-          Amounts per person are worked out from exact totals, not the rounded ones shown. We do not show a whole budget per region, because no
-          such breakdown exists for the bill Congress passed. Poverty rates are survey estimates for 2023 and count people, not families. The
+          Amounts per person are worked out from exact totals, not the rounded ones shown. We do not show a whole budget per region, because we
+          found no such breakdown for the bill Congress passed. Poverty rates are survey estimates for 2023 and count people, not families. The
           rate for Zamboanga Peninsula is our estimate with Sulu included, because its added projects and population include Sulu too. Some
           projects listed under Northern Mindanao, Zamboanga Peninsula and Soccsksargen are in Bangsamoro provinces.
         </p>

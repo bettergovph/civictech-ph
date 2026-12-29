@@ -1,7 +1,7 @@
 import type { StatusCopy } from '../statusCopy';
 
-/** Where the budget stands, in words only. The same in S1 and S6. */
-export function StatusLine({ line }: { line: StatusCopy['statusLine'] }) {
+/** What has been decided, in words only, once there is something to report. */
+export function StatusLine({ line }: { line: NonNullable<StatusCopy['statusLine']> }) {
   return (
     <p className="bw-status">
       <span className="bw-status-date">{line.date}</span>{' '}
