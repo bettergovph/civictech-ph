@@ -5,6 +5,8 @@ import type { Palette } from './palette';
 
 /** No more pixels than this, however large and dense the screen is. The lines are thin and need no more. */
 const MOST_PIXELS = 3_000_000;
+/** The same where the processor has to draw them. Only windows wider than about 1900 pixels notice. */
+const MOST_WITHOUT_CHIP = 2_000_000;
 
 /**
  * The turn from two examples to the whole budget: with the scroll the view rises from the road, and both
@@ -29,7 +31,7 @@ export function startLand({ now, each, onLayout }: Loop, colours: Palette) {
 
   const setUp = () => {
     if (land === undefined) land = createLandscape(canvas, colours);
-    if (land) return land.resize(width, height, sharp);
+    if (land) return land.resize(width, height, land.slow ? Math.min(sharp, Math.sqrt(MOST_WITHOUT_CHIP / (width * height))) : sharp);
     const still = canvas.getContext('2d') ? canvas : document.createElement('canvas');
     if (still !== canvas) picture.replaceChildren(still);
     still.width = Math.round(width * sharp);
