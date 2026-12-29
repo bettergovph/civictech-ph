@@ -1,30 +1,30 @@
 import type { ReactNode } from 'react';
 import { Key } from '../../components/Emphasis';
-import { Fold } from '../../components/Letter';
+import { Panel, Paper } from '../../components/Letter';
 import { Section } from '../../components/Section';
 import type { SectionProps } from '../types';
 
 function Requests({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Fold>
+    <Panel scroll="0.85 0.5">
       <div className="bw-s5-group">
-        <h3 className="bw-s5-title" data-deep=""><span className="lit-type">{title}</span></h3>
+        <h3 className="bw-s5-title"><span className="lit-type">{title}</span></h3>
         {children}
       </div>
-    </Fold>
+    </Panel>
   );
 }
 
 /**
- * Every request in the letter's voice: the same sheet, fully open, with a fold between the groups. It
- * has no amounts. The request to publish amounts per region is in S4. If S4 is ever cut, it needs an
+ * Every request in the letter's voice: the same sheet with one panel for each group, and light on the one
+ * the reader has reached. It has no amounts. The request to publish amounts per region is in S4. If S4 is ever cut, it needs an
  * item here.
  */
 export function S5({ copy }: SectionProps) {
   return (
     <Section id="requests" field="black" heading={copy.requestsHeading} beside="book">
-      <div className="bw-wrap">
-        <div className="bw-letter bw-s5-letter" data-scroll="0.8 0.36">
+      <div className="bw-s5-letter">
+        <Paper>
           <Requests title="Veto">
             <ul>
               <li>Projects first seen in the bicam, on BetterGov.ph’s list</li>
@@ -52,9 +52,8 @@ export function S5({ copy }: SectionProps) {
               </li>
               <li>Reforms to open up how the budget is made</li>
             </ul>
-            <p className="bw-s5-close">The full letter gives the reasons, and some smaller requests.</p>
           </Requests>
-        </div>
+        </Paper>
       </div>
     </Section>
   );

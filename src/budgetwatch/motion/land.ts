@@ -24,13 +24,12 @@ export function startLand({ now, each, onLayout }: Loop, colours: Palette) {
   let height = 0;
   let sharp = 1;
   let drawn = '';
-  let detail = 1;
   /** Made when the reader comes near. Null where the browser cannot do it: there the finished picture stands. */
   let land: Landscape | null | undefined = now.still ? null : undefined;
 
   const setUp = () => {
     if (land === undefined) land = createLandscape(canvas, colours);
-    if (land) return land.resize(width, height, sharp * detail);
+    if (land) return land.resize(width, height, sharp);
     const still = canvas.getContext('2d') ? canvas : document.createElement('canvas');
     if (still !== canvas) picture.replaceChildren(still);
     still.width = Math.round(width * sharp);
@@ -56,12 +55,6 @@ export function startLand({ now, each, onLayout }: Loop, colours: Palette) {
     const at = (top - now.y) / now.height;
     if (at < 3 && land === undefined) setUp();
     if (!land || at > 1 || at < -length / now.height - 1) return false;
-    const able = land.slow ? now.detail * 0.75 : now.detail;
-    if (able !== detail) {
-      detail = able;
-      land.resize(width, height, sharp * detail);
-      drawn = '';
-    }
     const out = Math.max(0, Math.min(1, (0.55 - at) / (0.55 + length / now.height)));
     const origin = picture.getBoundingClientRect();
     const boxes = words.map((element, i) => {
@@ -71,7 +64,7 @@ export function startLand({ now, each, onLayout }: Loop, colours: Palette) {
     const key = `${out.toFixed(4)} ${boxes.map(({ y }) => y.toFixed(1)).join()}`;
     if (key === drawn) return false;
     drawn = key;
-    land.draw(out, boxes, 20 / detail ** 2);
+    land.draw(out, boxes, land.slow || now.detail < 1);
     return false;
   });
 }

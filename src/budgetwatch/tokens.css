@@ -130,6 +130,12 @@
   --plate-ink: var(--bw-night);
   --wire: var(--bw-mesh);
   --focus: var(--bw-ink-strong);
+  /* The letter's paper: art/letter.css. No brighter lamp, or the lettering loses its contrast. */
+  --paper-low: #171231;
+  --paper-shade: rgb(3 1 12 / 0.45);
+  --paper-crease: rgb(190 196 255 / 0.55);
+  --paper-lamp: rgb(168 172 255 / 0.26);
+  --paper-lamp-far: rgb(168 172 255 / 0.16);
   /* The bars: art/bars.css */
   --bar-deep: #a35e1c;
   --bar: var(--bw-money);
@@ -149,8 +155,6 @@
   --bw-key-light: radial-gradient(62% 78% at 50% 54%, rgb(190 215 255 / 0.2), rgb(170 190 255 / 0.08) 62%, transparent 100%);
   --bw-key-glow: 0 0 14px rgb(190 220 255 / 0.32);
   --bw-key-pressed: 0 0 12px rgb(255 106 43 / 0.9);
-  --bw-fold-line: rgb(154 151 207 / 0.5);
-  --bw-sheet: linear-gradient(180deg, rgb(169 182 236 / 0.05), rgb(169 182 236 / 0.015));
   --bw-field-still:
     radial-gradient(44% 46% at 108% 70%, #2b1868 0%, #130b30 56%, transparent 100%),
     radial-gradient(36% 30% at -8% 106%, #1d1147 0%, transparent 100%), #05030f;
@@ -190,8 +194,8 @@
   --bw-page: 1120px;
   --bw-column: 34rem;
   --bw-between: 2.5rem;
-  --bw-letter-before: 5vh;
-  --bw-letter-after: 2vh;
+  --bw-letter-before: 1vh;
+  --bw-letter-after: 0;
   --bw-header: 60px;
   --bw-touch: 44px;
   --bw-bar: 30px;
@@ -214,7 +218,7 @@
     --bw-text-poster: 850 8rem / 0.84 var(--font-sans);
     --bw-text-headline: 600 1.8125rem / 1.16 var(--font-sans);
     --bw-text-section: 560 3.25rem / 1.02 var(--font-sans);
-    --bw-text-request: 850 6rem / 0.92 var(--font-sans);
+    --bw-text-request: 850 clamp(3.2rem, 6.7vw, 6.1rem) / 0.95 var(--font-sans);
     --bw-text-title: 850 4rem / 0.94 var(--font-sans);
     --bw-text-finding: 560 2rem / 1.16 var(--font-sans);
     --bw-text-name: 850 2.25rem / 1 var(--font-sans);
@@ -228,8 +232,8 @@
     --bw-margin: 96px;
     --bw-between: 7rem;
     --bw-hold: 26vh;
-    --bw-letter-before: 13vh;
-    --bw-letter-after: 7vh;
+    --bw-letter-before: 6vh;
+    --bw-letter-after: 2vh;
     --bw-header: 76px;
     --bw-bar: 44px;
     --bw-bar-inset: 7px;

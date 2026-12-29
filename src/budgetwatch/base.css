@@ -180,9 +180,7 @@ html body {
 
 /* An object in the free space beside a heading or a finding. */
 .bw-beside {
-  width: 200px;
-  height: 130px;
-  margin: 0 -8px -14px auto;
+  display: none;
 }
 
 .bw-text {
@@ -325,6 +323,7 @@ html body {
   }
 
   .bw-beside {
+    display: block;
     width: 400px;
     height: 300px;
     margin: -40px 0 -20px auto;

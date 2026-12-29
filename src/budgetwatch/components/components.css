@@ -292,89 +292,35 @@
   transition: opacity 0.4s;
 }
 
-/* The letter: black ground, and a sheet of paper with two folds round the words. */
+/* The letter on its black ground. The sheet itself is in art/letter.css; here is how it follows the scroll. */
 .bw-letter-ground {
   padding: var(--bw-letter-before) 0 var(--bw-letter-after);
 }
 
-.bw-letter {
-  position: relative;
-  perspective: 1400px;
+.letter-sheet {
+  --open: min(1, var(--bw-done) / 0.7);
+  --lamp: clamp(0, (var(--bw-done) - 0.25) / 0.75, 1);
 }
 
-.bw-fold {
-  position: relative;
-  padding: 0 22px;
-}
+/* A phone shows less of the blank lines. */
+@media (max-width: 767px) {
+  .letter {
+    --lean: -1.2deg;
+    padding-block: 1.5rem;
+  }
 
-.bw-fold > :not(.bw-fold-paper) {
-  position: relative;
-}
-
-/* At rest the outer parts still lean a little, so the paper looks folded. */
-.bw-fold-paper {
-  --shut: calc(2deg + (1 - var(--bw-done)) * 78deg);
-  position: absolute;
-  inset: 0;
-  border: solid var(--bw-icy);
-  border-width: 0 1.4px;
-  background: var(--bw-sheet);
-}
-
-.bw-fold:first-child .bw-fold-paper {
-  border-top-width: 1.4px;
-  transform-origin: 50% 100%;
-  transform: rotateX(calc(var(--shut) * -1));
-}
-
-.bw-fold:last-child .bw-fold-paper {
-  border-bottom-width: 1.4px;
-  transform-origin: 50% 0;
-  transform: rotateX(var(--shut));
-}
-
-.bw-fold + .bw-fold .bw-fold-paper {
-  border-top: 1px solid var(--bw-fold-line);
-}
-
-/* A dot where each edge meets a fold or a corner. */
-.bw-fold-paper::before,
-.bw-fold-paper::after {
-  content: '';
-  position: absolute;
-  top: -2px;
-  width: 100%;
-  height: 3.6px;
-  left: -2.5px;
-  background: radial-gradient(circle at 1.8px 50%, var(--bw-icy) 1.8px, transparent 2px) no-repeat;
-}
-
-.bw-fold-paper::after {
-  left: calc(100% - 1.1px);
-  width: 4px;
-}
-
-.bw-fold:first-child {
-  padding-top: 30px;
-  padding-bottom: 18px;
-}
-
-.bw-fold:nth-child(2) {
-  padding-top: 26px;
-  padding-bottom: 28px;
-}
-
-.bw-fold:last-child {
-  padding-top: 22px;
-  padding-bottom: 34px;
+  .letter-flap {
+    height: 6rem;
+  }
 }
 
 .bw-letter-label {
   font: var(--bw-text-group);
+  color: var(--bw-ink-strong);
 }
 
 .bw-letter-words {
-  max-width: 9ch;
+  margin-top: 0.75rem;
   font: var(--bw-text-request);
   font-stretch: var(--bw-wide);
   letter-spacing: var(--bw-track-poster);
@@ -382,12 +328,12 @@
 
 .bw-letter-say {
   max-width: var(--bw-column);
+  margin-top: 1.25rem;
   font: var(--bw-text-say);
 }
 
 .bw-happened {
   max-width: var(--bw-column);
-  margin-top: 28px;
 }
 
 /* Bars */
@@ -547,26 +493,6 @@ button.bw-bar:hover i {
 
   .bw-way-line .bw-stop-end {
     margin-top: 350px;
-  }
-
-  .bw-fold {
-    padding-inline: 64px;
-  }
-
-  .bw-fold:first-child {
-    padding-top: 52px;
-  }
-
-  .bw-fold:nth-child(2) {
-    padding-block: 40px 44px;
-  }
-
-  .bw-fold:last-child {
-    padding-block: 34px 60px;
-  }
-
-  .bw-letter-words {
-    max-width: none;
   }
 }
 

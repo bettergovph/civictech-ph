@@ -18,6 +18,8 @@ export interface Shade {
 
 const TURN = 2 * Math.PI;
 const WAVES = 6;
+/** The net's curves are made of straight pieces, this many pixels long. Longer ones show corners. */
+const PIECE = 13;
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const smooth = (v: number) => { const t = clamp(v); return t * t * (3 - 2 * t); };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -60,7 +62,7 @@ void main(){
   away=side*(half_+1.);
   // The lines of the net run nearly level or nearly upright, so their width can too.
   gl_Position=onScreen(at+(across?vec2(0.,away):vec2(away,0.))/sharp);
-  light=across?strength*.4*depth:strength*.16;
+  light=across?strength*.5*depth:strength*.2;
 }`;
 
 /** Lines with a width: each piece from p to q is two triangles. They lie on the land or flat on the picture. */
@@ -130,8 +132,8 @@ export interface Landscape {
   /** True where the processor has to do the work of a graphics chip. */
   slow: boolean;
   resize(width: number, height: number, sharp: number): void;
-  /** `coarse` is how long the straight pieces of the net are, in pixels: 20 looks round, more is faster. */
-  draw(out: number, words: readonly Shade[], coarse?: number): void;
+  /** `sparse` leaves out every other line of the net, for computers that cannot keep up. */
+  draw(out: number, words: readonly Shade[], sparse?: boolean): void;
 }
 
 /** Returns null where the browser cannot do this. */
@@ -206,7 +208,7 @@ export function createLandscape(canvas: HTMLCanvasElement, palette: Palette): La
       canvas.height = Math.round(h * ratio);
       gl.viewport(0, 0, canvas.width, canvas.height);
     },
-    draw(out, words, coarse = 20) {
+    draw(out, words, sparse = false) {
       const start = height / 620;
       const scale = start * FAR ** -out;
       const rise = smooth(out);
@@ -249,12 +251,13 @@ export function createLandscape(canvas: HTMLCanvasElement, palette: Palette): La
       gl.bindVertexArray(empty);
       const upper = Math.max(top, (-height * 1.5) / scale);
       for (let k = 0; k < 14; k++) {
-        const gap = 40 * 2 ** k;
-        const seen = gap * scale;
+        const step = 40 * 2 ** k;
+        const seen = step * scale;
+        const gap = sparse ? step * 2 : step;
         const share = smooth((seen - 15) / 18) * smooth((88 - seen) / 34);
         if (share < 0.02) continue;
         // Far away the lines close up. Leave out those that the eye could not part any more.
-        const least = Math.sqrt((coarse / 7) / (seen * tilt));
+        const least = Math.sqrt(2.4 / (gap * scale * tilt));
         const far = bow > 0 && least < 1 ? Math.max(top, (1 - 1 / least) / bow / scale) : top;
         const drawLines = (first: number, last: number, from: number, to: number, points: number) => {
           set('gap', gap);
@@ -266,9 +269,9 @@ export function createLandscape(canvas: HTMLCanvasElement, palette: Palette): La
           gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (points + 1) * 2, Math.max(0, Math.floor((last - first) / gap) + 1));
         };
         gl.uniform1i(across, 1);
-        drawLines(Math.ceil(far / gap) * gap, foot, 0, 0, Math.ceil(width / coarse));
+        drawLines(Math.ceil(far / gap) * gap, foot, 0, 0, Math.ceil(width / PIECE));
         gl.uniform1i(across, 0);
-        drawLines(Math.ceil(-side / gap) * gap, side, upper, foot, Math.ceil(((foot - upper) * scale) / coarse / 1.5));
+        drawLines(Math.ceil(-side / gap) * gap, side, upper, foot, Math.ceil(((foot - upper) * scale) / PIECE / 1.5));
       }
 
       // Old paths, painted on the land.
@@ -299,7 +302,7 @@ export function createLandscape(canvas: HTMLCanvasElement, palette: Palette): La
       const roadAt = [mix(width * 0.5, width * 0.8, moved), mix(height * 0.5, height * 0.85, moved)];
       const settled = smooth((out - 0.25) / 0.55);
       const pathAt = [
-        mix(roadAt[0] - 430 * scale - width * 0.02, width * 0.2, settled),
+        mix(roadAt[0] - 430 * scale - width * 0.02, width * (width < 700 ? 0.86 : 0.43), settled),
         mix(roadAt[1] - 640 * scale * tilt, height * 0.13, settled),
       ];
       const put = use(line, icy);

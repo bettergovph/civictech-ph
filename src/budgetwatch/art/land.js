@@ -163,7 +163,7 @@ export function drawLand(ctx, { width, height, dpr = 1, out = 1, calm, colors })
   const least = Math.min(width, height) * 0.1 / 560, size = Math.max(scale, least), fork = clamp(size / start);
   const gap = [430 * scale + width * 0.02, 640 * scale * tilt];
   const roadAt = [mix(width * 0.5, width * 0.8, smooth((out - 0.15) / 0.7)), mix(height * 0.5, height * 0.85, smooth((out - 0.15) / 0.7))];
-  const pathEnd = [width * 0.2, height * 0.13], settled = smooth((out - 0.25) / 0.55);
+  const pathEnd = [width * (width < 700 ? 0.86 : 0.43), height * 0.13], settled = smooth((out - 0.25) / 0.55);
   const pathAt = [mix(roadAt[0] - gap[0], pathEnd[0], settled), mix(roadAt[1] - gap[1], pathEnd[1], settled)];
   const flat = mix(1, 0.86, rise);
   const stroke = ([x, y], lines, color, wide, dash = []) => {

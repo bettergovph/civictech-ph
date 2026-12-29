@@ -19,22 +19,23 @@
   margin-top: 0.8em;
 }
 
-.bw-s5-close {
-  max-width: var(--bw-column);
-  margin-top: 1.5rem;
+/* A long sheet swings out further at its ends, so it leans less. */
+.bw-s5-letter .letter {
+  --lean: -0.4deg;
 }
 
-.bw-s5-letter .bw-fold {
-  padding-block: 26px;
+/* The lamplight comes to a panel as the reader does. */
+.bw-s5-letter .letter-panel {
+  --lit: calc(0.2 + var(--bw-done) * 0.8);
 }
 
 @media (min-width: 900px) {
-  .bw-s5-letter {
-    margin-top: 4rem;
+  .bw-s5-letter .letter {
+    --lean: -0.5deg;
   }
 
-  .bw-s5-letter .bw-fold {
-    padding-block: 64px;
+  .bw-s5-letter {
+    margin-top: 4rem;
   }
 
   .bw-s5-group {
@@ -45,10 +46,5 @@
 
   .bw-s5-group ul {
     margin-top: 0.75rem;
-  }
-
-  .bw-s5-close {
-    grid-column: 2;
-    margin-top: 0;
   }
 }
