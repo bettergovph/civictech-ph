@@ -339,7 +339,7 @@
 
 .bw-fork-label strong {
   display: block;
-  font: var(--bw-text-body-strong);
+  font: var(--bw-text-label-strong);
 }
 
 .bw-fork-label strong + span {
@@ -349,7 +349,7 @@
 
 .bw-fork-label-start,
 .bw-fork-label-end {
-  max-width: min(12em, calc(100% - 2 * (var(--bw-fork-x) + var(--bw-line) + 12px)));
+  max-width: min(16em, calc(100% - 2 * (var(--bw-fork-x) + var(--bw-line) + 12px)));
   text-align: center;
   justify-self: center;
 }
