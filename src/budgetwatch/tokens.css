@@ -1,0 +1,40 @@
+/* The only file in src/budgetwatch that may hold raw colours and font values.
+   Built on the site's tokens in src/index.css, which this page also loads. */
+
+/* DM Sans has no peso sign. One glyph, matched to it: see fonts/README.md. */
+@font-face {
+  font-family: 'Budget Watch Peso';
+  src: url('./fonts/peso.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+  unicode-range: U+20B1;
+}
+
+:root {
+  --font-sans: 'Budget Watch Peso', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+
+  --bw-ink: var(--ink);
+  --bw-ink-quiet: var(--ink-3);
+  --bw-rule: var(--rule);
+  --bw-ground: var(--surface);
+  --bw-money: var(--brand);
+  --bw-action: var(--brand);
+
+  --bw-text-headline: 700 clamp(28px, 1.2vw + 23px, 40px) / 1.14 var(--font-sans);
+  --bw-text-section: 700 clamp(24px, 0.8vw + 21px, 32px) / 1.2 var(--font-sans);
+  --bw-text-body: 400 17px / 1.55 var(--font-sans);
+  --bw-text-link: 500 16px / 1.5 var(--font-sans);
+
+  --bw-page: 1288px;
+  --bw-column: 640px;
+  --bw-gutter: 16px;
+  --bw-section-space: 44px;
+}
+
+@media (min-width: 769px) {
+  :root {
+    --bw-gutter: 24px;
+    --bw-section-space: 64px;
+  }
+}

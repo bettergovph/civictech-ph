@@ -1,0 +1,11 @@
+/* Everything /budgetwatch loads. The site's own styles come first, for the footer and tokens. */
+@import '../index.css';
+@import './tokens.css';
+@import './base.css';
+@import './sections/S1/S1.css';
+@import './sections/S2/S2.css';
+@import './sections/S3/S3.css';
+@import './sections/S4/S4.css';
+@import './sections/S5/S5.css';
+@import './sections/S6/S6.css';
+@import './sections/Notes/Notes.css';

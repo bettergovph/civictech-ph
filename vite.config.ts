@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
+import { budgetwatchPages } from './scripts/build-budgetwatch.mjs';
 
 export default defineConfig(({ command, mode }) => {
   if (command === 'build' && mode === 'production') {
@@ -14,7 +15,7 @@ export default defineConfig(({ command, mode }) => {
   }
 
   return {
-    plugins: [react()],
+    plugins: [react(), budgetwatchPages()],
     server: {
       host: '127.0.0.1',
       port: 5164,
