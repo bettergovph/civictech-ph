@@ -1,1 +1,63 @@
 /* Section S1. Every class here starts with .bw-s1- and uses tokens from tokens.css only. */
+.bw-s1-poster {
+  padding: 14px var(--bw-gutter) 0;
+  font: var(--bw-text-poster);
+  letter-spacing: var(--bw-track-poster);
+  /* The W's own side space would set it in from the text edge. */
+  text-indent: -0.015em;
+}
+
+/* The line starts under the question mark and runs right, into the lane. The block ends exactly at
+   the lane, so the line is cut there. */
+.bw-main .bw-s1-poster {
+  position: relative;
+  overflow-x: clip;
+  margin-right: calc(var(--bw-lane) - var(--bw-line) / 2);
+  padding-right: calc(var(--bw-gutter) - var(--bw-lane) + var(--bw-line) / 2);
+  padding-bottom: 0.16em;
+}
+
+.bw-s1-mark::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 100vw;
+  margin-left: -0.42em;
+  height: var(--bw-line);
+  background: var(--bw-ink);
+}
+
+.bw-s1-news {
+  position: relative;
+  padding: 14px var(--bw-gutter) var(--bw-section-space);
+}
+
+.bw-s1-news > * + p {
+  max-width: var(--bw-column);
+  margin-top: 0.75rem;
+}
+
+.bw-s1-headline {
+  max-width: 21em;
+  font: var(--bw-text-headline);
+  letter-spacing: var(--bw-track-headline);
+  text-wrap: pretty;
+}
+
+.bw-s1-news > .bw-action {
+  margin-top: 1rem;
+}
+
+.bw-s1-news > .bw-s1-byline {
+  color: var(--bw-ink-quiet);
+}
+
+.bw-s1-news > .bw-action + .bw-s1-byline {
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 1100px) {
+  .bw-s1-news {
+    padding-top: 28px;
+  }
+}

@@ -8,14 +8,19 @@ import { S6 } from './sections/S6';
 import type { Status } from './status';
 import { getStatusCopy } from './statusCopy';
 
+export interface SectionsProps {
+  status: Status;
+  letterSize?: string;
+}
+
 /** S4 can be removed whole: delete its line here, its folder, and its import in styles.css. */
-export function Sections({ status }: { status: Status }) {
-  const props = { status, copy: getStatusCopy(status) };
+export function Sections({ status, letterSize }: SectionsProps) {
+  const props = { status, copy: getStatusCopy(status), letterSize };
   return (
     <main id="main-content" className="bw-main">
       <S1 {...props} />
       <S2 />
-      <S3 />
+      <S3 {...props} />
       <S4 />
       <S5 {...props} />
       <S6 {...props} />

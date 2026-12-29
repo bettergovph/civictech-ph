@@ -1,7 +1,57 @@
-export function S3() {
+import { AskBand } from '../../components/AskBand';
+import { Fork } from '../../components/Fork';
+import { Section, TextBlock } from '../../components/Section';
+import type { SectionProps } from '../types';
+import { FourColumns } from './FourColumns';
+
+export function S3({ copy }: SectionProps) {
   return (
-    <section className="bw-section" id="projects" aria-labelledby="projects-heading">
-      <h2 id="projects-heading">A project can be planned in the open, or added later.</h2>
-    </section>
+    <Section
+      id="projects"
+      heading="A project can be planned in the open, or added later."
+      intro={
+        <p>
+          The same question applies to a road, a health center or an irrigation canal. Who put it in the budget, and could anyone check it
+          first?
+        </p>
+      }
+    >
+      <Fork
+        description="The same path starts at a sheet with a road drawn on it and splits in two. One branch passes the notice board, for projects planned with papers people can review. The other passes the office door, for projects added later. Both reach an open budget book."
+        start={{ label: 'A road project', art: 'sheet-road' }}
+        left={{ label: 'Planned, with papers people can review', small: 'It is in the President’s proposal.' }}
+        right={{ label: 'Added later', small: 'Congress puts it in after the proposal is sent.' }}
+        end={{ label: 'The 2027 budget bill', art: 'budget-book' }}
+      />
+
+      <TextBlock>
+        <p>
+          Congress may change the President’s proposal. The House and the Senate each pass a version. A committee from both chambers, called
+          the bicam, then settles the differences.
+        </p>
+        <p>
+          A project that Congress puts in is often called an insertion. Here we call it an added project. Being added is not proof of
+          wrongdoing.
+        </p>
+        <p>The groups object to two kinds:</p>
+        <ul>
+          <li>
+            <strong>Projects first seen in the bicam.</strong> The letter argues that the bicam had no power to add projects that neither
+            chamber had passed. As the letter says, the Supreme Court has not ruled directly on such projects.
+          </li>
+          <li>
+            <strong>House and Senate additions that nobody could check in time.</strong> The letter says many had no public papers, or came
+            too late for review.
+          </li>
+        </ul>
+      </TextBlock>
+
+      <FourColumns />
+
+      <AskBand words="A veto." ask={copy.ask} result="projects">
+        Reject the projects added in the bicam, and the House and Senate additions with no papers and no review. Additions with both would
+        stay, but the money would be released only after checks.
+      </AskBand>
+    </Section>
   );
 }
