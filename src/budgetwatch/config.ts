@@ -14,6 +14,9 @@ export const SOURCES = {
     'This file shows where the numbers from BetterGov.ph and the People’s Budget Coalition (PBC) come from, and how to check them yourself.',
 } as const;
 
+/** Who made the page, in its notes. The one link to a person on the page. */
+export const MAKER = { name: 'Sean Denzel Robenta', url: 'https://linkedin.com/in/sdyr', photo: '/budgetwatch/maker.webp' } as const;
+
 export const REPORT_ERROR_URL = '/contact';
 
 export const SHARE_IMAGE = {

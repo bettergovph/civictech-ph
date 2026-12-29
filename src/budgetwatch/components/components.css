@@ -150,12 +150,12 @@
 
 .bw-way-edge {
   stroke: var(--bw-icy);
-  stroke-width: 34px;
+  stroke-width: 26px;
 }
 
 .bw-way-surface {
   stroke: var(--bw-road);
-  stroke-width: 31px;
+  stroke-width: 23px;
 }
 
 .bw-way-edge.is-other,
@@ -233,10 +233,10 @@
   column-gap: 14px;
 }
 
-/* Picture, title, tag and three steps. The rows are shared, so the same step of both sides is level. */
+/* Picture, title with its tag, and three steps. The rows are shared, so the same step of both sides is level. */
 .bw-side {
   display: grid;
-  grid-row: span 6;
+  grid-row: span 5;
   grid-template-rows: subgrid;
   text-align: left;
 }
@@ -257,10 +257,6 @@
   padding: 0;
   list-style: none;
   font: var(--bw-text-step);
-}
-
-.bw-side:not(.is-other) .bw-steps {
-  grid-row: 4 / span 3;
 }
 
 .bw-steps li {

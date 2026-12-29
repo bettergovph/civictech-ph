@@ -34,7 +34,7 @@ interface WayProps {
  */
 const TYPICAL = {
   line: { narrow: { height: 1270, start: [0, 209], sides: [385, 491], end: [1067, 203] }, wide: { height: 1939, start: [0, 361], sides: [741, 450], end: [1540, 399] } },
-  road: { narrow: { height: 1452, start: [0, 246], sides: [546, 513], end: [1249, 203] }, wide: { height: 2165, start: [0, 477], sides: [947, 450], end: [1767, 399] } },
+  road: { narrow: { height: 1410, start: [0, 246], sides: [546, 470], end: [1206, 203] }, wide: { height: 2165, start: [0, 477], sides: [947, 450], end: [1767, 399] } },
 } as const;
 
 /** The finished way for a reader without scripts, stretched over the figure. */
@@ -65,8 +65,10 @@ function SideOf({ side, tag }: { side: Side; tag?: string }) {
   return (
     <div className={tag ? 'bw-stop bw-side is-other' : 'bw-stop bw-side'}>
       <Model id={side.art} />
-      <p className="bw-stop-label"><strong>{side.label}</strong></p>
-      {tag && <p className="bw-side-tag">{tag}</p>}
+      <div>
+        <p className="bw-stop-label"><strong>{side.label}</strong></p>
+        {tag && <p className="bw-side-tag">{tag}</p>}
+      </div>
       <ol className="bw-steps">{side.steps.map((step) => <li key={step}>{step}</li>)}</ol>
     </div>
   );

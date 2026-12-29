@@ -171,8 +171,13 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
         const origin = figure.getBoundingClientRect().top;
         levels = steps.map((step) => { const box = step.getBoundingClientRect(); return box.top - origin + box.height / 2; });
         const nearest = (y: number) => second.spots.reduce((best, spot, i) => (Math.abs(spot.y - y) < Math.abs(second.spots[best].y - y) ? i : best), 0);
-        if (kind === 'line') handed = handOn(second.spots, { desks: [nearest(levels[0]), nearest(levels[1])], ...(room.wide ? { shift: 12, gap: 17, scale: 1 } : { shift: 9, gap: 12, scale: 0.75 }) });
-        else seams = [nearest((levels[0] + levels[1]) / 2), nearest((levels[1] + levels[2]) / 2)];
+        /** Where two steps are close together, their marks on the way still need room between them. */
+        const apart = (a: number, b: number, least: number) => {
+          const more = Math.max(0, Math.ceil((least / STEP - (b - a)) / 2));
+          return [a - more, b + more];
+        };
+        if (kind === 'line') handed = handOn(second.spots, { desks: apart(nearest(levels[0]), nearest(levels[1]), room.wide ? 110 : 80), ...(room.wide ? { shift: 12, gap: 17, scale: 1 } : { shift: 9, gap: 12, scale: 0.75 }) });
+        else seams = apart(nearest((levels[0] + levels[1]) / 2), nearest((levels[1] + levels[2]) / 2), room.wide ? 170 : 90);
       }
       const stops = [room.start, room.sides, room.end].filter((box) => box !== undefined);
       layAhead = kind === 'line' ? null : () => layRoad(plan.road, room.wide, stops);

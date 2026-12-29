@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { TextLink } from '../../components/Links';
-import { REPORT_ERROR_URL, SOURCES } from '../../config';
+import { MAKER, REPORT_ERROR_URL, SOURCES } from '../../config';
 import type { SectionProps } from '../types';
 
 function Note({ title, children }: { title: string; children: ReactNode }) {
@@ -15,6 +15,15 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
         <h2 className="bw-finding" id="about-heading">About this page</h2>
 
         <Note title="Who made it">
+          <p className="bw-byline">
+            <img src={MAKER.photo} alt={MAKER.name} width="192" height="192" loading="lazy" />
+            <span>
+              Made by{' '}
+              <a href={MAKER.url} target="_blank" rel="noopener">
+                {MAKER.name}<span className="sr-only"> (LinkedIn, opens in a new tab)</span>
+              </a>
+            </span>
+          </p>
           <p>
             CivicTech Journal is a project of BetterGov.ph, one of the three groups that wrote the letter. The letter is addressed to the
             President and the budget secretary. This page explains what the letter asks. It is <strong>not an independent review</strong> of the letter, and it is not a government page.
