@@ -1,11 +1,11 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { layPoints } from '../../art/points';
 import { Bar } from '../../components/Bar';
 import { Key } from '../../components/Emphasis';
 import { Fact, FactGroup } from '../../components/Fact';
 import { SOURCES } from '../../config';
 import { factValue, type FactId } from '../../facts';
-import { PER_ROW } from '../../motion/lights';
+import { spacing } from '../../motion/lights';
 
 const NOT_HERE = 'Not in this version';
 const HERE = 'In this version';
@@ -13,18 +13,18 @@ const HERE = 'In this version';
 /** The picture's one scale for amounts: both bars are measured against the second group's. */
 const LONGEST: FactId = 'F-027';
 
-/** Rows of lights at each width, so the page keeps the right room before anything is drawn. */
-function rows(count: number, hollow: number, perRow: number) {
-  const pitch = 4;
-  return Math.round(layPoints(count, { width: perRow * pitch, pitch, hollow }).height / pitch);
+/** The shape of a group's pool on a phone and on a wide screen, so the page keeps the right room for it. */
+function shape(count: number, width: number) {
+  const pool = layPoints(count, { width, pitch: spacing(width), road: { x: 0.26, width: 0.3 } });
+  return `${pool.width} / ${Math.ceil(pool.height)}`;
 }
 
 interface GroupProps {
   id: 'bicam' | 'chambers';
   label: string;
-  /** How many projects, and how many of them are drawn as rings. */
+  /** How many projects, and how many of them have another colour. */
   count: FactId;
-  hollow?: FactId;
+  marked?: FactId;
   /** The four gates, from top to bottom. */
   gates: ReactNode;
   /** Where in the window its scene plays, and the steps in it: motion/scroll.ts. */
@@ -33,18 +33,18 @@ interface GroupProps {
   children: ReactNode;
 }
 
-function Group({ id, label, count, hollow, gates, scroll, steps, children }: GroupProps) {
-  const [all, rings] = [factValue(count), hollow ? factValue(hollow) : 0];
+function Group({ id, label, count, marked, gates, scroll, steps, children }: GroupProps) {
+  const all = factValue(count);
   return (
     <div
       className={`bw-lights bw-lights-${id}`}
       data-lights=""
       data-arrive={id === 'bicam' ? 'together' : 'cloud'}
       data-count={all}
-      data-hollow={rings}
+      data-marked={marked && factValue(marked)}
       data-scroll={scroll}
       data-steps={steps}
-      style={{ '--rows-narrow': rows(all, rings, PER_ROW.narrow), '--rows-wide': rows(all, rings, PER_ROW.wide) } as CSSProperties}
+      style={{ '--bw-pool-narrow': shape(all, 335), '--bw-pool-wide': shape(all, 1120) }}
     >
       <h4 className="bw-lights-label">{label}</h4>
       <div className="bw-lights-picture">
@@ -75,7 +75,7 @@ function Gate({ stage, children }: { stage: string; children?: ReactNode }) {
 /**
  * Picture V2, lights on the road: one light is one project. The road runs down past the four stages of
  * the budget. For the first group nothing lights up until the last of them. For the second, lights begin
- * between the House and the Senate, travel on, and settle into the same rows.
+ * between the House and the Senate, travel on, and settle at the same spacing.
  *
  * F-006, F-007 and F-536 sit in one FactGroup and are only ever shown or hidden together, by one
  * rule on that group. Do not give any of them a style of its own that hides, delays or shrinks it.
@@ -94,7 +94,7 @@ export function Lights() {
           id="bicam"
           label="First seen in the bicam, on BetterGov.ph’s list"
           count="F-006"
-          hollow="F-536"
+          marked="F-536"
           scroll="0.74 0.2"
           steps="0.7"
           gates={
@@ -109,7 +109,7 @@ export function Lights() {
           <FactGroup includes={['F-536']} className="bw-lights-result">
             <p className="bw-lights-count"><Fact id="F-006" /></p>
             <p className="bw-lights-sentence">
-              But <strong className="bw-lights-count" data-rings=""><Fact id="F-536" /></strong> of these appeared in an earlier version of the budget.
+              But <span data-marks=""><Key><Fact id="F-536" /></Key></span> of these appeared in an earlier version of the budget.
             </p>
             <div className="bw-lights-amount">
               <p><Fact id="F-007" /></p>

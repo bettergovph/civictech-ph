@@ -1,11 +1,11 @@
 import { MODELS } from '../art/models';
-import { drawPoints, layPoints, type PointField } from '../art/points';
+import { drawPoints, layPointsInSteps, type PointField } from '../art/points';
 import { draw, drawRoad, ribbon } from '../art/wire';
 import { isWide, type Loop } from './loop';
 import type { Palette } from './palette';
 
-/** Lights to a row. Both groups use the same, so a field is as much larger as its count is. */
-export const PER_ROW = { narrow: 80, wide: 160 } as const;
+/** Pixels from light to light. It is the same for every group, so a pool is as much larger as its count is. */
+export const spacing = (width: number) => Math.max(4.1875, width / 160);
 
 /** Sizes of the road and its gates, in pixels. `across` is the width of the loose cloud on the road. */
 const ROAD = {
@@ -16,13 +16,13 @@ const sizes = () => ROAD[isWide() ? 'wide' : 'narrow'];
 
 /**
  * The road runs down past the four stages of the budget, and every project is one light. The counts are
- * in the HTML (data-count, data-hollow) and come from the facts.
+ * in the HTML (data-count, data-marked) and come from the facts.
  *
  * data-arrive="together": all lights come on in place, in one step.
  * data-arrive="cloud": they begin between the second and the third gate as a loose cloud, travel down
- * the road and settle into the same rows. How far they are follows the reader, in both directions.
+ * the road and settle at the same spacing. How far they are follows the reader, in both directions.
  */
-export function startLights({ now, each, onLayout }: Loop, colours: Palette) {
+export function startLights({ now, each, onLayout, wake }: Loop, colours: Palette) {
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   const layer = (picture: Element) => {
     const canvas = document.createElement('canvas');
@@ -40,9 +40,12 @@ export function startLights({ now, each, onLayout }: Loop, colours: Palette) {
       element, picture, road, lights,
       cloud: element.dataset.arrive === 'cloud',
       count: Number(element.dataset.count),
-      hollow: Number(element.dataset.hollow ?? 0),
+      marked: Number(element.dataset.marked ?? 0),
+      result: element.querySelector<HTMLElement>('.bw-lights-result')!,
       field: null as PointField | null,
-      width: 0, height: 0, top: 0,
+      /** The lights being laid out for a new width, a step at a time. */
+      work: null as ReturnType<typeof layPointsInSteps> | null,
+      width: 0, height: 0, top: 0, words: 0,
       /** The middle of each gate, on the picture. */
       gates: [] as number[],
       on: 0, pressed: 0, press: false, drawn: '', roadDrawn: '',
@@ -50,19 +53,68 @@ export function startLights({ now, each, onLayout }: Loop, colours: Palette) {
   });
   type Group = (typeof groups)[number];
 
+  /** On a phone the words stand below the lights, otherwise beside the gates, above them. */
+  const below = () => !window.matchMedia('(min-width: 640px)').matches;
+
+  /** Measures everything the drawing needs, and leads the group's thin line from the lights to its words. */
+  function place(group: Group) {
+    const { picture, road, lights, field, result } = group;
+    const pool = picture.querySelector<HTMLElement>('.bw-lights-field')!;
+    if (field) pool.style.height = `${Math.ceil(field.height)}px`;
+    const box = picture.getBoundingClientRect();
+    const gates = [...picture.querySelectorAll('[data-gate]')].map((gate) => { const r = gate.getBoundingClientRect(); return r.top - box.top + r.height / 2; });
+    Object.assign(group, { height: box.height, top: pool.getBoundingClientRect().top - box.top, gates, drawn: '', roadDrawn: '' });
+    for (const { canvas } of [road, lights]) {
+      canvas.width = Math.round(box.width * ratio);
+      canvas.height = Math.round(box.height * ratio);
+    }
+    if (!field) return;
+
+    const words = result.getBoundingClientRect();
+    const line = below() ? 0.12 * box.width : words.left - 20 - box.left;
+    // On a wide screen the line goes down to the level of the lights, then across to them.
+    const { marks, points, pitch } = field;
+    const near = points.filter(({ x }) => Math.abs(x - line) < pitch * 1.6).map(({ y }) => y);
+    const rim = below() ? Math.max(...near) - pitch : Math.min(...near) + pitch;
+    const [x, y] = marks ? [marks.x + marks.width / 2, marks.y + marks.height / 2] : [line, rim];
+    const across = below() ? x - 5 : line - (marks ? marks.x + marks.width + 3 : line);
+    result.style.setProperty('--bw-to-lights', `${Math.round(below() ? field.height - y : box.top + group.top + y - words.bottom)}px`);
+    result.style.setProperty('--bw-across', `${Math.round(Math.max(0, across))}px`);
+  }
+
+  const later = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 30));
+  let busy = false;
+  function layOut() {
+    const group = groups.find(({ work }) => work);
+    busy = group !== undefined;
+    if (!group?.work) return;
+    const { done, value } = group.work.next();
+    if (done) {
+      group.work = null;
+      group.field = value;
+      place(group);
+      wake();
+    }
+    later(layOut);
+  }
+
   onLayout(() => {
     for (const group of groups) {
-      const { picture, road, lights } = group;
-      const box = picture.getBoundingClientRect();
-      const top = picture.querySelector('.bw-lights-field')!.getBoundingClientRect().top - box.top;
-      const gates = [...picture.querySelectorAll('[data-gate]')].map((gate) => { const r = gate.getBoundingClientRect(); return r.top - box.top + r.height / 2; });
-      if (group.width === box.width && group.height === box.height && group.top === top) continue;
-      Object.assign(group, { width: box.width, height: box.height, top, gates, drawn: '', roadDrawn: '' });
-      group.field = layPoints(group.count, { width: box.width, pitch: box.width / (isWide() ? PER_ROW.wide : PER_ROW.narrow), hollow: group.hollow });
-      for (const { canvas } of [road, lights]) {
-        canvas.width = Math.round(box.width * ratio);
-        canvas.height = Math.round(box.height * ratio);
+      const { picture, count, marked, result } = group;
+      const { width, height } = picture.getBoundingClientRect();
+      const words = result.offsetHeight;
+      if (width === group.width && height === group.height && words === group.words) continue;
+      group.words = words;
+      if (width !== group.width) {
+        const { middle, road } = sizes();
+        group.width = width;
+        group.work = layPointsInSteps(count, {
+          width, pitch: spacing(width), road: { x: middle / width, width: road / width },
+          ...(marked && { marks: { count: marked, x: below() ? 0.03 : 0.68, edge: below() ? 'bottom' as const : 'top' as const } }),
+        });
+        if (!busy) { busy = true; later(layOut); }
       }
+      place(group);
     }
   });
 
@@ -90,38 +142,17 @@ export function startLights({ now, each, onLayout }: Loop, colours: Palette) {
     for (const y of group.gates) g.drawImage(gate, middle - width / 2, y - height / 2, width, height);
   }
 
-  /** On a wide screen: a thin line from the rings, under and round the field, to the words "at least 8". */
-  function joinRings({ element, picture, lights: { context: g }, field, top, width, on }: Group) {
-    const words = element.querySelector('[data-rings]')?.getBoundingClientRect();
-    if (!words || !field?.rings) return;
-    const box = picture.getBoundingClientRect();
-    const [from, foot, side] = [field.rings.height / 2, top + field.height + 12, width - 1];
-    const y = words.top - box.top + words.height / 2;
-    g.save();
-    g.setTransform(ratio, 0, 0, ratio, 0, 0);
-    g.globalAlpha = on;
-    g.strokeStyle = colours.ground;
-    g.lineWidth = 1.2;
-    g.beginPath();
-    g.moveTo(from, top + field.rings.height + 3);
-    g.lineTo(from, foot);
-    g.lineTo(side, foot);
-    g.lineTo(side, y);
-    g.lineTo(words.right - box.left + 12, y);
-    g.stroke();
-    g.restore();
-  }
-
   each((seconds) => {
     let more = false;
     const share = 1 - Math.exp(-seconds * 7);
     for (const group of groups) {
       const { element, picture, field, lights, width, height, top, gates } = group;
       const box = picture.getBoundingClientRect();
-      if (!field || box.top > now.height * 1.2 || box.bottom < -now.height * 0.2) continue;
+      if (box.top > now.height * 1.2 || box.bottom < -now.height * 0.2) continue;
       const done = now.still ? 1 : Number(element.style.getPropertyValue('--bw-done') || 0);
       const begun = now.still || (element.dataset.reached ?? '').includes('1');
       drawGates(group, Math.min(1, done / 0.65));
+      if (!field) continue;
 
       for (const [key, goal] of [['on', begun ? 1 : 0], ['pressed', group.press ? 1 : 0]] as const) {
         group[key] = now.still || Math.abs(goal - group[key]) < 0.01 ? goal : group[key] + (goal - group[key]) * share;
@@ -136,27 +167,28 @@ export function startLights({ now, each, onLayout }: Loop, colours: Palette) {
       drawPoints(lights.context, field, {
         width, height, dpr: ratio, offset: { x: 0, y: top }, on: group.on, settle, pressed: group.pressed,
         cloud: { x: middle - across / 2, y: gates[1] - gap / 2 + 4, width: across, height: gap * 2 - 8 },
-        colors: { point: colours.icy, ring: colours.light },
+        colors: { point: colours.icy, mark: colours.mark, core: colours.core },
       });
-      if (group.hollow && isWide()) joinRings(group);
     }
     return more;
   });
 
-  // Press "at least 8", or the rings: both light up for a moment.
+  // Press "at least 8", or its lights: both light up for a moment.
   for (const group of groups) {
-    const words = group.element.querySelector<HTMLElement>('[data-rings]');
+    const words = group.element.querySelector<HTMLElement>('[data-marks]');
     if (!words) continue;
     const show = () => {
       group.press = true;
-      words.dataset.rings = 'lit';
-      window.setTimeout(() => { group.press = false; words.dataset.rings = ''; }, 1400);
+      words.dataset.marks = 'lit';
+      window.setTimeout(() => { group.press = false; words.dataset.marks = ''; }, 1400);
     };
     words.addEventListener('click', show);
     group.picture.addEventListener('click', (event) => {
       const box = group.picture.getBoundingClientRect();
-      const rings = group.field?.rings;
-      if (rings && event.clientX - box.left < rings.width + 12 && Math.abs(event.clientY - box.top - group.top - rings.height / 2) < 24) show();
+      const marks = group.field?.marks;
+      if (!marks) return;
+      const [x, y] = [event.clientX - box.left - marks.x, event.clientY - box.top - group.top - marks.y];
+      if (x > -16 && x < marks.width + 16 && y > -16 && y < marks.height + 16) show();
     });
   }
 }

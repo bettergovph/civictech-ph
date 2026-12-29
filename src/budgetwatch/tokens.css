@@ -119,6 +119,9 @@
   /* Amber is public money: bars for the bill Congress passed, and the two travelling lights. */
   --bw-money: #ffc25c;
   --bw-money-hot: #ffe2ad;
+  /* The few lights of a group that the words speak about. Not amber, which is money. */
+  --bw-mark: #ff6a2b;
+  --bw-mark-core: #ffd8c2;
   /* The bars: art/bars.css */
   --bar-deep: #a35e1c;
   --bar: var(--bw-money);
@@ -137,6 +140,7 @@
   --type-grain: url('./art/type-grain.png');
   --bw-key-light: radial-gradient(62% 78% at 50% 54%, rgb(190 215 255 / 0.2), rgb(170 190 255 / 0.08) 62%, transparent 100%);
   --bw-key-glow: 0 0 14px rgb(190 220 255 / 0.32);
+  --bw-key-pressed: 0 0 12px rgb(255 106 43 / 0.9);
   --bw-fold-line: rgb(154 151 207 / 0.5);
   --bw-sheet: linear-gradient(180deg, rgb(169 182 236 / 0.05), rgb(169 182 236 / 0.015));
   --bw-field-still:
