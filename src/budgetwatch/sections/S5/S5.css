@@ -1,1 +1,75 @@
-/* Section S5. Every class here starts with .bw-s5- and uses tokens from tokens.css only. */
+/* Section S5. Every class here starts with .bw-s5- and uses tokens from tokens.css only.
+   One long band: its colours come from .bw-band, so the band switch in tokens.css changes it too. */
+.bw-s5 {
+  padding: 0;
+}
+
+.bw-s5-groups {
+  position: relative;
+  padding: 0 var(--bw-gutter) var(--bw-band-space-bottom);
+}
+
+.bw-s5-group + .bw-s5-group {
+  margin-top: var(--bw-section-space);
+}
+
+.bw-s5-title {
+  font: var(--bw-text-group);
+  letter-spacing: var(--bw-track-request);
+}
+
+/* An empty string, not none, keeps this a list in Safari's VoiceOver. */
+.bw-s5-list {
+  max-width: var(--bw-column);
+  padding: 0;
+  list-style-type: '';
+  font: var(--bw-text-say);
+}
+
+.bw-s5-list li {
+  position: relative;
+  padding-left: 1.2em;
+  text-wrap: pretty;
+}
+
+.bw-s5-list li + li {
+  margin-top: 16px;
+}
+
+/* A dash at the height of the first line's small letters. */
+.bw-s5-list li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 0.65em;
+  height: var(--bw-outline);
+  background: var(--bw-band-ink);
+}
+
+.bw-s5-close {
+  max-width: var(--bw-column);
+  font: var(--bw-text-say);
+  text-wrap: pretty;
+}
+
+@media print {
+  .bw-s5 {
+    padding: 0;
+    break-inside: auto;
+  }
+
+  .bw-s5-list li,
+  .bw-s5-title {
+    break-inside: avoid;
+  }
+
+  .bw-s5-title {
+    break-after: avoid;
+  }
+
+  .bw-s5-list li::before {
+    background: var(--bw-ink);
+    print-color-adjust: exact;
+  }
+}
