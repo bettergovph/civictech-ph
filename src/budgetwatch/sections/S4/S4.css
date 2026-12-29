@@ -1,1 +1,130 @@
 /* Section S4. Every class here starts with .bw-s4- and uses tokens from tokens.css only. */
+.bw-s4-before {
+  padding-top: 0;
+  padding-bottom: 2.5rem;
+}
+
+/* No hairline gap where the lane meets the line above the list. */
+.bw-s4-before .bw-lane {
+  bottom: -1px;
+}
+
+/* ── The regions: one printed list, on one scale from zero ──
+   The line leaves its lane, crosses above the list and runs down the left edge as the zero line. */
+.bw-s4-chart {
+  position: relative;
+  /* On very wide screens the zero line follows the text, so no name starts past the end of its bar. */
+  margin-left: max(0px, var(--bw-gutter) - 64px);
+  padding: var(--bw-line) 0 0 var(--bw-line);
+  --bw-s4-inset: calc(min(var(--bw-gutter), 64px) - var(--bw-line));
+}
+
+.bw-s4-chart::before,
+.bw-s4-chart::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: var(--bw-ink);
+  print-color-adjust: exact;
+}
+
+.bw-s4-chart::before {
+  right: calc(var(--bw-lane) - var(--bw-line) / 2);
+  height: var(--bw-line);
+}
+
+.bw-s4-chart::after {
+  bottom: 0;
+  width: var(--bw-line);
+}
+
+/* Two equal columns, so a bar twice as wide as its cell starts at the zero line. The longest bar
+   ends where the amounts end. */
+.bw-s4-table {
+  width: min(var(--bw-heading-width), 100% - var(--bw-gutter));
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.bw-s4-table :is(th, td) {
+  padding: 0;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+.bw-s4-table th:first-child {
+  padding-left: var(--bw-s4-inset);
+}
+
+.bw-s4-table td,
+.bw-s4-table th + th {
+  text-align: right;
+}
+
+.bw-s4-table thead th {
+  padding-block: 12px 20px;
+  font: var(--bw-text-label);
+  text-wrap: balance;
+}
+
+/* A long name may run past its own column: the amount beside it is short and on the right. */
+.bw-s4-table tbody th {
+  font: var(--bw-text-row);
+  letter-spacing: var(--bw-track-row);
+  white-space: nowrap;
+}
+
+.bw-s4-table td {
+  font: var(--bw-text-body-strong);
+}
+
+/* Gives the amount's line the height of the name's, so the bar clears the name on paper too. */
+.bw-s4-table td::before {
+  content: '';
+  font: var(--bw-text-row);
+}
+
+.bw-s4-bar {
+  width: 200%;
+  margin: 4px 0 14px -100%;
+}
+
+.bw-s4-bar .bw-bar {
+  height: var(--bw-bar-v3);
+}
+
+.bw-s4-table tr {
+  break-inside: avoid;
+}
+
+/* The zero line has ended: what follows is not on its scale. */
+.bw-s4-after {
+  padding-top: 32px;
+}
+
+/* Very large text: the amount goes under the name. */
+@media (max-width: 19em), (min-width: 600px) and (max-width: 27em) {
+  .bw-s4-table :is(tbody, tr, th, td) {
+    display: block;
+  }
+
+  .bw-s4-table :is(thead, tbody) :is(th, td) {
+    padding-left: var(--bw-s4-inset);
+    text-align: left;
+    white-space: normal;
+  }
+
+  .bw-s4-table thead th:first-child {
+    padding-bottom: 0;
+  }
+
+  .bw-s4-table td::before {
+    content: none;
+  }
+
+  .bw-s4-bar {
+    width: calc(100% + var(--bw-s4-inset));
+    margin-left: calc(-1 * var(--bw-s4-inset));
+  }
+}
