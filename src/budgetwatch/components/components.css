@@ -198,6 +198,12 @@
   background: var(--bw-graphic);
 }
 
+/* A part of a neutral bar that is not like the rest. Its outline is inside its length. */
+.bw-bar-outlined {
+  border: var(--bw-bar-part) solid var(--bw-graphic);
+  background: var(--bw-ground);
+}
+
 /* ── The fork. Measured in --bw-u, one unit of the drawings. Line under the art, labels above. ──
    One line passes behind each object, on the same vertical at its top and bottom: --bw-fork-x. Every
    piece runs a little way under the art, because the drawings start just inside their boxes. */
@@ -407,11 +413,6 @@
   }
 }
 
-/* The fork this one takes over from: nothing at all, unless its scene is pinned. */
-.bw-fork-from {
-  display: none;
-}
-
 /* Pinned, the labels' row takes the height that is left. The condition is the one in scenes.css. */
 @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20em) and (min-height: 35em) {
   .bw-scene:not([data-flow]) > .bw-fork-pinned > .bw-fork-stage {
@@ -419,14 +420,6 @@
     grid-template-rows:
       calc(80 * var(--bw-u)) minmax(calc(38 * var(--bw-u)), auto) calc(80 * var(--bw-u)) minmax(max-content, 1fr)
       minmax(calc(38 * var(--bw-u)), auto) calc(50 * var(--bw-u));
-  }
-
-  .bw-scene:not([data-flow]) .bw-fork-from {
-    display: contents;
-  }
-
-  .bw-fork-was {
-    opacity: 0;
   }
 }
 

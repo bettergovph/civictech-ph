@@ -100,9 +100,10 @@
   --bw-page: 1380px;
   --bw-column: 640px;
   --bw-heading-width: 1100px;
-  --bw-section-space: 4rem;
-  --bw-band-space-top: 3.5rem;
-  --bw-band-space-bottom: 4rem;
+  --bw-section-space: 2.25rem;
+  --bw-band-space-top: 2.25rem;
+  --bw-band-space-bottom: 2.5rem;
+  --bw-chart-gap: 1.25rem;
   --bw-after-heading: 1.25rem;
   --bw-paragraph: 0.875rem;
 
@@ -117,19 +118,24 @@
   /* The dot and the bracket that say where projects appear. They are ink, and never show an amount. */
   --bw-mark: 14px;
   --bw-bracket: 10px;
-  --bw-bar-v1: 36px;
+  --bw-bar-v1: 24px;
+  --bw-bar-part: 3px;
   --bw-bar-v2: 18px;
-  --bw-bar-v3: 16px;
+  --bw-bar-v3: 12px;
   --bw-touch: 48px;
   --bw-button: 52px;
   --bw-header: 46px;
   --bw-u: calc(clamp(118px, 21vh, 240px) / 80);
   --bw-u-start: var(--bw-u);
-  --bw-ending: max(32vh, 160px);
+  --bw-ending: max(18vh, 120px);
   --bw-ending-stop: 72%;
+
+  /* Height of the four columns while their scene is pinned: what the window leaves after the text. */
+  --bw-p3-zone: clamp(52px, 50vh - 232px, 128px);
 
   /* Motion. Only transform, opacity, clip-path on art, and the drawing of the plain line. */
   --bw-step: 400ms;
+  --bw-cross: 250ms;
   --bw-draw-back: 600ms;
   --bw-appear: 200ms;
   --bw-label-gap: 250ms;
@@ -144,7 +150,8 @@
   :root {
     --bw-poster-size: min(22.6vw, 12.4svh);
     --bw-u: calc(clamp(118px, 21svh, 240px) / 80);
-    --bw-ending: max(32svh, 160px);
+    --bw-p3-zone: clamp(52px, 50svh - 232px, 128px);
+    --bw-ending: max(18svh, 120px);
   }
 }
 
@@ -170,18 +177,23 @@
     --bw-section-space: 6rem;
     --bw-band-space-top: 6rem;
     --bw-band-space-bottom: 6rem;
+    --bw-chart-gap: 2rem;
     --bw-line: 5px;
     --bw-mark: 20px;
     --bw-bracket: 12px;
     --bw-bar-v1: 44px;
     --bw-bar-v2: 28px;
     --bw-bar-v3: 24px;
+    --bw-ending: max(32vh, 160px);
+    --bw-p3-zone: clamp(52px, 50vh - 268px, 220px);
     --bw-header: 60px;
   }
 
   @supports (height: 1svh) {
     :root {
       --bw-column-head-size: min(4.5rem, 5vw, 8svh);
+      --bw-ending: max(32svh, 160px);
+      --bw-p3-zone: clamp(52px, 50svh - 268px, 220px);
     }
   }
 }

@@ -1,11 +1,11 @@
 /* Section S3. Every class here starts with .bw-s3- and uses tokens from tokens.css only. */
 .bw-s3-before {
   padding-top: 0;
-  padding-bottom: 2rem;
+  padding-bottom: var(--bw-chart-gap);
 }
 
 .bw-s3-after {
-  padding-top: 2rem;
+  padding-top: var(--bw-chart-gap);
 }
 
 /* ── The four columns, finished ── */
@@ -49,6 +49,7 @@
   --bw-s3-inset: 8px;
   --bw-s3-lift: 14px;
   --bw-s3-bracket-lift: 8px;
+  --bw-s3-after: 1;
 }
 
 .bw-s3-heads span,
@@ -252,139 +253,83 @@
   }
 }
 
-/* ── Fork 2 takes over from Fork 1. The condition is the one in scenes.css. ──
-   It comes into view as Fork 1. Step 1: the drawings change, in place. Step 2: the four new labels. */
-@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20em) and (min-height: 35em) {
-  .bw-s3-fork [data-step='0'] :is(.bw-fork-start, .bw-fork-end, .bw-fork-label):not(.bw-fork-was),
-  .bw-s3-fork [data-step='1'] .bw-fork-label:not(.bw-fork-was) {
-    opacity: 0;
-  }
-
-  .bw-s3-fork [data-step='0'] :is(.bw-fork-start, .bw-fork-end, .bw-fork-label).bw-fork-was {
-    opacity: 1;
-  }
-
-  .bw-s3-fork [data-move='forward'][data-step='1'] :is(.bw-fork-start, .bw-fork-end) {
-    transition: opacity var(--bw-step) linear;
-  }
-
-  .bw-s3-fork [data-move='forward'][data-step='2'] .bw-fork-label,
-  .bw-s3-fork [data-move='back'] :is(.bw-fork-start, .bw-fork-end, .bw-fork-label) {
-    transition: opacity var(--bw-appear) linear;
-  }
-}
-
 /* ── The same picture, pinned and in steps. The condition is the one in scenes.css. ──
-   Steps 1 to 4: the line crosses the four versions, and the first row's result arrives at the last.
-   Step 5: that row moves up whole, and the second begins. Step 6: the second row's result arrives.
-   Until step 5 the first row stands at the bottom of the window, half a window below its place. */
+   Both frames stand still from the start. Step 1: the first row's line crosses three versions, and
+   each says that the projects are not in it. Step 2: it reaches the last, and the row's result
+   arrives. Step 3: the second row, in the same order. */
 @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20em) and (min-height: 35em) {
   .bw-scene:not([data-flow]) > .bw-s3-columns {
-    display: grid;
-    grid-template-rows: 50svh 50svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
   }
 
   .bw-scene:not([data-flow]) .bw-s3-zone {
-    min-height: 52px;
+    flex: none;
+    height: var(--bw-p3-zone);
+    min-height: 0;
   }
 
-  .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-first :is(.bw-s3-stand, .bw-s3-result) {
-    transform: translateY(50svh);
-  }
-
-  /* The first row's rules, stretched to where its line stands in steps 0 to 4. */
-  .bw-s3-columns[data-step] .bw-s3-first .bw-s3-zone::before {
-    content: '';
-    position: absolute;
-    inset: 0 0 -50svh;
-    background:
-      linear-gradient(var(--bw-graphic) 0 0) 25% 0 / var(--bw-column-rule) 100% no-repeat,
-      linear-gradient(var(--bw-graphic) 0 0) 50% 0 / var(--bw-column-rule) 100% no-repeat,
-      linear-gradient(var(--bw-graphic) 0 0) 75% 0 / var(--bw-column-rule) 100% no-repeat;
-  }
-
-  .bw-s3-columns[data-reached~='5'] .bw-s3-first .bw-s3-zone::before {
+  .bw-s3-columns[data-step]:not([data-reached~='1']) .bw-s3-first .bw-s3-empty,
+  .bw-s3-columns[data-step]:not([data-reached~='2']) .bw-s3-first :is(.bw-s3-here, .bw-s3-result),
+  .bw-s3-columns[data-step]:not([data-reached~='3']) .bw-s3-second :is(.bw-s3-empty, .bw-s3-began, .bw-s3-here, .bw-s3-result) {
     opacity: 0;
   }
 
-  .bw-s3-columns[data-step]:not([data-reached~='4']) .bw-s3-first :is(.bw-s3-here, .bw-s3-result),
-  .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-second,
-  .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-began,
-  .bw-s3-columns[data-step]:not([data-reached~='1']) .bw-s3-first .bw-s3-empty:nth-child(1),
-  .bw-s3-columns[data-step]:not([data-reached~='2']) .bw-s3-first .bw-s3-empty:nth-child(2),
-  .bw-s3-columns[data-step]:not([data-reached~='3']) .bw-s3-first .bw-s3-empty:nth-child(3),
-  .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-second .bw-s3-empty,
-  .bw-s3-columns[data-step]:not([data-reached~='6']) .bw-s3-second :is(.bw-s3-here, .bw-s3-result) {
-    opacity: 0;
-  }
-
-  .bw-s3-columns[data-step]:not([data-reached~='4']) .bw-s3-first .bw-bar,
-  .bw-s3-columns[data-step]:not([data-reached~='6']) .bw-s3-second .bw-bar {
+  .bw-s3-columns[data-step]:not([data-reached~='2']) .bw-s3-first .bw-bar,
+  .bw-s3-columns[data-step]:not([data-reached~='3']) .bw-s3-second .bw-bar {
     transform: scaleX(0);
   }
 
   /* How far each line has come. Later rules win. */
-  .bw-s3-columns[data-step]:not([data-reached~='4']) .bw-s3-first .bw-s3-base,
-  .bw-s3-columns[data-step]:not([data-reached~='6']) .bw-s3-second .bw-s3-base {
+  .bw-s3-columns[data-step]:not([data-reached~='2']) .bw-s3-first .bw-s3-base {
     transform: scaleX(0.75);
   }
 
-  .bw-s3-columns[data-step]:not([data-reached~='3']) .bw-s3-first .bw-s3-base {
-    transform: scaleX(0.5);
-  }
-
-  .bw-s3-columns[data-step]:not([data-reached~='2']) .bw-s3-first .bw-s3-base {
-    transform: scaleX(0.25);
-  }
-
   .bw-s3-columns[data-step]:not([data-reached~='1']) .bw-s3-first .bw-s3-base,
-  .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-second .bw-s3-base {
+  .bw-s3-columns[data-step]:not([data-reached~='3']) .bw-s3-second .bw-s3-base {
     transform: scaleX(0);
   }
 
-  /* Movement, one step forward. A jump has none, and a step back only fades. */
-  .bw-s3-columns[data-move='forward'] .bw-s3-base {
-    transition: transform var(--bw-step) var(--bw-ease-bar);
+  /* Movement, one step forward. Each rule names its step, so the next step ends it at once.
+     --bw-s3-after is how many columns the line has crossed before something appears. */
+  .bw-s3-columns[data-move='forward'][data-step='1'] .bw-s3-first .bw-s3-base {
+    transition: transform calc(3 * var(--bw-cross)) var(--bw-ease-bar);
   }
 
-  .bw-s3-columns[data-move='forward']:is([data-step='4'], [data-step='6']) .bw-s3-base {
-    transition-duration: calc(var(--bw-step) / 2);
+  .bw-s3-columns[data-move='forward'][data-step='2'] .bw-s3-first .bw-s3-base {
+    transition: transform var(--bw-cross) var(--bw-ease-bar);
   }
 
-  /* The words appear once the line has crossed their column. */
-  .bw-s3-columns[data-move='forward'] .bw-s3-empty {
-    transition: opacity var(--bw-appear) linear var(--bw-step);
+  .bw-s3-columns[data-move='forward'][data-step='3'] .bw-s3-second .bw-s3-base {
+    transition: transform calc(4 * var(--bw-cross)) var(--bw-ease-bar);
   }
 
-  .bw-s3-columns[data-move='forward'] :is(.bw-s3-here, .bw-s3-result) {
-    transition: opacity var(--bw-appear) linear calc(var(--bw-step) / 2);
+  .bw-s3-columns[data-move='forward'][data-step='1'] .bw-s3-first .bw-s3-empty,
+  .bw-s3-columns[data-move='forward'][data-step='2'] .bw-s3-first :is(.bw-s3-here, .bw-s3-result),
+  .bw-s3-columns[data-move='forward'][data-step='3'] .bw-s3-second :is(.bw-s3-empty, .bw-s3-began, .bw-s3-here, .bw-s3-result) {
+    transition: opacity var(--bw-appear) linear calc(var(--bw-s3-after) * var(--bw-cross));
   }
 
-  .bw-s3-columns[data-move='forward'] .bw-bar {
-    transition: transform calc(var(--bw-share) * var(--bw-bar-full-v2)) var(--bw-ease-bar) calc(var(--bw-step) / 2);
+  .bw-s3-first .bw-s3-empty:nth-of-type(2) {
+    --bw-s3-after: 2;
   }
 
-  .bw-s3-columns[data-move='forward'][data-step='5'] .bw-s3-first :is(.bw-s3-stand, .bw-s3-result) {
-    transition: transform var(--bw-step) var(--bw-ease-move);
+  .bw-s3-first .bw-s3-empty:nth-of-type(3),
+  .bw-s3-began {
+    --bw-s3-after: 3;
   }
 
-  .bw-s3-columns[data-move='forward'][data-step='5'] .bw-s3-first .bw-s3-zone::before {
-    transition: opacity var(--bw-appear) linear;
+  .bw-s3-second :is(.bw-s3-here, .bw-s3-result) {
+    --bw-s3-after: 4;
   }
 
-  .bw-s3-columns[data-move='forward'][data-step='5'] .bw-s3-second {
-    transition: opacity var(--bw-appear) linear calc(var(--bw-step) / 2);
+  .bw-s3-columns[data-move='forward'][data-step='2'] .bw-s3-first .bw-bar,
+  .bw-s3-columns[data-move='forward'][data-step='3'] .bw-s3-second .bw-bar {
+    transition: transform calc(var(--bw-share) * var(--bw-bar-full-v2)) var(--bw-ease-bar) calc(var(--bw-s3-after) * var(--bw-cross));
   }
 
-  .bw-s3-columns[data-move='forward'][data-step='5'] .bw-s3-second .bw-s3-base {
-    transition-delay: calc(var(--bw-step) / 2);
-  }
-
-  .bw-s3-columns[data-move='forward'][data-step='5'] .bw-s3-began {
-    transition: opacity var(--bw-appear) linear calc(var(--bw-step) * 1.5);
-  }
-
-  .bw-s3-columns[data-move='back'] :is(.bw-s3-here, .bw-s3-result, .bw-s3-empty) {
+  .bw-s3-columns[data-move='back'] :is(.bw-s3-empty, .bw-s3-began, .bw-s3-here, .bw-s3-result) {
     transition: opacity var(--bw-appear) linear;
   }
 }

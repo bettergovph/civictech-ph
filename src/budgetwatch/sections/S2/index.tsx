@@ -19,7 +19,7 @@ export function S2({ copy, chart }: S2Props) {
     >
       <Fork
         className="bw-s2-fork"
-        scene={{ height: 250, at: [0, 25, 50, 75, 115] }}
+        scene={{ height: 140, at: [6, 24] }}
         description="A path starts at a hospital bill and splits in two. One branch passes a notice board, where a published rule decides. The other passes an office door, where a referral can decide. Both reach the same payment counter."
         start={{ label: 'Your hospital bill', art: 'hand-bill' }}
         left={{ label: 'A published rule decides', small: 'If you qualify, you are covered.' }}

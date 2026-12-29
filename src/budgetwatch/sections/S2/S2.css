@@ -2,9 +2,9 @@
    The finished fork is in components.css. This file only adds its steps, inside the condition from
    scenes.css, and only while the scene is pinned.
 
-   Step 1: the line runs in to the bill, seen close up. Step 2: the bill draws back and the line splits.
-   Step 3: board and door, together, then both lines run on. Step 4: the left label, then the right.
-   Step 5: the lines meet, then the counter. Left and right share every rule except the label's delay. */
+   Step 0: the bill close up, with the line at its edge. Step 1, in one go: the bill draws back while
+   the line splits, then board and door together, then the left label and the right. Step 2: the
+   lines meet, then the counter. Left and right share every rule except the label's delay. */
 @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20em) and (min-height: 35em) {
   .bw-s2-fork {
     /* How wide the bill is close up: wider than a phone's window, but never higher than 80% of it. */
@@ -23,36 +23,32 @@
       transform: scale(tan(atan2(calc(96 * var(--bw-u-start)), var(--bw-s2-close))));
     }
 
-    .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='2']) .bw-fork-start {
+    .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='1']) .bw-fork-start {
       transform: none;
     }
   }
 
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step='1'] .bw-fork-start {
+  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step='0'] .bw-fork-start {
     will-change: transform;
   }
 
   /* What a step has not reached yet. */
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='1']) .bw-fork-in,
+  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='1'])
+    :is(.bw-fork-split-left, .bw-fork-split-right, .bw-fork-out-left, .bw-fork-out-right, .bw-fork-board, .bw-fork-door, .bw-fork-down),
+  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='1']) :is(.bw-fork-label-start, .bw-fork-label-left, .bw-fork-label-right),
   .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='2'])
-    :is(.bw-fork-split-left, .bw-fork-split-right, .bw-fork-out-left, .bw-fork-out-right, .bw-fork-label-start),
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='3']) :is(.bw-fork-board, .bw-fork-door, .bw-fork-down),
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='4']) :is(.bw-fork-label-left, .bw-fork-label-right),
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='5'])
     :is(.bw-fork-join-left, .bw-fork-join-right, .bw-fork-label-end, .bw-fork-end, .bw-fork-foot) {
     opacity: 0;
   }
 
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='2'])
-    :is(.bw-fork-split-left, .bw-fork-split-right, .bw-fork-out-left, .bw-fork-out-right),
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='3']) :is(.bw-fork-board, .bw-fork-door),
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='5']) :is(.bw-fork-join-left, .bw-fork-join-right) {
+  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='1'])
+    :is(.bw-fork-split-left, .bw-fork-split-right, .bw-fork-out-left, .bw-fork-out-right, .bw-fork-board, .bw-fork-door),
+  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='2']) :is(.bw-fork-join-left, .bw-fork-join-right) {
     clip-path: inset(-9px -9px 100%);
   }
 
-  /* This piece arrives with step 1 here, so it does not also follow the scroll. */
-  .bw-s2-fork .bw-scene:not([data-flow]) .bw-fork-in {
-    transform-origin: right;
+  /* The line is at the bill's edge from the start here, so it does not also follow the scroll. */
+  .bw-s2-fork .bw-scene:not([data-flow]) :is(.bw-fork-in, .bw-fork-lane) {
     animation: none;
   }
 
@@ -64,59 +60,55 @@
     transform-origin: left;
   }
 
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='1']) .bw-fork-in,
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='5']) .bw-fork-foot {
-    transform: scaleX(0);
-  }
-
-  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='3']) .bw-fork-down {
+  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='1']) .bw-fork-down {
     transform: scaleY(0);
   }
 
-  /* Movement, one step forward. A jump has none. */
-  .bw-s2-fork [data-move='forward'][data-step='1'] .bw-fork-in {
-    transition: transform var(--bw-step) var(--bw-ease-bar);
+  .bw-s2-fork .bw-scene:not([data-flow]) > [data-step]:not([data-reached~='2']) .bw-fork-foot {
+    transform: scaleX(0);
   }
 
-  .bw-s2-fork [data-move='forward'][data-step='2'] .bw-fork-start {
+  /* Movement, one step forward. A jump has none, and the next step ends it at once. */
+  .bw-s2-fork [data-move='forward'][data-step='1'] .bw-fork-start {
     transition: transform var(--bw-draw-back) var(--bw-ease-move);
   }
 
-  .bw-s2-fork [data-move='forward'][data-step='2']
+  .bw-s2-fork [data-move='forward'][data-step='1']
     :is(.bw-fork-split-left, .bw-fork-split-right, .bw-fork-out-left, .bw-fork-out-right) {
     transition: clip-path var(--bw-draw-back) var(--bw-ease-bar);
   }
 
-  .bw-s2-fork [data-move='forward'][data-step='2'] .bw-fork-label-start {
+  .bw-s2-fork [data-move='forward'][data-step='1'] .bw-fork-label-start {
     transition: opacity var(--bw-appear) linear var(--bw-draw-back);
   }
 
-  .bw-s2-fork [data-move='forward'][data-step='3'] :is(.bw-fork-board, .bw-fork-door) {
-    transition: clip-path var(--bw-step) var(--bw-ease-bar);
+  .bw-s2-fork [data-move='forward'][data-step='1'] :is(.bw-fork-board, .bw-fork-door) {
+    transition: clip-path var(--bw-step) var(--bw-ease-bar) var(--bw-draw-back);
   }
 
   /* These start behind the board and the door, and come out below as the last of both is uncovered. */
-  .bw-s2-fork [data-move='forward'][data-step='3'] .bw-fork-down {
-    transition: transform var(--bw-step) var(--bw-ease-bar) calc(var(--bw-step) * 0.7);
+  .bw-s2-fork [data-move='forward'][data-step='1'] .bw-fork-down {
+    transition: transform var(--bw-step) var(--bw-ease-bar) calc(var(--bw-draw-back) + var(--bw-step) * 0.7);
   }
 
-  .bw-s2-fork [data-move='forward'][data-step='4'] :is(.bw-fork-label-left, .bw-fork-label-right) {
-    transition: opacity var(--bw-appear) linear;
+  .bw-s2-fork [data-move='forward'][data-step='1'] :is(.bw-fork-label-left, .bw-fork-label-right) {
+    --bw-s2-labels: calc(var(--bw-draw-back) + var(--bw-step) * 1.7);
+    transition: opacity var(--bw-appear) linear var(--bw-s2-labels);
   }
 
-  .bw-s2-fork [data-move='forward'][data-step='4'] .bw-fork-label-right {
-    transition-delay: var(--bw-label-gap);
+  .bw-s2-fork [data-move='forward'][data-step='1'] .bw-fork-label-right {
+    transition-delay: calc(var(--bw-s2-labels) + var(--bw-label-gap));
   }
 
-  .bw-s2-fork [data-move='forward'][data-step='5'] :is(.bw-fork-join-left, .bw-fork-join-right) {
+  .bw-s2-fork [data-move='forward'][data-step='2'] :is(.bw-fork-join-left, .bw-fork-join-right) {
     transition: clip-path var(--bw-step) var(--bw-ease-bar);
   }
 
-  .bw-s2-fork [data-move='forward'][data-step='5'] :is(.bw-fork-label-end, .bw-fork-end) {
+  .bw-s2-fork [data-move='forward'][data-step='2'] :is(.bw-fork-label-end, .bw-fork-end) {
     transition: opacity var(--bw-appear) linear var(--bw-step);
   }
 
-  .bw-s2-fork [data-move='forward'][data-step='5'] .bw-fork-foot {
+  .bw-s2-fork [data-move='forward'][data-step='2'] .bw-fork-foot {
     transition: transform var(--bw-appear) var(--bw-ease-bar) var(--bw-step);
   }
 
@@ -128,7 +120,7 @@
       transform 0s var(--bw-appear);
   }
 
-  .bw-s2-fork [data-move='back'][data-step='1'] .bw-fork-start {
+  .bw-s2-fork [data-move='back'][data-step='0'] .bw-fork-start {
     animation: bw-s2-appear var(--bw-appear) linear;
   }
 }

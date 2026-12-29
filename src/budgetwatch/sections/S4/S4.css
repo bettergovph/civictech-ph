@@ -1,7 +1,7 @@
 /* Section S4. Every class here starts with .bw-s4- and uses tokens from tokens.css only. */
 .bw-s4-before {
   padding-top: 0;
-  padding-bottom: 2.5rem;
+  padding-bottom: var(--bw-chart-gap);
 }
 
 /* No hairline gap where the lane meets the line above the list. */
@@ -100,7 +100,7 @@
 
 /* The zero line has ended: what follows is not on its scale. */
 .bw-s4-after {
-  padding-top: 32px;
+  padding-top: var(--bw-chart-gap);
 }
 
 /* Very large text: the amount goes under the name. */

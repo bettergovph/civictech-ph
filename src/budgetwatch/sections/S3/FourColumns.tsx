@@ -48,8 +48,9 @@ function Row({ name, label, picture, empty, beganInEither, children }: RowProps)
 }
 
 /**
- * Chart V2, the four columns. Scrolling carries a line through the four versions of the budget; the
- * first row's projects appear only at the last. With no motion, both rows are simply there.
+ * Chart V2, the four columns. Both rows' frames are there from the start. Scrolling carries a line
+ * through the four versions of the budget: past three empty ones, then to the last, where the first
+ * row's projects appear. The second row follows. With no motion, both rows are simply there.
  *
  * F-006, F-007 and F-536 sit in one FactGroup and are only ever shown or hidden together, by one
  * rule on that group. Do not give any of them a style of its own that hides, delays or shrinks it.
@@ -66,7 +67,7 @@ export function FourColumns() {
         </p>
       </TextBlock>
 
-      <Scene height={300} at={[4, 26, 48, 70, 120, 140]} className="bw-s3-columns">
+      <Scene height={160} at={[2, 20, 42]} className="bw-s3-columns">
         <Row
           name="first"
           label="First seen in the bicam, on BetterGov.ph’s list"

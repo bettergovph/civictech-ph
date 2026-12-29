@@ -4,8 +4,11 @@ interface BarProps {
   fact: FactId;
   /** The chart's longest bar. Every bar of one chart must use the same one. */
   max: FactId;
-  /** `money` only for the bill Congress passed; the 2026 budget and the proposal are neutral. */
-  tone?: 'money' | 'neutral';
+  /**
+   * `money` only for the bill Congress passed; the 2026 budget and the proposal are neutral.
+   * `outlined` is the part of a neutral bar that is unlike the rest.
+   */
+  tone?: 'money' | 'neutral' | 'outlined';
 }
 
 /**
