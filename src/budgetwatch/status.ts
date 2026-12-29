@@ -42,4 +42,4 @@ export type Status =
       regionalAmountsPublished: boolean;
     };
 
-export const STATUS: Status = { state: 'before', asOf: '2026-12-29' };
+export const STATUS: Status = { state: 'before', asOf: '2026-12-30' };
