@@ -1,1 +1,68 @@
 /* Section S6. Every class here starts with .bw-s6- and uses tokens from tokens.css only. */
+
+/* ── The ending: an empty space with the page's line at its foot ── */
+.bw-s6-ending {
+  min-height: var(--bw-ending);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.bw-s6-line {
+  flex: none;
+  width: 100%;
+  height: var(--bw-line);
+  background: var(--bw-ink);
+  transform-origin: left;
+  print-color-adjust: exact;
+}
+
+.bw-s6-open .bw-s6-line {
+  width: var(--bw-ending-stop);
+}
+
+/* The results stand on the line. */
+.bw-s6-result {
+  max-width: var(--bw-heading-width);
+  padding: 0 var(--bw-gutter);
+  font: var(--bw-text-finding);
+  letter-spacing: var(--bw-track-finding);
+  text-wrap: pretty;
+}
+
+.bw-s6-result + .bw-s6-result {
+  margin-top: 0.75rem;
+}
+
+.bw-s6-result + .bw-s6-line {
+  margin-top: 1rem;
+}
+
+.bw-s6-after {
+  padding-top: 1.25rem;
+}
+
+/* The status hangs from the ending's line. A rule of its own would look like a second ending. */
+.bw-s6-after .bw-status {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.bw-s6-after .bw-pair-lead + .bw-pair-rest {
+  margin-top: 1.5rem;
+}
+
+.bw-s6-after .bw-action + .bw-s6-message {
+  margin-top: 16px;
+}
+
+/* The line runs in once, when the whole space is in view. On paper it is always at its stop. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-arrive='waiting'] .bw-s6-line {
+    transform: scaleX(0);
+  }
+
+  [data-arrive='arrived'] .bw-s6-line {
+    transition: transform var(--bw-draw-back) var(--bw-ease-bar);
+  }
+}
