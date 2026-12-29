@@ -1,1 +1,129 @@
 /* The S2 chart. Every class here starts with .bw-s2c- and uses tokens from tokens.css only. */
+.bw-s2c-before {
+  padding-top: 0;
+  padding-bottom: 3rem;
+}
+
+.bw-s2c-before .bw-finding {
+  margin-top: 2.5rem;
+}
+
+.bw-s2c-after {
+  padding-top: 3rem;
+}
+
+/* ── The chart, finished: twelve bars on one scale from zero ── */
+.bw-s2c-chart {
+  position: relative;
+}
+
+.bw-s2c-group + .bw-s2c-group {
+  padding-top: 96px;
+}
+
+.bw-s2c-label {
+  padding: 0 var(--bw-gutter) 1rem;
+  font: var(--bw-text-label-strong);
+}
+
+/* Each program stands on its own piece of the page's line, which is its zero. On very wide screens
+   the line follows the text, as in S4, so no label starts past the end of its bar. */
+.bw-s2c-program {
+  --bw-s2c-inset: min(var(--bw-gutter), 64px);
+  margin-left: calc(var(--bw-gutter) - var(--bw-s2c-inset));
+  border-left: var(--bw-line) solid var(--bw-ink);
+  padding: 0 var(--bw-gutter) 12px calc(var(--bw-s2c-inset) - var(--bw-line));
+  break-inside: avoid;
+  print-color-adjust: exact;
+}
+
+.bw-s2c-program + .bw-s2c-program {
+  margin-top: 64px;
+}
+
+.bw-s2c-name {
+  font: var(--bw-text-name);
+  letter-spacing: var(--bw-track-name);
+  text-wrap: balance;
+}
+
+.bw-s2c-explanation {
+  max-width: var(--bw-column);
+  font: var(--bw-text-body-tight);
+  text-wrap: pretty;
+}
+
+.bw-main .bw-s2c-explanation {
+  margin-top: 8px;
+}
+
+.bw-s2c-rows {
+  padding-top: 6px;
+}
+
+.bw-s2c-row {
+  margin-top: 16px;
+}
+
+/* The amounts line up in a column beside the labels. With large text they go under them. */
+.bw-s2c-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 8px;
+  font: var(--bw-text-label);
+}
+
+.bw-s2c-stage {
+  flex: 0 1 12.5em;
+}
+
+.bw-s2c-amount {
+  font: var(--bw-text-label-strong);
+}
+
+/* From the zero line to the right margin, whatever the text's own margin is. */
+.bw-s2c-row .bw-bar {
+  --bw-s2c-back: calc(var(--bw-s2c-inset) - var(--bw-line));
+  width: calc(var(--bw-share) * (100% + var(--bw-s2c-back)));
+  height: var(--bw-bar-v1);
+  margin: 4px 0 0 calc(-1 * var(--bw-s2c-back));
+}
+
+@media (min-width: 1100px) and (min-width: 68.75em) {
+  .bw-s2c-before .bw-finding {
+    margin-top: 4rem;
+  }
+
+  .bw-s2c-label {
+    padding-bottom: 1.5rem;
+  }
+
+  .bw-s2c-rows {
+    padding-top: 12px;
+  }
+
+  .bw-s2c-row {
+    margin-top: 20px;
+  }
+}
+
+/* ── Arrival: once, when the whole program is in view. 2026, then the proposal, then the bill, all
+   at one speed. Only the bars wait: every label and amount is there from the start. ── */
+@media screen {
+  .bw-s2c-program[data-arrive='waiting'] .bw-bar {
+    transform: scaleX(0);
+  }
+
+  .bw-s2c-program[data-arrive='arrived'] .bw-bar {
+    transition: transform calc(var(--bw-share) * var(--bw-bar-full-v1)) var(--bw-ease-bar);
+  }
+
+  .bw-s2c-program[data-arrive='arrived'] .bw-s2c-row:nth-child(2) .bw-bar {
+    transition-delay: var(--bw-bar-gap);
+  }
+
+  .bw-s2c-program[data-arrive='arrived'] .bw-s2c-row:nth-child(3) .bw-bar {
+    transition-delay: calc(2 * var(--bw-bar-gap));
+  }
+}
