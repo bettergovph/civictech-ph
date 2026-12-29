@@ -148,7 +148,12 @@ export function renderMarkdown(source: string): MarkdownPage {
     } else if (/^(?:\s|[*+] |\*{3}|[=~]|-{2,}|<(?!https:)|!\[)/.test(line)) {
       throw new Error(`source-trace.md: line ${i + 1} is Markdown this page cannot show: ${line.slice(0, 60)}`);
     } else {
-      out.push(`<p>${inline(take(/^(?!\s*$|[|>#]|```|- |\d+\. |<!--)/).join(' '))}</p>`);
+      const text = take(/^(?!\s*$|[|>#]|```|- |\d+\. |<!--)/).join(' ');
+      // A paragraph that opens with a bold sentence can be linked to, like a heading.
+      const id = slug(text.match(/^\*\*([^*]+\.)\*\*/)?.[1] ?? '');
+      const anchor = id && !ids.has(id) ? ` id="${id}"` : '';
+      if (anchor) ids.add(id);
+      out.push(`<p${anchor}>${inline(text)}</p>`);
     }
   }
   flushHeading();

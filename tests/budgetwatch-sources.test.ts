@@ -13,6 +13,7 @@ test('the source trace renders whole, with working links and folds', () => {
   assert.equal(html.match(/<details>/g)?.length, source.match(/fold on phones: start/g)?.length);
   assert.equal(html.match(/<details>/g)?.length, html.match(/<\/details>/g)?.length);
   assert.equal(html.match(/<h2 /g)?.length, source.match(/^## /gm)?.length);
+  assert.match(html, /<p id="the-584-is-bettergovs-count">/);
   assert.doesNotMatch(html.replace(/<code>[\s\S]*?<\/code>/g, ''), /\*\*|\]\(|<!--/);
 });
 

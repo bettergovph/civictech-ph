@@ -37,6 +37,8 @@ export function renderPages(letterSize?: string): StaticPage[] {
 
   // The source trace is an approved document printed as it is, so its figures are not checked here.
   const trace = renderMarkdown(sourceTrace);
+  const anchor = SOURCES.earlierProjects.url.split('#')[1];
+  if (!trace.html.includes(` id="${anchor}"`)) throw new Error(`budgetwatch: source-trace.md has nothing called #${anchor}`);
   return [
     { path: PAGE_PATH, html, ...seo, crumb: PAGE_NAME, shareImage: SHARE_IMAGE },
     {

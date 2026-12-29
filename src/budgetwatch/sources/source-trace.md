@@ -52,8 +52,8 @@ Recomputed from the files named in each row on 29 December 2026.
 
 | Letter says | Recomputed | Source | Result |
 | --- | --- | --- | --- |
-| 584 bicam-only projects, ₱19.48 billion | 584; ₱19,478,253,000 | `insertions.json` | Matches BetterGov's list. See the note on the 584 |
-| 459 DPWH, 71 NIA, 50 roads, 4 health | 459, 71, 50, 4 | `insertions.json` | Matches BetterGov's list. See the note on the 584 |
+| 584 bicam-only projects, ₱19.48 billion | 584; ₱19,478,253,000 | `insertions.json` | Matches BetterGov's list. At least 8 of the 584 appeared in an earlier version; see the note below |
+| 459 DPWH, 71 NIA, 50 roads, 4 health | 459, 71, 50, 4 | `insertions.json` | Matches BetterGov's list. At least 8 of the 584 appeared in an earlier version; see the note below |
 | 6,610 House insertions, ₱180.5 billion | 6,610; ₱180,457,533,000 | `insertions.json` | Match |
 | 1,398 Senate insertions, ₱60.2 billion | 1,398; ₱60,176,302,000 | `insertions.json` | Match |
 | 3,267 projects cut by the Senate and restored, ₱86.9 billion | 3,267; ₱86,887,988,000 | `insertions.json` | Match |
@@ -69,9 +69,22 @@ Recomputed from the files named in each row on 29 December 2026.
 
 **The 651 leaves some out.** It counts only 2027 lines already on the map from the NEP or House bill. Applying the same title-and-place rule to the lines `bicam.json` adds separately, mostly Senate and bicam additions, finds 60 more, worth ₱1,049,600,000. That would make 711 items and about ₱12.75 billion. This is a recomputation for this file, not a BetterGov figure.
 
-**The 584 is BetterGov's count.** The letter says these projects were in neither chamber's version nor the NEP. A check of the printed volumes found at least 8 of them (₱272.5 million) in an earlier version, at the same place and the same amount. Without those, there are at most 576 projects, worth ₱19.21 billion. The 8 are a minimum: the check could have missed others.
+**The 584 is BetterGov's count.** The letter says these projects were in neither chamber's version nor the NEP. A check of the printed volumes found at least 8 of them (₱272.5 million) in an earlier version, at the same place and the same amount. Without those, there are at most 576 projects, worth ₱19.21 billion. The 8 are a minimum: the check could have missed others. These are the eight. Page numbers are PDF pages, the number your PDF reader shows, not the number printed on the page.
 
-A match shows the letter agrees with the dataset. It does not show the dataset agrees with the printed documents. For the 584, a check against the printed documents did find differences; see the note above.
+<!-- show as stacked cards on phones -->
+
+| Project | Amount, the same in both | In the bicam report | In an earlier version |
+| --- | ---: | --- | --- |
+| Pangasinan-Zambales Road, K0307+188 to K0310+771 | ₱100 million | [Volume I-C, page 193](https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ic.pdf#page=193) | [NEP Volume II-B, page 266](https://budget-assets.bettergov.ph/hgab/2027/pdf/nep2027-vol-iib.pdf#page=266) |
+| Barangay Lidong to Barangay Bantugan farm-to-market road | ₱52 million | [Volume I-B, page 826](https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ib.pdf#page=826) | [Senate Annex A-1, page 119](https://budget-assets.bettergov.ph/senate/2027/pdf/senate-r3-annex-a1.pdf#page=119) |
+| Barangay Amontoc farm-to-market road, San Gabriel, La Union | ₱30 million | [Volume I-B, page 792](https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ib.pdf#page=792) | [Senate Annex A-1, page 19](https://budget-assets.bettergov.ph/senate/2027/pdf/senate-r3-annex-a1.pdf#page=19) |
+| Barangay Mainit farm-to-market road, Iligan City | ₱30 million | [Volume I-B, page 840](https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ib.pdf#page=840) | [NEP roads list, page 41](https://budget-assets.bettergov.ph/hgab/2027/pdf/nep2027-fmr.pdf#page=41); [House bill Volume I-B, page 718](https://budget-assets.bettergov.ph/hgab/2027/pdf/hb10858-3r-vol-ib.pdf#page=718); [Senate Annex A-1, page 153](https://budget-assets.bettergov.ph/senate/2027/pdf/senate-r3-annex-a1.pdf#page=153) |
+| Ospital ng Maynila | ₱30 million | [Volume I-B, page 1188](https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ib.pdf#page=1188) | [Senate Annex A-3, page 2](https://budget-assets.bettergov.ph/senate/2027/pdf/senate-r3-annex-a3.pdf#page=2) |
+| Barangay Lungib farm-to-market road, Pilar, Sorsogon | ₱20 million | [Volume I-B, page 828](https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ib.pdf#page=828) | [House bill Volume I-B, page 705](https://budget-assets.bettergov.ph/hgab/2027/pdf/hb10858-3r-vol-ib.pdf#page=705) |
+| TRIS Lower irrigation canal lining, Lateral B-3 | ₱5.5 million | [Volume I-B, page 1212](https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ib.pdf#page=1212) | [House bill Volume I-B, page 900](https://budget-assets.bettergov.ph/hgab/2027/pdf/hb10858-3r-vol-ib.pdf#page=900) |
+| Dasay communal irrigation canal works | ₱5 million | [Volume I-B, page 1228](https://budget-assets.bettergov.ph/bicam/2027/pdf/gaa2027-vol-ib.pdf#page=1228) | [House bill Volume I-B, page 910](https://budget-assets.bettergov.ph/hgab/2027/pdf/hb10858-3r-vol-ib.pdf#page=910) |
+
+A match shows the letter agrees with the dataset. It does not show the dataset agrees with the printed documents. For the 584, a check against the printed documents did find differences: the eight projects in the table above.
 
 ## 3. Gaps and cautions
 
