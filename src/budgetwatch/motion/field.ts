@@ -110,9 +110,9 @@ export function startField({ now, each, onLayout }: Loop, palette: Palette) {
 
   let drawn = '';
   onLayout(() => {
-    // The light is soft, so one drawn pixel can cover five. The grain is sharp, and lies on top.
-    const width = Math.ceil(canvas.clientWidth / 5);
-    const height = Math.ceil(canvas.clientHeight / 5);
+    // The light is soft, so one drawn pixel can cover eight. The grain is sharp, and lies on top.
+    const width = Math.ceil(canvas.clientWidth / 8);
+    const height = Math.ceil(canvas.clientHeight / 8);
     if (width === canvas.width && height === canvas.height) return;
     canvas.width = width;
     canvas.height = height;
@@ -123,8 +123,8 @@ export function startField({ now, each, onLayout }: Loop, palette: Palette) {
   let waited = 0;
   each((seconds) => {
     waited += seconds;
-    // About 30 frames a second is enough, and half of that while everything else moves.
-    if (waited < (now.scrolling ? 1 / 15 : 1 / 32) / now.detail) return true;
+    // About 30 frames a second is enough, and a third of that while everything else moves.
+    if (waited < (now.scrolling ? 1 / 10 : 1 / 32) / now.detail) return true;
     waited = 0;
     const middle = now.y + now.height * 0.55;
     const index = Math.max(0, marks.filter(({ top }) => top <= middle).length - 1);

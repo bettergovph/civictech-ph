@@ -27,11 +27,12 @@
   content: ''; position: absolute; inset: 0 0 auto; height: 2.6rem; pointer-events: none;
   background: linear-gradient(90deg, transparent, var(--paper-crease) 9% 24%, transparent 41%, var(--paper-crease) 58% 66%, transparent 83%, var(--paper-crease)) 0 0 / 100% 1.5px no-repeat, linear-gradient(var(--paper-shade), transparent);
 }
+/* The lamp is only as tall as its panel: every pixel of a layer this large costs time on a wide screen. */
 /* Each moving part is painted once and then only moved. */
 .letter-sheet, .letter-flap, .letter-lamp { will-change: transform; }
 .letter-lamp {
-  position: absolute; z-index: -1; inset: -40% -10%; opacity: var(--lit); transform: translateX(calc((var(--lamp) - 1) * 70%));
-  background: radial-gradient(48% 54% at 40% 50%, var(--paper-lamp), var(--paper-lamp-far) 42%, transparent);
+  position: absolute; z-index: -1; inset: 0 -10%; opacity: var(--lit); transform: translateX(calc((var(--lamp) - 1) * 70%));
+  background: radial-gradient(48% 97% at 40% 50%, var(--paper-lamp), var(--paper-lamp-far) 42%, transparent);
 }
 @media (max-width: 47.99rem) { .letter-sheet { width: calc(100% + 1rem); margin-inline: -0.5rem; } }
 @media (prefers-reduced-motion: reduce) { .letter-sheet, .letter-flap, .letter-lamp { --open: 1; --lamp: 1; } }
