@@ -7,29 +7,38 @@ const read = (file: string) => fs.readFileSync(`src/budgetwatch/${file}`, 'utf8'
 
 /** A window with one scene of three steps. `scroll` is how far the page has moved since the stage stuck. */
 function fakeWindow({ scroll = -2000, sticky = true, contentHeight = 800, motion = true, blocks = [] as unknown[] } = {}) {
-  const state = { scroll, sticky, contentHeight, scrolledIntoView: 0 };
-  const box = (top: number) => ({ getBoundingClientRect: () => ({ top: top - state.scroll }) });
+  const state = { scroll, sticky, contentHeight };
+  const box = (top: number, height = () => 1) => ({
+    getBoundingClientRect: () => ({ top: top - state.scroll, height: height(), bottom: top - state.scroll + height() }),
+  });
   const markers = [0, 200, 400].map((top) => box(top));
-  const end = box(800);
   const stage = {
     dataset: {} as Record<string, string>,
     get scrollHeight() { return state.contentHeight; },
     clientHeight: 800,
-    scrollIntoView: () => { state.scrolledIntoView++; },
   };
   const element = {
     dataset: {} as Record<string, string>,
-    ...box(0),
-    querySelector: (selector: string) => (selector === '[data-stage]' ? stage : end),
+    ...box(0, () => (state.sticky ? 1600 : 700)),
+    querySelector: () => stage,
     querySelectorAll: () => markers,
   };
   let report = (_: unknown[]) => {};
   const observers: Array<(entries: unknown[]) => void> = [];
   let onResize = () => {};
+  let afterScroll = () => {};
   let frames: Array<() => void> = [];
+  let onScroll = () => {};
+  // A paragraph right after the scene, 500 high.
+  const after = {
+    getBoundingClientRect: () => {
+      const top = (state.sticky ? 1600 : 700) - state.scroll;
+      return { top, height: 500, bottom: top + 500 };
+    },
+  };
   const root = { clientWidth: 375, clientHeight: 800 };
   const win = {
-    document: { documentElement: root, querySelectorAll: (selector: string) => (selector === '[data-scene]' ? [element] : blocks), fonts: { ready: Promise.resolve() } },
+    document: { documentElement: root, querySelectorAll: (selector: string) => (selector === '[data-scene]' ? [element] : selector === '[data-arrive]' ? blocks : [after]), fonts: { ready: Promise.resolve() } },
     IntersectionObserver: class {
       constructor(callback: (entries: unknown[]) => void) { observers.push(callback); report = callback; }
       observe() {}
@@ -38,9 +47,15 @@ function fakeWindow({ scroll = -2000, sticky = true, contentHeight = 800, motion
     matchMedia: () => ({ matches: motion }),
     getComputedStyle: () => ({ position: state.sticky ? 'sticky' : 'static' }),
     requestAnimationFrame: (callback: () => void) => { frames.push(callback); },
-    addEventListener: (type: string, listener: () => void) => { if (type === 'resize') onResize = listener; },
+    setTimeout: (callback: () => void) => { afterScroll = callback; return 1; },
+    clearTimeout: () => {},
+    scrollBy: ({ top }: { top: number }) => { state.scroll += top; },
+    addEventListener: (type: string, listener: () => void) => {
+      if (type === 'resize') onResize = listener;
+      if (type === 'scroll') onScroll = listener;
+    },
   };
-  const targets = [...markers, end];
+  const targets = markers;
   return {
     win: win as unknown as Window & typeof globalThis,
     stage, element, state, root,
@@ -52,6 +67,8 @@ function fakeWindow({ scroll = -2000, sticky = true, contentHeight = 800, motion
       const before = inside();
       state.scroll = next;
       const after = inside();
+      onScroll();
+      afterScroll();
       report(targets.flatMap((target, i) => (before[i] === after[i] ? [] : [{ target, isIntersecting: after[i] }])));
     },
     resize(width: number, height: number) { root.clientWidth = width; root.clientHeight = height; onResize(); },
@@ -90,24 +107,38 @@ test('a scene that is not pinned or does not fit is shown finished', () => {
     const page = fakeWindow(options);
     runScenes(page.win);
     assert.equal(page.element.dataset.flow, '');
+    assert.deepEqual(page.stage.dataset, {}, 'no step, so nothing is hidden');
   }
   const seen = fakeWindow({ scroll: 250, contentHeight: 900 });
   runScenes(seen.win);
   assert.equal(seen.element.dataset.flow, undefined, 'a scene the reader has reached must not change size');
 });
 
-test('turning the phone inside a scene keeps the picture in view, and only then', () => {
-  const page = fakeWindow({ scroll: 250 });
+test('a new window size does not move the reader, inside a scene or below it', () => {
+  const inside = fakeWindow({ scroll: 250 });
+  runScenes(inside.win);
+  inside.state.sticky = false;
+  inside.resize(800, 375);
+  assert.equal(inside.state.scroll, 0, 'the unpinned picture is at the top of the window');
+  assert.deepEqual(inside.stage.dataset, {}, 'and finished');
+  inside.state.sticky = true;
+  inside.resize(375, 800);
+  assert.deepEqual(inside.stage.dataset, {}, 'still finished when the phone is turned back');
+
+  const below = fakeWindow();
+  runScenes(below.win);
+  below.scrollTo(1700); // 100 into the paragraph after the scene
+  below.state.sticky = false; // the scene loses 900
+  below.resize(800, 375);
+  assert.equal(below.state.scroll, 800, 'still 100 into the same paragraph');
+  below.resize(800, 375);
+  assert.equal(below.state.scroll, 800, 'the same size again changes nothing');
+});
+
+test('a scene that starts unpinned is never pinned behind the reader', () => {
+  const page = fakeWindow({ scroll: 1700, sticky: false });
   runScenes(page.win);
-  page.state.sticky = false;
-  page.resize(800, 375);
-  assert.equal(page.state.scrolledIntoView, 1);
-  assert.equal(page.stage.dataset.move, 'none');
-  page.resize(800, 375);
-  assert.equal(page.state.scrolledIntoView, 1, 'the same size again changes nothing');
-  page.scrollTo(5000);
-  page.resize(700, 375);
-  assert.equal(page.state.scrolledIntoView, 1, 'a scene already left does not pull the reader back');
+  assert.equal(page.element.dataset.flow, '');
 });
 
 test('a block arrives once, when all of it is in view or it has been jumped past', () => {

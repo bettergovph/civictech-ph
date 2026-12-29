@@ -29,7 +29,6 @@ export function Scene({ height, at, className, children }: SceneProps) {
       {at.map((start, i) => (
         <i key={i} className="bw-scene-marker" data-marker={i + 1} aria-hidden="true" style={{ top: `${start}svh` }} />
       ))}
-      <i className="bw-scene-marker" data-end="" aria-hidden="true" style={{ top: `${height - 100}svh` }} />
       <div className={className ? `bw-stage ${className}` : 'bw-stage'} data-stage="">
         {children}
       </div>
