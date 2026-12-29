@@ -1,0 +1,523 @@
+/* ── The line ── */
+.bw-lane {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: calc(var(--bw-lane) - var(--bw-line) / 2);
+  width: var(--bw-line);
+  background: var(--bw-ink);
+  pointer-events: none;
+}
+
+/* Where the browser can, the lane is drawn as the reader scrolls. Otherwise it is there already. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .bw-lane {
+      transform-origin: top;
+      animation: bw-draw-down linear both;
+      /* The end of the line stays a little above the bottom of the window, ahead of the reader. */
+      animation-timeline: view(block 0 15%);
+      animation-range: entry-crossing 0% entry-crossing 100%;
+    }
+
+    .bw-fork-in {
+      transform-origin: right;
+      animation: bw-draw-across linear both;
+      animation-timeline: view(block 0 15%);
+      animation-range: entry-crossing 0% entry-crossing calc(0% + 80px);
+    }
+  }
+}
+
+@keyframes bw-draw-across {
+  from { transform: scaleX(0); }
+}
+
+@keyframes bw-draw-down {
+  from { transform: scaleY(0); }
+}
+
+/* ── Bands: the letter speaks ── */
+.bw-band {
+  position: relative;
+  padding: var(--bw-band-space-top) var(--bw-gutter) var(--bw-band-space-bottom);
+  border-top: var(--bw-band-edge) solid var(--bw-ink);
+  background: var(--bw-band-ground);
+  color: var(--bw-band-ink);
+}
+
+.bw-band .bw-lane {
+  background: var(--bw-band-ink);
+}
+
+.bw-band :focus-visible {
+  outline-color: var(--bw-band-ink);
+}
+
+.bw-band-label {
+  font: var(--bw-text-body-strong);
+}
+
+.bw-band-words {
+  font: var(--bw-text-request);
+  letter-spacing: var(--bw-track-request);
+  text-wrap: balance;
+}
+
+.bw-band-label + .bw-band-words {
+  margin-top: 0.75rem;
+}
+
+.bw-band-say {
+  max-width: 34em;
+  font: var(--bw-text-say);
+}
+
+.bw-band-words + .bw-band-say {
+  margin-top: 1.5rem;
+}
+
+.bw-happened {
+  position: relative;
+  padding: 32px var(--bw-gutter);
+}
+
+.bw-happened p {
+  max-width: var(--bw-column);
+}
+
+@media print {
+  .bw-band {
+    padding: 1rem var(--bw-gutter);
+    break-inside: avoid;
+    border-top: var(--bw-line) solid var(--bw-ink);
+    background: none;
+    color: var(--bw-ink);
+  }
+
+  .bw-lane,
+  .bw-fork-in {
+    display: none;
+  }
+
+  .bw-fork-stage {
+    break-inside: avoid;
+  }
+}
+
+/* ── Status, button, links ── */
+.bw-status {
+  max-width: var(--bw-column);
+  padding-top: 0.75rem;
+  border-top: var(--bw-line) solid var(--bw-ink);
+  font: var(--bw-text-body-strong);
+}
+
+.bw-status span {
+  display: block;
+}
+
+.bw-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.bw-main .bw-button {
+  min-height: var(--bw-button);
+  padding: 8px 24px;
+  display: inline-flex;
+  align-items: center;
+  background: var(--bw-action);
+  color: var(--bw-on-action);
+  font: var(--bw-text-body-strong);
+}
+
+.bw-main .bw-button:hover {
+  background: var(--bw-action-pressed);
+}
+
+.bw-action-note {
+  color: var(--bw-ink-quiet);
+}
+
+.bw-main .bw-link {
+  min-height: var(--bw-touch);
+  display: inline-flex;
+  align-items: center;
+  color: var(--bw-action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (min-width: 600px) {
+  .bw-status {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5em;
+  }
+
+  .bw-status-date {
+    flex: 1 0 100%;
+  }
+}
+
+/* ── Bars ── */
+.bw-bar {
+  display: block;
+  width: calc(var(--bw-share) * 100%);
+  height: var(--bw-bar-v2);
+  transform-origin: left;
+  print-color-adjust: exact;
+}
+
+.bw-bar-money {
+  background: var(--bw-money);
+}
+
+.bw-bar-neutral {
+  background: var(--bw-graphic);
+}
+
+/* ── The fork. Measured in --bw-u, one unit of the drawings. Line under the art, labels above. ──
+   One line passes behind each object, on the same vertical at its top and bottom: --bw-fork-x. Every
+   piece runs a little way under the art, because the drawings start just inside their boxes. */
+.bw-fork {
+  --bw-fork-x: calc(10 * var(--bw-u));
+  --bw-under: calc(4 * var(--bw-u));
+  /* The end object's own unit, and how far the join runs under it to reach the book's fold. */
+  --bw-end-under: calc(8 * var(--bw-u));
+  position: relative;
+}
+
+.bw-fork-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows:
+    calc(80 * var(--bw-u)) minmax(calc(38 * var(--bw-u)), auto) calc(80 * var(--bw-u)) auto minmax(calc(38 * var(--bw-u)), auto)
+    calc(50 * var(--bw-u));
+}
+
+.bw-fork-stage > img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: none;
+}
+
+.bw-fork-start {
+  grid-area: 1 / 1 / 2 / 3;
+  justify-self: center;
+  width: calc(96 * var(--bw-u-start));
+  height: calc(80 * var(--bw-u-start));
+}
+
+.bw-fork-board,
+.bw-fork-door {
+  width: calc(72 * var(--bw-u));
+  height: calc(80 * var(--bw-u));
+}
+
+.bw-fork-board {
+  grid-area: 3 / 1;
+}
+
+.bw-fork-door {
+  grid-area: 3 / 2;
+  justify-self: end;
+}
+
+.bw-fork-end {
+  grid-area: 6 / 1 / 7 / 3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* The drawing fills its box without giving it a size, so the text decides how tall a row is. */
+.bw-fork-piece {
+  position: relative;
+  width: calc(100% - var(--bw-fork-x));
+}
+
+.bw-fork-piece svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bw-fork-piece path {
+  fill: none;
+  stroke: var(--bw-ink);
+  stroke-width: var(--bw-line);
+  vector-effect: non-scaling-stroke;
+}
+
+.bw-fork-split-left,
+.bw-fork-split-right {
+  margin-block: calc(-1 * var(--bw-under));
+}
+
+.bw-fork-split-left {
+  grid-area: 2 / 1;
+  justify-self: end;
+}
+
+.bw-fork-split-right {
+  grid-area: 2 / 2;
+}
+
+.bw-fork-out-left,
+.bw-fork-out-right {
+  display: none;
+}
+
+.bw-fork-join-left,
+.bw-fork-join-right {
+  margin-bottom: calc(-1 * var(--bw-end-under));
+}
+
+.bw-fork-join-left {
+  grid-area: 5 / 1;
+  justify-self: end;
+}
+
+.bw-fork-join-right {
+  grid-area: 5 / 2;
+}
+
+.bw-fork-down {
+  width: var(--bw-line);
+  margin: calc(40 * var(--bw-u)) calc(var(--bw-fork-x) - var(--bw-line) / 2) -1px;
+  background: var(--bw-ink);
+}
+
+.bw-fork-down-left {
+  grid-area: 3 / 1 / 5 / 2;
+}
+
+.bw-fork-down-right {
+  grid-area: 3 / 2 / 5 / 3;
+  justify-self: end;
+}
+
+.bw-fork-in,
+.bw-fork-foot {
+  position: absolute;
+  height: var(--bw-line);
+  right: calc(var(--bw-lane) - var(--bw-line) / 2);
+  background: var(--bw-ink);
+}
+
+/* In from the lane to the paper's right edge, and out along the foot of the end object. */
+.bw-fork-in {
+  top: calc(48 * var(--bw-u) - var(--bw-line));
+  left: calc(50% + 26 * var(--bw-u));
+}
+
+.bw-fork-lane {
+  bottom: auto;
+  height: calc(48 * var(--bw-u));
+}
+
+.bw-fork-foot {
+  z-index: 1;
+  bottom: 0;
+  left: 50%;
+}
+
+.bw-fork-label {
+  position: relative;
+  z-index: 2;
+  font: var(--bw-text-label);
+}
+
+.bw-fork-label strong {
+  display: block;
+  font: var(--bw-text-body-strong);
+}
+
+.bw-fork-label strong + span {
+  display: block;
+  margin-top: 0.3em;
+}
+
+.bw-fork-label-start,
+.bw-fork-label-end {
+  max-width: min(12em, calc(100% - 2 * (var(--bw-fork-x) + var(--bw-line) + 12px)));
+  text-align: center;
+  justify-self: center;
+}
+
+.bw-fork-label-start {
+  grid-area: 2 / 1 / 3 / 3;
+  align-self: end;
+  padding-top: calc(16 * var(--bw-u));
+}
+
+.bw-fork-label-end {
+  grid-area: 5 / 1 / 6 / 3;
+  padding-bottom: calc(16 * var(--bw-u));
+}
+
+.bw-fork-sides {
+  grid-area: 4 / 1 / 5 / 3;
+  padding: 10px calc(var(--bw-fork-x) + var(--bw-line) / 2 + 12px);
+  display: grid;
+  grid-template-columns: minmax(0, 22em) minmax(0, 22em);
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.bw-fork-label-right {
+  text-align: right;
+}
+
+/* Very large text: the two labels stack between the lines, left one first. */
+@media (max-width: 17em) {
+  .bw-fork-sides {
+    grid-template-columns: 1fr;
+  }
+
+  .bw-fork-label-right {
+    text-align: left;
+  }
+}
+
+/* Wide: the paper hangs between two much larger objects, and the branches leave from its sides.
+   Everything is placed from the top or bottom of a stage as high as the window. */
+@media (min-width: 1100px) {
+  .bw-fork {
+    --bw-fork-x: calc(34 * var(--bw-u));
+    --bw-h: calc(var(--bw-fork-height) / 100);
+    --bw-end: min(calc(16 * var(--bw-h)), 15.63vw);
+    --bw-end-under: calc(8 * 100vw / 320);
+  }
+
+  .bw-fork-stage {
+    display: block;
+    height: var(--bw-fork-height);
+    overflow: hidden;
+  }
+
+  .bw-fork-stage > img,
+  .bw-fork-stage > .bw-fork-piece,
+  .bw-fork-down,
+  .bw-fork-label {
+    position: absolute;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bw-fork-split-left,
+  .bw-fork-split-right,
+  .bw-fork-in,
+  .bw-fork-lane {
+    display: none;
+  }
+
+  .bw-fork-sides {
+    display: contents;
+  }
+
+  .bw-fork-start {
+    top: 0;
+    left: calc(50% - 48 * var(--bw-u-start));
+  }
+
+  .bw-fork-board,
+  .bw-fork-door {
+    top: calc(9 * var(--bw-h));
+  }
+
+  .bw-fork-board {
+    left: 0;
+  }
+
+  .bw-fork-door {
+    right: 0;
+  }
+
+  .bw-fork-end {
+    left: 0;
+    bottom: 0;
+    height: var(--bw-end);
+  }
+
+  .bw-fork-out-left,
+  .bw-fork-out-right {
+    display: block;
+    top: calc(3 * var(--bw-h));
+    width: calc(50% - 28 * var(--bw-u-start) - var(--bw-fork-x));
+    height: calc(6 * var(--bw-h) + var(--bw-under));
+  }
+
+  .bw-fork-out-left,
+  .bw-fork-join-left {
+    left: var(--bw-fork-x);
+  }
+
+  .bw-fork-out-right,
+  .bw-fork-join-right {
+    right: var(--bw-fork-x);
+  }
+
+  .bw-fork-down {
+    top: calc(9 * var(--bw-h) + 40 * var(--bw-u));
+    bottom: calc(var(--bw-end) + 8 * var(--bw-h) - 1px);
+  }
+
+  .bw-fork-down-left {
+    left: calc(var(--bw-fork-x) - var(--bw-line) / 2);
+  }
+
+  .bw-fork-down-right {
+    right: calc(var(--bw-fork-x) - var(--bw-line) / 2);
+  }
+
+  .bw-fork-join-left,
+  .bw-fork-join-right {
+    bottom: calc(var(--bw-end) - var(--bw-end-under));
+    width: calc(50% - var(--bw-fork-x));
+    height: calc(8 * var(--bw-h) + var(--bw-end-under));
+  }
+
+  .bw-fork-label-start {
+    top: calc(80 * var(--bw-u-start) + 12px);
+    left: 50%;
+    max-width: none;
+    transform: translateX(-50%);
+  }
+
+  .bw-fork-label-end {
+    bottom: calc(var(--bw-end) + 5 * var(--bw-h));
+    left: 50%;
+    max-width: none;
+    transform: translateX(-50%);
+  }
+
+  .bw-fork-label-left,
+  .bw-fork-label-right {
+    top: calc(9 * var(--bw-h) + 80 * var(--bw-u) + 14px);
+    max-width: 18em;
+  }
+
+  .bw-fork-label-left {
+    left: calc(var(--bw-fork-x) + var(--bw-line) / 2 + 24px);
+  }
+
+  .bw-fork-label-right {
+    right: calc(var(--bw-fork-x) + var(--bw-line) / 2 + 24px);
+  }
+
+  /* Full width, so the cut through the end object looks intended. */
+  .bw-fork-foot {
+    left: 0;
+    right: 0;
+  }
+}

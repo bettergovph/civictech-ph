@@ -1,0 +1,73 @@
+import { Lane } from './Line';
+
+const ART = '/budgetwatch/art';
+
+export interface ForkStop {
+  label: string;
+  small?: string;
+}
+
+interface ForkProps {
+  /** What a reader who cannot see the drawing needs to know. */
+  description: string;
+  start: ForkStop & { art: 'hand-bill' | 'sheet-road' };
+  left: ForkStop;
+  right: ForkStop;
+  end: ForkStop & { art: 'payment-counter' | 'budget-book' };
+}
+
+/** One piece of the line, stretched to its box while the stroke keeps its weight. */
+function Piece({ name, d }: { name: string; d: string }) {
+  return (
+    <span className={`bw-fork-piece bw-fork-${name}`} aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+        <path d={d} />
+      </svg>
+    </span>
+  );
+}
+
+function Label({ name, label, small }: ForkStop & { name: string }) {
+  return (
+    <p className={`bw-fork-label bw-fork-label-${name}`}>
+      <strong>{label}</strong>
+      {small && <span>{small}</span>}
+    </p>
+  );
+}
+
+/**
+ * One path that splits in two and meets again, finished, in normal flow. The board is always left
+ * and the door always right, at the same size and weight. Both forks share this geometry. The split
+ * comes from the foot of the paper on phones and from its sides on wide screens.
+ */
+export function Fork({ description, start, left, right, end }: ForkProps) {
+  return (
+    <figure className="bw-fork">
+      <figcaption className="sr-only">{description}</figcaption>
+      <div className="bw-fork-stage">
+        <Lane className="bw-fork-lane" />
+        <i className="bw-fork-in" aria-hidden="true" />
+        <Piece name="split-left" d="M100 0C100 60 0 10 0 100" />
+        <Piece name="split-right" d="M0 0C0 60 100 10 100 100" />
+        <Piece name="out-left" d="M100 0C30 0 0 20 0 100" />
+        <Piece name="out-right" d="M0 0C70 0 100 20 100 100" />
+        <i className="bw-fork-down bw-fork-down-left" aria-hidden="true" />
+        <i className="bw-fork-down bw-fork-down-right" aria-hidden="true" />
+        <Piece name="join-left" d="M0 0C0 90 100 40 100 100" />
+        <Piece name="join-right" d="M100 0C100 90 0 40 0 100" />
+        <img className="bw-fork-start" src={`${ART}/${start.art}.svg`} width={96} height={80} alt="" loading="lazy" decoding="async" />
+        <img className="bw-fork-board" src={`${ART}/notice-board.svg`} width={72} height={80} alt="" loading="lazy" decoding="async" />
+        <img className="bw-fork-door" src={`${ART}/office-door.svg`} width={72} height={80} alt="" loading="lazy" decoding="async" />
+        <img className="bw-fork-end" src={`${ART}/${end.art}.svg`} width={320} height={50} alt="" loading="lazy" decoding="async" />
+        <Label name="start" {...start} />
+        <div className="bw-fork-sides">
+          <Label name="left" {...left} />
+          <Label name="right" {...right} />
+        </div>
+        <Label name="end" {...end} />
+      </div>
+      <i className="bw-fork-foot" aria-hidden="true" />
+    </figure>
+  );
+}
