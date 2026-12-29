@@ -29,7 +29,7 @@ export function startType({ now, each, onLayout }: Loop) {
     for (const word of words) {
       const middle = (word.top + word.height / 2 - now.y) / now.height;
       if (middle < -0.4 || middle > 1.4) continue;
-      const light = Math.max(0, Math.min(1, 1.05 - middle * 1.1 + Math.sin(now.time * 0.3 + word.top) * 0.14)).toFixed(3);
+      const light = Math.max(0, Math.min(1, 1.05 - middle * 1.1 + Math.sin(now.time * 0.3 + word.top) * 0.14)).toFixed(2);
       if (light === word.last) continue;
       word.last = light;
       word.element.style.setProperty('--light', light);

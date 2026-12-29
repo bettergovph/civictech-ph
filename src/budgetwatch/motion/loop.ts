@@ -15,7 +15,15 @@ export interface Moment {
   paused: boolean;
   /** For readers who asked for less motion: everything is drawn once, finished. */
   still: boolean;
+  /** True while the page scrolls. What only idles can rest then. */
+  scrolling: boolean;
+  /** From 1 down to 0.5. Falls when this computer cannot keep up, and then canvases draw less often or coarser. */
+  detail: number;
 }
+
+/** A frame longer than this was late, and so many late frames out of a hundred are too many. */
+const LATE = 0.024;
+const TOO_MANY = 0.22;
 
 export const isWide = () => window.innerWidth >= 900;
 
@@ -34,20 +42,35 @@ export interface Loop {
 
 export function startLoop(still = false): Loop {
   const root = document.documentElement;
-  const now: Moment = { time: 0, y: window.scrollY, width: root.clientWidth, height: window.innerHeight, pointerX: 0, pointerY: 0, paused: still, still };
+  const now: Moment = { time: 0, y: window.scrollY, width: root.clientWidth, height: window.innerHeight, pointerX: 0, pointerY: 0, paused: still, still, scrolling: false, detail: 1 };
   const pointer = { x: 0, y: 0 };
   const tasks: Array<(seconds: number) => boolean> = [];
   const early: Array<(seconds: number) => boolean> = [];
   const measures: Array<() => void> = [];
   let request = 0;
   let last = 0;
+  /** The share of late frames lately, and how many frames it covers. */
+  let late = 0;
+  let watched = 0;
+  let quiet = 0;
 
   const frame = (stamp: number) => {
     const seconds = Math.min(0.1, (stamp - last) / 1000);
+    // The first frames after a rest, and long breaks, say nothing about speed.
+    if (seconds > 0 && seconds < 0.1) {
+      late += ((seconds > LATE ? 1 : 0) - late) / 50;
+      watched += 1;
+      if (now.detail > 0.5 && watched > 60 && late > TOO_MANY) {
+        now.detail -= 0.25;
+        late = watched = 0;
+      }
+    }
     last = stamp;
     if (!now.paused) now.time += seconds;
     let more = !now.paused;
     for (const task of early) if (task(seconds)) more = true;
+    quiet = window.scrollY === now.y ? quiet + seconds : 0;
+    now.scrolling = quiet < 0.15;
     now.y = window.scrollY;
     const follow = 1 - Math.exp(-seconds * 4);
     now.pointerX += (pointer.x - now.pointerX) * follow;

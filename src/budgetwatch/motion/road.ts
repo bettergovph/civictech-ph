@@ -5,7 +5,7 @@ import { viewOf } from './objects';
 import { withAlpha, type Palette } from './palette';
 import { buildRoute, planRoute, STEP, type Box, type Kind, type Part, type Point, type Route, type Spot } from './route';
 
-const TILE = 480;
+const TILE = 320;
 const MARGIN = 110;
 /** Where in the window the two lights are, from its top. */
 const LEVEL = 0.55;
@@ -13,7 +13,8 @@ const LEVEL = 0.55;
 const EDGES_BY = 0.34;
 
 interface Lamp { x: number; y: number; lean: 1 | -1; s: number; height: number }
-interface Tile { context: CanvasRenderingContext2D; y: number; height: number; stale: boolean }
+/** A strip of the picture, only as wide as the way is there. `from` and `to` say what has to be drawn again. */
+interface Tile { context: CanvasRenderingContext2D; x: number; y: number; width: number; height: number; from: number; to: number }
 
 function glowSprite(hex: string, stops: ReadonlyArray<[at: number, alpha: number]>): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -96,9 +97,22 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
     holder.setAttribute('aria-hidden', 'true');
     figure.prepend(holder);
 
+    /** The two travelling lights: a glow, and the beam of a headlight. */
+    const sprites = [0, 1].map(() => {
+      const sprite = document.createElement('i');
+      sprite.className = 'bw-way-light';
+      for (const [picture, name, w, h] of [[beam, 'beam', 176, 84], [headlight, 'glow', 148, 148]] as const) {
+        const copy = document.createElement('canvas');
+        [copy.width, copy.height, copy.className] = [w * 1.5, h * 1.5, name];
+        copy.getContext('2d')!.drawImage(picture, 0, 0, copy.width, copy.height);
+        sprite.append(copy);
+      }
+      return sprite;
+    });
+
     let route: Route;
     let ribbons: Ribbon[] = [];
-    let surface = new Path2D();
+    let joints: Array<[x: number, y: number, width: number, height: number]> = [];
     let lamps: Lamp[] = [];
     let tiles: Tile[] = [];
     let top = 0;
@@ -138,33 +152,44 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
         frame.style.setProperty('--bw-hold-at', `${Math.round(now.height / 2 - centre)}px`);
         hold = frame.clientHeight - figure.offsetHeight;
       }
-      surface = new Path2D();
+      joints = [];
       ribbons = [];
       lamps = [];
       const stops = [room.start, room.sides, room.end].filter((box) => box !== undefined);
       layAhead = kind === 'line' ? null : () => layRoad(plan.road, room.wide, stops);
       if (kind === 'lead-in') layNow();
 
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
+      const ratio = Math.min(2, window.devicePixelRatio || 1, 2800 / width);
       const below = kind === 'lead-in' ? 60 : 0;
       holder.replaceChildren();
       tiles = [];
       for (let y = -MARGIN; y < room.height + below; y += TILE) {
         const height = Math.min(TILE, room.height + below - y);
+        // How far the way and its ground reach in this strip.
+        const across = [Infinity, -Infinity];
+        const reach = kind === 'line' ? 40 : kind === 'lead-in' ? 130 : room.wide ? 230 : 70;
+        for (const { spots } of route.parts) for (const spot of spots) if (spot.y > y - 90 && spot.y < y + height + 90) {
+          across[0] = Math.min(across[0], spot.x - reach);
+          across[1] = Math.max(across[1], spot.x + reach);
+        }
+        const x = Math.max(0, Math.floor(across[0]));
+        const wide = Math.min(width, Math.ceil(across[1])) - x;
+        if (!(wide > 0)) continue;
         const layer = () => {
           const canvas = document.createElement('canvas');
-          canvas.width = Math.round(width * ratio);
+          canvas.width = Math.round(wide * ratio);
           canvas.height = Math.round(height * ratio);
-          Object.assign(canvas.style, { top: `${y}px`, width: `${width}px`, height: `${height}px` });
+          Object.assign(canvas.style, { left: `${x}px`, top: `${y}px`, width: `${wide}px`, height: `${height}px` });
           holder.append(canvas);
           const context = canvas.getContext('2d')!;
-          context.setTransform(ratio, 0, 0, ratio, 0, -y * ratio);
+          context.setTransform(ratio, 0, 0, ratio, -x * ratio, -y * ratio);
           return context;
         };
         // The large dashes move all the time; the ground beside them is drawn once, below them.
         if (kind === 'lead-in') drawRoad(layer(), ribbons[0], { colors: unlit, widths: { ground: 0.7 }, alpha: { edge: 0, mesh: 0, light: 0, ground: 0.42 } });
-        tiles.push({ context: layer(), y, height, stale: true });
+        tiles.push({ context: layer(), x, y, width: wide, height, from: y, to: y + height });
       }
+      holder.append(...sprites);
       if (tap) tap.hidden = false;
     };
 
@@ -173,17 +198,12 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       ribbons = join(route.parts.map(({ spots, from, to }) => ribbon(spots, {
         width: thick, tilt: 0.62, taper: [share(from), share(to)], reach: wide ? 1.9 : 1.1, dash: wide ? [4, 4] : [3, 3],
       })));
-      ribbons.forEach(({ left, right, half }, i) => {
-        [...left, ...[...right].reverse()].forEach(({ x, y }, j) => (j ? surface.lineTo(x, y) : surface.moveTo(x, y)));
-        surface.closePath();
+      // The pieces overlap where they meet, so no seam shows.
+      ribbons.forEach(({ half }, i) => {
         const { name, spots } = route.parts[i];
-        // The pieces overlap where they meet, so no seam shows.
         const seams: Array<[Spot, number]> = name === 'trunk' ? [] : [[spots[0], half[0] - 2]];
         if (name === 'left' || name === 'right') seams.push([spots[spots.length - 1], half[half.length - 1] - 2]);
-        for (const [{ x, y }, h] of seams) {
-          [[x - h, y - 15], [x - h, y + 15], [x + h, y + 15], [x + h, y - 15]].forEach(([sx, sy], j) => (j ? surface.lineTo(sx, sy) : surface.moveTo(sx, sy)));
-          surface.closePath();
-        }
+        for (const [{ x, y }, h] of seams) joints.push([x - h, y - 15, h * 2, 30]);
       });
 
       // The wireframe ground stays away from words.
@@ -240,15 +260,21 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
     const lampOn = ({ s }: Lamp) => Math.max(0, Math.min(1, (head - s + 30) / 60));
 
     function drawTile(tile: Tile) {
-      const { context: g, y, height } = tile;
-      const [from, to] = [y - 170, y + height + 170];
-      g.clearRect(0, y, width, height);
+      const { context: g, x } = tile;
+      const [top, foot] = [Math.max(tile.y, Math.floor(tile.from)), Math.min(tile.y + tile.height, Math.ceil(tile.to))];
+      [tile.from, tile.to] = [Infinity, -Infinity];
+      if (foot <= top) return;
+      const [from, to] = [top - 90, foot + 90];
+      g.save();
+      g.beginPath();
+      g.rect(x, top, tile.width, foot - top);
+      g.clip();
+      g.clearRect(x, top, tile.width, foot - top);
       g.lineJoin = 'round';
       if (dashed) drawDashes(g, from, to, march);
       else drawSurface(g, from, to);
       if (pulse !== null) drawPulse(g, pulse, from, to);
-      if (head > 0) drawLights(g);
-      tile.stale = false;
+      g.restore();
     }
 
     function drawDashes(g: CanvasRenderingContext2D, from: number, to: number, shift: number) {
@@ -332,6 +358,15 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
         if (done > span[0]) drawRoad(g, ribbons[i], { from: span[0], to: Math.min(span[1], done), colors: passed, widths, alpha });
       });
       pass({ edge: 0, light: 0, mesh: 0, ground: 0.42 });
+      const surface = new Path2D();
+      ribbons.forEach(({ left, right }, i) => {
+        const shown = spans[i];
+        if (!shown) return;
+        const [first, last] = [Math.floor(shown[0] * left.length), Math.ceil(shown[1] * left.length)];
+        [...left.slice(first, last), ...right.slice(first, last).reverse()].forEach(({ x, y }, j) => (j ? surface.lineTo(x, y) : surface.moveTo(x, y)));
+        surface.closePath();
+      });
+      for (const box of joints) if (box[1] < to && box[1] + box[3] > from) surface.rect(...box);
       g.globalCompositeOperation = 'destination-out';
       g.fillStyle = colours.night;
       g.fill(surface);
@@ -413,33 +448,19 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       g.globalAlpha = 1;
     }
 
-    function drawLights(g: CanvasRenderingContext2D) {
+    /** Moves the two lights. Their pictures are drawn once; only their place changes. */
+    function placeLights() {
       const size = isWide() ? 1 : 0.72;
-      const here = kind === 'lead-in' ? 1 : Math.max(0, Math.min(1, (route.length - head) / 60));
-      if (!here) return;
+      const here = head <= 0 ? 0 : kind === 'lead-in' ? 1 : Math.max(0, Math.min(1, (route.length - head) / 60));
       // They become headlights where the dashes become a road.
       const beams = dashed ? 0 : Math.max(0, Math.min(1, head / (width * EDGES_BY)));
-      for (const { x, y, tx, ty } of lights()) {
-        const r = 74 * size;
-        g.globalCompositeOperation = 'lighter';
-        g.globalAlpha = 0.75 * here;
-        g.drawImage(headlight, x - r, y - r, r * 2, r * 2);
-        if (beams) {
-          g.globalAlpha = here * beams;
-          g.save();
-          g.translate(x, y);
-          g.rotate(Math.atan2(ty, tx));
-          g.drawImage(beam, 0, -42 * size, 176 * size, 84 * size);
-          g.restore();
-        }
-        g.globalCompositeOperation = 'source-over';
-        g.globalAlpha = here;
-        g.fillStyle = colours.moneyHot;
-        g.beginPath();
-        g.arc(x, y, (dashed ? 5.6 : 4.6) * size, 0, 7);
-        g.fill();
-      }
-      g.globalAlpha = 1;
+      lights().forEach(({ x, y, tx, ty }, i) => {
+        const sprite = sprites[i];
+        sprite.style.opacity = here.toFixed(2);
+        if (!here) return;
+        sprite.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${Math.atan2(ty, tx).toFixed(3)}rad) scale(${size})`;
+        sprite.style.setProperty('--beam', beams.toFixed(2));
+      });
     }
 
     /** Marks the tiles that show the way between two distances. */
@@ -447,7 +468,10 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       let low = Infinity;
       let high = -Infinity;
       for (const { spots } of route.parts) for (const { s, y } of spots) if (s >= from && s <= to) { low = Math.min(low, y); high = Math.max(high, y); }
-      for (const tile of tiles) if (tile.y < high + reach && tile.y + tile.height > low - reach) tile.stale = true;
+      for (const tile of tiles) {
+        tile.from = Math.min(tile.from, low - reach);
+        tile.to = Math.max(tile.to, high + reach);
+      }
     };
 
     /** How far the figure has waited, 0 to `hold`. */
@@ -472,7 +496,11 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       const pace = line && head < line * 0.98 && now.y < 4 ? 2.4 : 11;
       head = now.still ? target : head + (target - head) * (1 - Math.exp(-seconds * pace));
       if (Math.abs(target - head) < 0.4) head = target;
-      if (head !== before) touch(Math.min(before, head) - 60, Math.max(before, head) + 60, 180);
+      if (head !== before) {
+        // The lamps light up a little before the lights are there.
+        touch(Math.min(before, head) - 40, Math.max(before, head) + 40, lamps.length ? (isWide() ? 170 : 110) : 24);
+        placeLights();
+      }
 
       if (pulse !== null) {
         touch(pulse - 300, pulse + 40, 50);
@@ -491,16 +519,16 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
         return y < now.height * (1 + reach) && y + tile.height > -now.height * reach;
       };
       waited += seconds;
-      if (waited > 1 / 32) {
+      if (waited > 1 / 32 / now.detail ** 2) {
         // The dashes move slowly along the way, both branches at one speed.
-        if (dashed && !now.paused) {
+        if (dashed && !now.paused && !now.scrolling) {
           march += waited * 16;
-          for (const tile of tiles) if (near(tile, 0)) tile.stale = true;
+          for (const tile of tiles) if (near(tile, 0)) [tile.from, tile.to] = [tile.y, tile.y + tile.height];
         }
         waited = 0;
       }
       if (layAhead && top - now.y < now.height * 3 && top + figure.offsetHeight > now.y - now.height) layNow();
-      if (!layAhead) for (const tile of tiles) if (tile.stale && near(tile, 0.6)) drawTile(tile);
+      if (!layAhead) for (const tile of tiles) if (tile.to > tile.from && near(tile, 0.6)) drawTile(tile);
       return head !== target || pulse !== null;
     });
 

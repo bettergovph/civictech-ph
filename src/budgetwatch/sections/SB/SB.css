@@ -1,4 +1,5 @@
-/* The land stays in the window while the words scroll past in front of it. */
+/* The land stays in the window while the words scroll past in front of it. It is dark behind them, and
+   fades at its upper and lower edge: motion/landscape.ts. */
 .bw-bridge {
   position: relative;
   height: 118vh;
@@ -9,7 +10,6 @@
   position: sticky;
   top: 0;
   height: 100vh;
-  mask-image: linear-gradient(transparent, var(--bw-night) 16%, var(--bw-night) 84%, transparent);
 }
 
 .bw-bridge-land :is(canvas, img) {
@@ -20,6 +20,10 @@
   object-fit: cover;
 }
 
+.bw-bridge-land img {
+  mask-image: linear-gradient(transparent, var(--bw-night) 16%, var(--bw-night) 84%, transparent);
+}
+
 .bw-bridge-layout {
   position: absolute;
   inset: 0;
@@ -28,9 +32,6 @@
 .bw-bridge-before {
   position: absolute;
   top: 30vh;
-  margin-left: -20px;
-  padding: 14px 20px;
-  background: radial-gradient(closest-side, var(--bw-night) 55%, transparent);
   font: var(--bw-text-say);
 }
 
@@ -39,17 +40,6 @@
   top: 70vh;
   width: min(100%, 44rem);
   transform: translateY(-50%);
-}
-
-/* The outlines pass behind the words, never through them. */
-.bw-bridge-words::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: -10px -16px;
-  background: var(--bw-night);
-  filter: blur(14px);
-  opacity: 0.94;
 }
 
 .bw-bridge-heading {
@@ -62,15 +52,6 @@
   max-width: var(--bw-column);
   margin-top: 1.5rem;
   font: var(--bw-text-say);
-}
-
-/* In a wide window the outlines pass beside the words, so a softer patch is enough. */
-@media (min-width: 900px) {
-  .bw-bridge-words::before {
-    inset: -60px -40px;
-    background: radial-gradient(closest-side, var(--bw-night) 40%, transparent);
-    filter: none;
-  }
 }
 
 @media print {

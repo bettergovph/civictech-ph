@@ -69,13 +69,10 @@ export function startObjects({ now, each, onLayout, wake }: Loop, colours: Palet
   };
 
   let waited = 0;
-  let lastY = now.y;
   each((seconds) => {
     waited += seconds;
-    // Every frame while the reader scrolls or drags; 30 a second is enough for floating.
-    const calm = now.y === lastY && !items.some((item) => item.held || item.spin);
-    lastY = now.y;
-    if (calm && waited < 1 / 32) return true;
+    // Every frame while the reader turns one; 30 a second is enough for floating, coming and going.
+    if (waited < 1 / 32 && !items.some((item) => item.held || item.spin)) return true;
     const step = waited;
     waited = 0;
     let more = false;

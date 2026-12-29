@@ -123,7 +123,8 @@ export function startField({ now, each, onLayout }: Loop, palette: Palette) {
   let waited = 0;
   each((seconds) => {
     waited += seconds;
-    if (waited < 1 / 32) return true; // About 30 frames a second is enough.
+    // About 30 frames a second is enough, and half of that while everything else moves.
+    if (waited < (now.scrolling ? 1 / 15 : 1 / 32) / now.detail) return true;
     waited = 0;
     const middle = now.y + now.height * 0.55;
     const index = Math.max(0, marks.filter(({ top }) => top <= middle).length - 1);

@@ -83,7 +83,7 @@ export function startLights({ now, each, onLayout, wake }: Loop, colours: Palett
   }
 
   // Laying out thousands of lights takes a phone a moment. It waits until the reader is a few screens away.
-  const later = window.requestIdleCallback ?? ((run: () => void) => window.setTimeout(run, 30));
+  const later = (run: () => void) => (window.requestIdleCallback ? window.requestIdleCallback(run, { timeout: 200 }) : window.setTimeout(run, 30));
   let busy = false;
   function layOut() {
     const group = groups.find(({ work, picture }) => work && picture.getBoundingClientRect().top < now.height * 4);
@@ -94,13 +94,18 @@ export function startLights({ now, each, onLayout, wake }: Loop, colours: Palett
   function step(group: Group) {
     if (!group.work) return layOut();
     const { done, value } = group.work.next();
-    if (done) {
-      group.work = null;
-      group.field = value;
-      place(group);
-      wake();
-    }
+    if (done) finish(group, value);
     layOut();
+  }
+  function finish(group: Group, field: PointField) {
+    group.work = null;
+    group.field = field;
+    place(group);
+    wake();
+  }
+  /** The reader is here and the lights are not ready: lays out the rest at once, so that no number stands alone. */
+  function hurry(group: Group) {
+    for (let step = group.work?.next(); step; step = group.work?.next()) if (step.done) return finish(group, step.value);
   }
 
   onLayout(() => {
@@ -157,7 +162,11 @@ export function startLights({ now, each, onLayout, wake }: Loop, colours: Palett
       const done = now.still ? 1 : Number(element.style.getPropertyValue('--bw-done') || 0);
       const begun = now.still || (element.dataset.reached ?? '').includes('1');
       drawGates(group, Math.min(1, done / 0.65));
-      if (!field) continue;
+      if (!field) {
+        hurry(group);
+        more = true;
+        continue;
+      }
 
       for (const [key, goal] of [['on', begun ? 1 : 0], ['pressed', group.press ? 1 : 0]] as const) {
         group[key] = now.still || Math.abs(goal - group[key]) < 0.01 ? goal : group[key] + (goal - group[key]) * share;

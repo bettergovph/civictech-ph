@@ -302,7 +302,20 @@ html body {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 48px;
-    align-items: end;
+    align-items: start;
+  }
+
+  /* Both columns begin level: the text at the height of the heading's first line. */
+  .bw-section-top > .bw-text {
+    margin-top: 0.7rem;
+  }
+
+  .bw-section-label + .bw-heading {
+    margin-top: 0;
+  }
+
+  .bw-section-top:has(.bw-section-label) > .bw-text {
+    margin-top: 3rem;
   }
 
   .bw-finding-row {

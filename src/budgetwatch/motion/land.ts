@@ -1,6 +1,10 @@
 import { drawLand } from '../art/land';
+import { createLandscape, type Landscape } from './landscape';
 import type { Loop } from './loop';
 import type { Palette } from './palette';
+
+/** No more pixels than this, however large and dense the screen is. The lines are thin and need no more. */
+const MOST_PIXELS = 3_000_000;
 
 /**
  * The turn from two examples to the whole budget: with the scroll the view rises from the road, and both
@@ -9,38 +13,65 @@ import type { Palette } from './palette';
  */
 export function startLand({ now, each, onLayout }: Loop, colours: Palette) {
   const picture = document.querySelector<HTMLElement>('[data-land]');
-  const words = document.querySelector<HTMLElement>('[data-land-words]');
-  if (!picture || !words) return;
+  const words = [...document.querySelectorAll<HTMLElement>('[data-land-words]')];
+  if (!picture || words.length !== 2) return;
   const section = picture.parentElement!;
   const canvas = document.createElement('canvas');
   picture.append(canvas);
-  const context = canvas.getContext('2d')!;
-  // The lines are thin and many. More pixels than this cost time and show nothing.
-  const ratio = Math.min(1.5, window.devicePixelRatio || 1);
   let top = 0;
   let length = 1;
   let width = 0;
   let height = 0;
+  let sharp = 1;
   let drawn = '';
+  let detail = 1;
+  /** Made when the reader comes near. Null where the browser cannot do it: there the finished picture stands. */
+  let land: Landscape | null | undefined = now.still ? null : undefined;
+
+  const setUp = () => {
+    if (land === undefined) land = createLandscape(canvas, colours);
+    if (land) return land.resize(width, height, sharp * detail);
+    const still = canvas.getContext('2d') ? canvas : document.createElement('canvas');
+    if (still !== canvas) picture.replaceChildren(still);
+    still.width = Math.round(width * sharp);
+    still.height = Math.round(height * sharp);
+    const box = words[words.length - 1].getBoundingClientRect();
+    drawLand(still.getContext('2d')!, {
+      width, height, dpr: sharp, out: 1, calm: { x: box.left, y: (height - box.height) / 2, width: box.width, height: box.height },
+      colors: { path: colours.icy, road: colours.icy, land: colours.ground, night: colours.night },
+    });
+  };
+
   onLayout(() => {
     top = section.getBoundingClientRect().top + window.scrollY;
+    if (picture.clientWidth === width && picture.clientHeight === height) return;
     width = picture.clientWidth;
     height = picture.clientHeight;
     length = section.offsetHeight - height;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
+    sharp = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(MOST_PIXELS / (width * height)));
     drawn = '';
+    if (land !== undefined) setUp();
   });
   each(() => {
     const at = (top - now.y) / now.height;
-    if (at > 1.1 || at < -length / now.height - 1.1) return false;
-    const out = now.still ? 1 : Math.max(0, Math.min(1, (0.55 - at) / (0.55 + length / now.height)));
-    const [box, origin] = [words.getBoundingClientRect(), picture.getBoundingClientRect()];
-    const calm = { x: box.left - origin.left, y: box.top - origin.top, width: box.width, height: box.height };
-    const key = `${out.toFixed(4)} ${Math.round(calm.y)}`;
+    if (at < 3 && land === undefined) setUp();
+    if (!land || at > 1 || at < -length / now.height - 1) return false;
+    const able = land.slow ? now.detail * 0.75 : now.detail;
+    if (able !== detail) {
+      detail = able;
+      land.resize(width, height, sharp * detail);
+      drawn = '';
+    }
+    const out = Math.max(0, Math.min(1, (0.55 - at) / (0.55 + length / now.height)));
+    const origin = picture.getBoundingClientRect();
+    const boxes = words.map((element, i) => {
+      const box = element.getBoundingClientRect();
+      return { x: box.left - origin.left, y: box.top - origin.top, width: box.width, height: box.height, soft: i && width >= 900 ? 100 : 34 };
+    });
+    const key = `${out.toFixed(4)} ${boxes.map(({ y }) => y.toFixed(1)).join()}`;
     if (key === drawn) return false;
     drawn = key;
-    drawLand(context, { width, height, dpr: ratio, out, calm, colors: { path: colours.icy, road: colours.icy, land: colours.ground, night: colours.night } });
+    land.draw(out, boxes, 20 / detail ** 2);
     return false;
   });
 }

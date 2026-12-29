@@ -14,10 +14,10 @@ const smooth = (v) => { const t = clamp(v); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
 
 /** At the end one pixel shows what this many did at the start. */
-const FAR = 150;
+export const FAR = 150;
 
 /** A way that splits and joins, 600 units high, as in both examples: trunk, left, right (its mirror image), end. */
-const FORK = (() => {
+export const FORK = (() => {
   const curve = (stops) => {
     const out = [];
     for (let i = 0; i < stops.length - 1; i++) {
@@ -39,7 +39,7 @@ const FORK = (() => {
 
 /** The same way as a road with two edges, drawn like the road on the page, with clean splits and joins. */
 let asRoad = null;
-function forkRoad(width) {
+export function forkRoad(width) {
   if (asRoad?.width === width) return asRoad;
   const pieces = join(FORK.map((line) => ribbon(line.map(([x, y]) => ({ x, y })), { width, tilt: 1, reach: 0, dash: [3, 3] })));
   const edges = pieces.flatMap(({ left, right }) => [left, right]), ends = [];
@@ -51,7 +51,7 @@ function forkRoad(width) {
 }
 
 /** Old paths across the land, unlit: long, with slow bends, in directions of their own. In final screen heights. */
-const PATHS = [
+export const PATHS = [
   { angle: 0.35, away: -0.42, bends: [[2.6, 0.15, 0.4], [1.1, 0.03, 2]], road: true }, { angle: 2.55, away: 0.1, bends: [[1.5, 0.13, 3.1], [0.6, 0.03, 1]] },
   { angle: 1.2, away: -0.66, bends: [[2.2, 0.15, 5.2], [0.8, 0.035, 0]] }, { angle: 2.95, away: -0.3, bends: [[2.4, 0.1, 1.9], [1, 0.025, 4]], road: true },
   { angle: 0.8, away: 0.5, bends: [[2, 0.17, 2.4], [0.75, 0.03, 3]] }, { angle: 1.85, away: 0.62, bends: [[2.3, 0.12, 0.9], [0.95, 0.03, 5]], road: true },
