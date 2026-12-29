@@ -15,6 +15,7 @@
     "postbuild": "node scripts/prerender-seo.mjs",
     "build:preview": "tsc -b && vite build --mode preview && node scripts/prerender-seo.mjs",
     "budgetwatch:facts": "tsx scripts/build-budgetwatch-facts.ts",
+    "budgetwatch:check": "tsx scripts/check-budgetwatch-source.ts",
     "preview": "vite preview",
     "dev:worker": "wrangler dev",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",

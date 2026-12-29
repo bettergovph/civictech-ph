@@ -1,0 +1,150 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { test } from 'node:test';
+import { createElement as h, type ReactNode } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { readFigureTable, renderModule, textMatchesValue, trimFacts } from '../scripts/build-budgetwatch-facts';
+import { scanCss, scanSource, scanTypeScript } from '../scripts/check-budgetwatch-source';
+import { checkRenderedPage } from '../src/budgetwatch/checks/renderedPage';
+import { findStrayFigures } from '../src/budgetwatch/checks/strayFigures';
+import { Fact, FactGroup } from '../src/budgetwatch/components/Fact';
+import { FACTS } from '../src/budgetwatch/facts.generated';
+import { SAMPLE_STATUSES } from '../src/budgetwatch/sampleStatuses';
+import { Sections } from '../src/budgetwatch/Sections';
+import { STATUS } from '../src/budgetwatch/status';
+import { formatDate, getStatusCopy } from '../src/budgetwatch/statusCopy';
+
+const html = (node: ReactNode) => renderToStaticMarkup(node);
+const strings = (value: unknown): string[] =>
+  typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
+
+const fact = (over = {}) => ({
+  id: 'F-1', value: 63898165000, unit: 'PHP', display: '₱63.9 billion', fiscal_year: 2026, budget_stage: 'GAA', status: 'verified', note: '', ...over,
+});
+const row = (over = {}) => ({ id: 'F-1', chart: false, text: '₱63.9 billion', stage: '2026 budget (GAA)', status: 'verified', ...over });
+
+test('the facts script writes only approved figures that match their source', () => {
+  const written = trimFacts([fact({ note: 'internal note' }), fact({ id: 'F-2' })], [row()]);
+  assert.deepEqual(Object.keys(written), ['F-1']);
+  assert.doesNotMatch(renderModule(written, 'hash'), /internal note/);
+
+  assert.throws(() => trimFacts([], [row()]), /F-1: not in facts\.json/);
+  assert.throws(() => trimFacts([fact({ status: 'conflict' })], [row({ status: 'conflict' })]), /may not be shown/);
+  assert.throws(() => trimFacts([fact({ status: 'untraceable' })], [row()]), /may not be shown/);
+  assert.throws(() => trimFacts([fact()], [row({ text: '₱64.9 billion' })]), /facts\.json says "₱63\.9 billion"/);
+  assert.throws(() => trimFacts([fact({ value: 1 })], [row()]), /does not match the value 1/);
+  assert.throws(() => trimFacts([fact()], [row({ stage: "2027, President's proposal (NEP)" })]), /2026 GAA/);
+  assert.throws(() => trimFacts([fact()], [row({ chart: true })]), /not the approved "undefined"/);
+  assert.throws(() => trimFacts([fact(), fact()], [row()]), /duplicate/);
+  // The two approved conflicts need the figure that qualifies them.
+  const conflict = { id: 'F-006', status: 'conflict' };
+  assert.throws(() => trimFacts([fact(conflict)], [row(conflict)]), /needs F-536 on the page/);
+});
+
+test('figure text is compared with the exact amount at the precision it prints', () => {
+  assert.ok(textMatchesValue('₱19.48 billion', 19478253000));
+  assert.ok(textMatchesValue('7,880 projects', 7880));
+  assert.ok(textMatchesValue('at least 8', 8));
+  assert.ok(textMatchesValue('“actual distribution”', null));
+  assert.ok(!textMatchesValue('₱19.47 billion', 19478253000));
+  assert.ok(!textMatchesValue('₱19.48 million', 19478253000));
+});
+
+test('the figure table is read with its chart forms', () => {
+  const table = '## Figures used\n\n| ID | Token |\n| --- | --- |\n| F-289 | `{{F-289\\|chart}}` | ₱74.4 billion | 2027 (NEP) | verified | S2 |\n\n## Next\n| F-1 | x |';
+  assert.deepEqual(readFigureTable(table), [{ id: 'F-289', chart: true, text: '₱74.4 billion', stage: '2027 (NEP)', status: 'verified' }]);
+});
+
+test('typed figures are found, and dates and references are not', () => {
+  for (const text of ['₱5', '584 projects', '7,880', 'about 8', '12%', 'two billion pesos', 'P19.5', '2,027 roads', '2027 projects', '₱2027', 'PHP']) {
+    assert.notEqual(findStrayFigures(text).length, 0, text);
+  }
+  for (const text of ['29 December 2026', 'the 2027 budget', '4Ps', 'pages 11, 24, 26 and 27', 'page 4 (Table 1)', 'section 4.9', 'PDF page 1119', 'PDF, 1.7 MB',
+    'As of 4 January 2027: signed', 'budget assessment, 29 December 2026 (line-item table and section 4.9)', 'in 2027.', 'one question: who decides?']) {
+    assert.deepEqual(findStrayFigures(text), [], text);
+  }
+});
+
+test('the finished page is checked for typed, altered and unqualified figures', () => {
+  assert.deepEqual(checkRenderedPage(html(h('p', null, 'It is ', h(Fact, { id: 'F-554' }), ' in the 2026 budget.'))), []);
+  assert.deepEqual(checkRenderedPage(html(h('td', null, h(Fact, { id: 'F-289', chart: true })))), []);
+  assert.match(checkRenderedPage('<p>It is ₱<b>63.9</b> billion.</p>')[0], /typed by hand/);
+  assert.match(checkRenderedPage('<img alt="584 projects"/>')[0], /alt="584 projects"/);
+  assert.match(checkRenderedPage('<p><data data-fact="F-554">₱64 billion</data></p>')[0], /prints "₱64 billion"/);
+  assert.match(checkRenderedPage('<p><data data-fact="F-001">₱1</data></p>')[0], /not an approved figure/);
+  assert.match(checkRenderedPage('<p><data data-fact="F-006">584 projects</data></p>')[0], /shown without F-536/);
+});
+
+test('the bicam figures only render beside the figure that qualifies them', () => {
+  assert.throws(() => html(h(Fact, { id: 'F-006' })), /may only be shown with F-536/);
+  assert.throws(() => html(h(Fact, { id: 'F-007' })), /may only be shown with F-536/);
+  const group = (...ids: Array<'F-006' | 'F-007' | 'F-536'>) =>
+    html(h(FactGroup, { includes: ['F-536'], children: ids.map((id) => h('p', { key: id }, h(Fact, { id }))) }));
+  assert.deepEqual(checkRenderedPage(group('F-006', 'F-007', 'F-536')), []);
+  assert.match(checkRenderedPage(group('F-006'))[0], /F-536: missing from the group/);
+});
+
+test('every budget status renders a complete page with no typed figure', () => {
+  for (const [name, status] of Object.entries(SAMPLE_STATUSES)) {
+    const page = html(h(Sections, { status }));
+    assert.deepEqual(checkRenderedPage(page), [], name);
+    assert.equal(page.match(/<h1/g)?.length, 1, name);
+    const copy = getStatusCopy(status);
+    for (const text of strings(copy)) {
+      assert.doesNotMatch(text, /undefined|null|\{\{|'/, `${name}: ${text}`);
+      if (!text.startsWith('https:')) assert.deepEqual(findStrayFigures(text), [], `${name}: ${text}`);
+    }
+  }
+});
+
+test('the status switch drives wording that follows the result', () => {
+  const none = getStatusCopy(SAMPLE_STATUSES['results-none']);
+  assert.match(none.headline, /what is still open on aid$/);
+  assert.equal(none.statusLine.veto, 'Veto: none of the added projects');
+  assert.match(none.next.paragraphs[1], /^The added projects stay in the budget/);
+  const all = getStatusCopy(SAMPLE_STATUSES['results-all']);
+  assert.match(all.headline, /and to the rules on aid$/);
+  assert.equal(all.statusLine.rules, 'Rules on aid: issued on 12 January 2027');
+  assert.equal(getStatusCopy(SAMPLE_STATUSES.before).ask.happened, null);
+  assert.match(getStatusCopy(SAMPLE_STATUSES['law-without-signature']).statusLine.date, /became law on 4 January 2027, without a signature$/);
+  assert.throws(() => formatDate('2027-02-30'), /not a YYYY-MM-DD date/);
+  assert.ok(STATUS.asOf <= new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10), 'the "as of" date is in the future');
+});
+
+test('section code has no typed figures and no raw colours or fonts', () => {
+  const { figures, styles, files } = scanSource();
+  assert.ok(files > 10);
+  assert.deepEqual(figures, []);
+  assert.deepEqual(styles, []);
+});
+
+test('the source scan catches typed figures and raw styles', () => {
+  const figures = (source: string) => scanTypeScript(source).figures.length;
+  assert.equal(figures('const a = <p>worth ₱5 billion</p>;'), 1);
+  assert.equal(figures('const a = <p>{584}</p>;'), 1);
+  assert.equal(figures("const label = '7,880 projects';"), 1);
+  assert.equal(figures('const a = <img alt="8 roads" />;'), 1);
+  assert.equal(figures('const a = <svg viewBox="0 0 343 530"><Fact id="F-554" /></svg>;'), 0);
+
+  const styles = (source: string) => scanTypeScript(source).styles.length;
+  assert.equal(styles('const a = <p style={{ color: "#111", fontSize: 17 }} />;'), 2);
+  assert.equal(styles('const a = <path fill="none" stroke="black" />;'), 1);
+  assert.equal(styles('const a = <p style={{ color: "var(--bw-ink)", width: 20 }} />;'), 0);
+
+  assert.equal(scanCss('.a { color: #111; background: white; font-size: 17px }').length, 3);
+  assert.equal(scanCss('.a { border: 1px solid var(--bw-rule); font: var(--bw-text-body); color: currentColor }').length, 0);
+  assert.equal(scanCss('.a { --mine: rgb(0 0 0); color: var(--x, red); }').length, 2);
+  assert.equal(scanCss('.a::before { content: "584"; }').length, 1);
+});
+
+test('the committed figures match the editors’ files', { skip: !fs.existsSync('.budgetwatch/facts.json') }, async () => {
+  const { createHash } = await import('node:crypto');
+  const source = fs.readFileSync('.budgetwatch/facts.json');
+  const facts = trimFacts(JSON.parse(source.toString()), readFigureTable(fs.readFileSync('.budgetwatch/content.md', 'utf8')));
+  assert.equal(
+    fs.readFileSync('src/budgetwatch/facts.generated.ts', 'utf8'),
+    renderModule(facts, createHash('sha256').update(source).digest('hex')),
+    'run `npm run budgetwatch:facts`',
+  );
+  assert.equal(Object.keys(FACTS).length, Object.keys(facts).length);
+});
