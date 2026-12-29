@@ -141,7 +141,7 @@ test('only the page before the signing says that the budget is waiting', () => {
   for (const [name, status] of Object.entries(SAMPLE_STATUSES)) {
     const { seo, ...copy } = getStatusCopy(status);
     const everywhere = [html(h(Sections, { status })), ...strings(seo), ...strings(copy)].join('\n');
-    assert.equal(/waiting|Before signing/i.test(everywhere.replace(/data-answer="waiting"/g, '')), status.state === 'before', name);
+    assert.equal(/waiting|Before signing/i.test(everywhere), status.state === 'before', name);
   }
   // Social platforms keep old previews, so the share text never says it.
   const { shareTitle, shareText } = getStatusCopy(SAMPLE_STATUSES.before).seo;

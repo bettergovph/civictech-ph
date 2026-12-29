@@ -20,22 +20,40 @@ export function S2a() {
         id="help"
         field="help"
         label="Example 1: a hospital bill"
-        heading={<>Some help <strong>follows a rule</strong>. Some can <strong>depend on a referral</strong>.</>}
+        heading={<>Some help <strong>follows a rule</strong>. Some is decided <strong>case by case</strong>.</>}
         intro={<p>When a hospital bill is too big, public money can help. That help can reach you in <strong>two ways</strong>.</p>}
       >
         <Way
           kind="line"
-          description="A dashed line starts at a hospital bill and splits in two equal branches. One branch passes a notice board, where a published rule decides. The other passes an office door, where a referral can decide. Both reach the same payment counter."
+          description="A dashed line starts at a hospital bill and splits in two equal branches. One branch is an even line and passes a notice board, where a published rule decides. The other is handed on twice and passes an office door, where people decide case by case. Both reach the same payment counter."
           start={{ label: 'Your hospital bill', art: 'bill' }}
-          left={{ label: 'A published rule decides', small: 'If you qualify, you are covered.', art: 'board' }}
-          right={{ label: 'A referral can decide', small: 'Someone, such as a politician’s office, asks an agency to help you.', art: 'door' }}
+          left={{
+            label: 'A published rule decides',
+            art: 'board',
+            steps: [
+              'The Universal Health Care Act covers every Filipino under PhilHealth.',
+              'The law decides. No one has to refer you.',
+              'PhilHealth pays set benefits. In a basic or ward bed, the law allows no co-payment.',
+            ],
+          }}
+          right={{
+            label: 'People decide, case by case',
+            tag: 'The letter’s concern: who gets referred',
+            art: 'door',
+            steps: [
+              'You apply yourself, or someone, such as a politician’s office, refers you.',
+              'A social worker assesses your need.',
+              'The agency decides if it pays, and how much.',
+            ],
+          }}
           end={{ label: 'Help with the bill', art: 'counter' }}
+          sources="Republic Acts 11223 and 11463; DSWD; the 2027 bill, Volume I-A, page 1069."
         />
 
         <TextBlock className="bw-way-after">
           <p>
-            A referral on paper is often called a <strong>guarantee letter</strong>. It sends you to an agency or hospital for help paid from
-            public funds. <strong>Many people need this aid</strong>, or ayuda, and use it properly.
+            <strong>Many people need this aid</strong>, or ayuda, and use it properly. The three groups’ concern is{' '}
+            <strong>the referral</strong>. They say it gives lawmakers <strong>a say in who gets help</strong>.
           </p>
         </TextBlock>
       </Section>

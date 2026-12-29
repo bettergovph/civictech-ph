@@ -7,10 +7,14 @@
 }
 
 .bw-s2b-group {
-  margin-top: 2.25rem;
+  margin-top: 1.75rem;
 }
 
 .bw-s2b-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
   font: var(--bw-text-group);
 }
 
@@ -19,7 +23,7 @@
 }
 
 .bw-s2b-program + .bw-s2b-program {
-  margin-top: 2.25rem;
+  margin-top: 1.75rem;
 }
 
 .bw-s2b-name {
@@ -91,10 +95,6 @@
 .bw-s2b-beside {
   max-width: var(--bw-column);
   margin-top: 10px;
-}
-
-.bw-s2b-after {
-  margin-top: 1.75rem;
 }
 
 @media (min-width: 900px) {

@@ -85,8 +85,7 @@ export function Lights() {
     <div className="bw-s3b-lights" data-field="columns">
       <div className="bw-wrap">
         <h3 className="bw-finding">
-          On BetterGov.ph’s list, one group of projects <strong>first appears in the bicam</strong>. A <strong>larger group</strong> began in
-          the House or Senate.
+          One group of projects <strong>first appears in the bicam</strong>. A <strong>larger one</strong> began in the House or Senate.
         </h3>
         <p className="bw-s3b-how bw-text">One light is one project. The amber bars show the amounts.</p>
 

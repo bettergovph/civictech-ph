@@ -2,6 +2,7 @@ import type { ComponentProps, CSSProperties } from 'react';
 import { Bar } from '../../components/Bar';
 import { Fact, FactGroup } from '../../components/Fact';
 import { Key } from '../../components/Emphasis';
+import { Mark } from '../../components/Mark';
 import { Finding } from '../../components/Section';
 import { factValue, type FactId } from '../../facts';
 
@@ -26,9 +27,10 @@ const TONES = ['thisYear', 'proposal', 'money'] as const;
 /** The chart's one scale: the longest of the twelve bars. */
 const LONGEST: FactId = 'F-557';
 
-const GROUPS: readonly { label: string; programs: readonly Program[] }[] = [
+const GROUPS: readonly { label: string; side: 'steady' | 'handed-on'; programs: readonly Program[] }[] = [
   {
-    label: 'Can run on a referral, the letter says',
+    label: 'Decided case by case. The letter says these run on referral.',
+    side: 'handed-on',
     programs: [
       {
         id: 'aics',
@@ -45,7 +47,8 @@ const GROUPS: readonly { label: string; programs: readonly Program[] }[] = [
     ],
   },
   {
-    label: 'Set rules decide',
+    label: 'Who qualifies is set by law.',
+    side: 'steady',
     programs: [
       {
         id: 'philhealth',
@@ -132,16 +135,14 @@ export function Programs() {
       <div className="bw-wrap">
         <Finding beside="bill">
           Crisis aid (AICS) and hospital bill aid (Medical Assistance) are <strong>above the President’s proposal</strong>. Against 2026,
-          crisis aid is <strong>about the same</strong>; hospital bill aid and cash grants (4Ps) are <strong>lower</strong>. PhilHealth is
-          lower <Key>only because 2026 included a court-ordered return</Key>.
+          crisis aid is <strong>about the same</strong>; hospital bill aid and cash grants (4Ps) are <strong>lower</strong>.
         </Finding>
-        {GROUPS.map(({ label, programs }) => (
+        {GROUPS.map(({ label, side, programs }) => (
           <div className="bw-s2b-group" key={label}>
-            <h4 className="bw-s2b-label">{label}</h4>
+            <h4 className="bw-s2b-label"><Mark side={side} /><span>{label}</span></h4>
             {programs.map((program) => <ProgramBars key={program.id} {...program} />)}
           </div>
         ))}
-        <p className="bw-s2b-after bw-text">In the bill, the PhilHealth subsidy is slightly above the proposal, and 4Ps is equal to it.</p>
         <div className="bw-notes-below bw-note">
           <p>The subsidy is only part of PhilHealth’s money.</p>
           <p>

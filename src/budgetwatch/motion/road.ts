@@ -1,4 +1,5 @@
 import { MODELS, type ModelId } from '../art/models';
+import { cutRoad, drawHandedOn, drawLaid, handOn, type HandedOn, type RoadPiece } from '../art/sides';
 import { drawRoad, join, locate, ribbon, type Ribbon } from '../art/wire';
 import { isWide, type Loop } from './loop';
 import { viewOf } from './objects';
@@ -90,7 +91,8 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
   for (const figure of document.querySelectorAll<HTMLElement>('[data-way]')) {
     const kind = figure.dataset.way as Kind;
     const dashed = kind !== 'road';
-    const answers = [...figure.querySelectorAll<HTMLElement>('[data-answer]')];
+    const sides = figure.querySelector<HTMLElement>('[data-stop="sides"]');
+    const steps = [...(sides?.querySelector('.bw-side.is-other')?.querySelectorAll<HTMLElement>('li') ?? [])];
     const tap = figure.querySelector<HTMLButtonElement>('.bw-way-tap');
     const holder = document.createElement('div');
     holder.className = 'bw-way-tiles';
@@ -114,6 +116,13 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
     let ribbons: Ribbon[] = [];
     let joints: Array<[x: number, y: number, width: number, height: number]> = [];
     let lamps: Lamp[] = [];
+    /** Side two: a line that is handed on twice, or a road whose pieces are put in one by one. */
+    let handed: HandedOn | null = null;
+    let pieces: RoadPiece[] = [];
+    let seams: number[] = [];
+    let placed = 0;
+    /** The middle of each step, from the figure's top. */
+    let levels: number[] = [];
     let tiles: Tile[] = [];
     let top = 0;
     let width = 0;
@@ -155,6 +164,16 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       joints = [];
       ribbons = [];
       lamps = [];
+      handed = null;
+      pieces = [];
+      const second = route.parts.find((part) => part.name === 'right');
+      if (second && steps.length === 3) {
+        const origin = figure.getBoundingClientRect().top;
+        levels = steps.map((step) => { const box = step.getBoundingClientRect(); return box.top - origin + box.height / 2; });
+        const nearest = (y: number) => second.spots.reduce((best, spot, i) => (Math.abs(spot.y - y) < Math.abs(second.spots[best].y - y) ? i : best), 0);
+        if (kind === 'line') handed = handOn(second.spots, { desks: [nearest(levels[0]), nearest(levels[1])], ...(room.wide ? { shift: 12, gap: 17, scale: 1 } : { shift: 9, gap: 12, scale: 0.75 }) });
+        else seams = [nearest((levels[0] + levels[1]) / 2), nearest((levels[1] + levels[2]) / 2)];
+      }
       const stops = [room.start, room.sides, room.end].filter((box) => box !== undefined);
       layAhead = kind === 'line' ? null : () => layRoad(plan.road, room.wide, stops);
       if (kind === 'lead-in') layNow();
@@ -198,6 +217,9 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       ribbons = join(route.parts.map(({ spots, from, to }) => ribbon(spots, {
         width: thick, tilt: 0.62, taper: [share(from), share(to)], reach: wide ? 1.9 : 1.1, dash: wide ? [4, 4] : [3, 3],
       })));
+      const second = ribbons[route.parts.findIndex((part) => part.name === 'right')];
+      if (second && seams.length) pieces = cutRoad(second, { seams });
+
       // The pieces overlap where they meet, so no seam shows.
       ribbons.forEach(({ half }, i) => {
         const { name, spots } = route.parts[i];
@@ -254,7 +276,8 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       // On a dashed line they go to the left and right of it.
       const beside = isWide() ? 30 : 20;
       const [dx, dy] = road ? [road.left[index].x - centre.x, road.left[index].y - centre.y] : [-spot.ty * beside, spot.tx * beside * 0.7];
-      return { ...spot, x: spot.x - dx * apart * side, y: spot.y - dy * apart * side };
+      const on = part.name === 'right' && handed ? handed.points[index] : spot;
+      return { ...spot, x: on.x - dx * apart * side, y: on.y - dy * apart * side };
     });
 
     const lampOn = ({ s }: Lamp) => Math.max(0, Math.min(1, (head - s + 30) / 60));
@@ -282,7 +305,18 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       const [on, off, thick] = kind === 'line' ? (wide ? [17, 19, 4] : [12, 13, 3]) : wide ? [32, 26, 7] : [20, 17, 4.5];
       g.lineCap = 'round';
       g.setLineDash([on, off]);
-      for (const { spots } of route.parts) {
+      for (const { name, spots, from: begins } of route.parts) {
+        if (name === 'right' && handed) {
+          const near = spots.flatMap(({ y }, i) => (y > from && y < to ? [i] : []));
+          if (!near.length) continue;
+          const [first, last, here] = [near[0], near[near.length - 1], Math.round((head - begins) / STEP)];
+          const look = { width: thick, night: colours.night };
+          g.setLineDash([]);
+          if (here < last) drawHandedOn(g, handed, { ...look, from: Math.max(first, here), to: last, color: colours.dim, glow: false });
+          if (here > first) drawHandedOn(g, handed, { ...look, from: first, to: Math.min(last, here), color: colours.concern });
+          g.setLineDash([on, off]);
+          continue;
+        }
         for (const lit of [false, true]) {
           const piece = spots.filter((spot) => spot.y > from && spot.y < to && (lit ? spot.s <= head : spot.s >= head - STEP));
           if (piece.length < 2) continue;
@@ -350,7 +384,8 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       const passed = { edge: colours.icy, light: colours.light, mesh: colours.icy, ground: colours.mesh };
       const pass = (alpha: typeof widths, begin = 0) => route.parts.forEach((part, i) => {
         const shown = spans[i];
-        if (!shown) return;
+        // The second side's road is put in piece by piece, below. Its ground is there from the start.
+        if (!shown || (part.name === 'right' && pieces.length && !alpha.ground)) return;
         const span = [i ? shown[0] : Math.max(shown[0], begin / part.to), shown[1]];
         if (span[0] >= span[1]) return;
         const done = Math.max(0, Math.min(1, (head - part.from) / (part.to - part.from)));
@@ -386,6 +421,15 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       g.globalAlpha = 1;
       pass({ edge: 1, light: 0, mesh: 0.18, ground: 0 });
       pass({ edge: 0, light: 1, mesh: 0, ground: 0 }, firstDashes());
+      const second = route.parts.findIndex((part) => part.name === 'right');
+      if (pieces.length && spans[second]) {
+        const here = (head - route.parts[second].from) / STEP;
+        const alpha = { edge: 1, light: 1, mesh: 0.18, ground: 0 };
+        pieces.forEach((piece, i) => {
+          const colour = here > piece.from ? colours.concern : colours.dim;
+          drawLaid(g, ribbons[second], [piece], { placed: Math.max(0, Math.min(1, placed - i)), colors: { edge: colour, light: colour, mesh: colour }, widths, alpha });
+        });
+      }
 
       if (kind === 'road') {
         // Where it comes in it is only dashes: its edges and ground draw on from there.
@@ -508,10 +552,27 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
         if (pulse > route.length + 260) pulse = null;
       }
 
-      // Both answers light up in the same moment, and go out in the same moment on the way back.
-      // That is just before the loop is centred, when all of it is in the window.
-      const lit = now.still || (kind !== 'lead-in' && now.y - top > centre - now.height * 0.62);
-      for (const answer of answers) answer.dataset.answer = lit ? 'lit' : 'waiting';
+      // The step beside the lights is lit on both sides. In the still picture all of them are.
+      if (sides && levels.length && !now.still) {
+        const { from, to } = route.parts[1];
+        const y = head > from && head < to ? route.at(route.parts[1], head).y : null;
+        const reach = isWide() ? 60 : 90;
+        const step = y === null || y < levels[0] - reach || y > levels[2] + reach ? 0 : levels.reduce((best, level, i) => (Math.abs(level - y) < Math.abs(levels[best] - y) ? i : best), 0) + 1;
+        if (step) sides.dataset.at = String(step);
+        else delete sides.dataset.at;
+      }
+
+      // Each piece slides in just before the lights need it.
+      if (pieces.length) {
+        const second = route.parts[2];
+        const along = (head - second.from) / (second.to - second.from);
+        const next = now.still ? pieces.length : pieces.reduce((sum, piece) => sum + Math.max(0, Math.min(1, (along - piece.from / second.spots.length + 0.27) / 0.2)), 0);
+        if (Math.abs(next - placed) > 0.001) {
+          const moving = pieces[Math.min(pieces.length - 1, Math.floor(Math.min(next, placed)))];
+          placed = next;
+          touch(second.from + moving.from * STEP, second.from + moving.to * STEP, isWide() ? 150 : 90);
+        }
+      }
       if (kind !== 'lead-in') figure.toggleAttribute('data-arrived', head >= route.length - 30);
 
       const near = (tile: Tile, reach: number) => {

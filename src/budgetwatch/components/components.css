@@ -158,10 +158,19 @@
   stroke-width: 31px;
 }
 
+.bw-way-edge.is-other,
+.bw-way-dash.is-other {
+  stroke: var(--bw-concern);
+}
+
 .bw-way-dash {
   stroke: var(--bw-icy);
   stroke-width: 3px;
   stroke-dasharray: 14 14;
+}
+
+.bw-way-line .bw-way-dash.is-other {
+  stroke-dasharray: 18 13 7 13 22 13 10 13;
 }
 
 .bw-way-wide {
@@ -203,15 +212,10 @@
   letter-spacing: var(--bw-track-stop);
 }
 
-.bw-stop-label span {
-  display: block;
-  margin-top: 6px;
-}
-
 .bw-stop-start {
   width: min(60%, 225px);
   margin: 0 0 0 calc(50% - 49px);
-  padding-top: 84px;
+  padding-top: 72px;
 }
 
 .bw-stop-start .bw-object {
@@ -222,21 +226,101 @@
 
 .bw-stop-sides {
   position: relative;
-  width: min(100% - 100px, 27rem);
-  margin: 326px auto 0;
+  width: min(100% - 68px, 28rem);
+  margin: 300px auto 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 12px;
+  column-gap: 14px;
+}
+
+/* Picture, title, tag and three steps. The rows are shared, so the same step of both sides is level. */
+.bw-side {
+  display: grid;
+  grid-row: span 6;
+  grid-template-rows: subgrid;
+  text-align: left;
+}
+
+.bw-side-tag {
+  margin-top: 6px;
+  font: var(--bw-text-note);
+  line-height: var(--bw-leading-tight);
+  color: var(--bw-concern);
+}
+
+.bw-steps {
+  counter-reset: step;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--bw-text-step);
+}
+
+.bw-side:not(.is-other) .bw-steps {
+  grid-row: 4 / span 3;
+}
+
+.bw-steps li {
+  counter-increment: step;
+  position: relative;
+  margin-top: 10px;
+  padding-left: 1.1rem;
+  transition: color 0.3s;
+}
+
+.bw-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  font-weight: var(--bw-weight-key);
+  color: var(--bw-icy);
+}
+
+.is-other .bw-steps li::before {
+  color: var(--bw-concern);
+}
+
+/* The step beside the two lights is lit. The others stay easy to read. */
+[data-at] .bw-steps li {
+  color: var(--bw-ink-quiet);
+}
+
+[data-at='1'] .bw-steps li:nth-child(1),
+[data-at='2'] .bw-steps li:nth-child(2),
+[data-at='3'] .bw-steps li:nth-child(3) {
+  color: var(--bw-ink-strong);
+}
+
+.bw-way-sources {
+  padding-top: 1.25rem;
+}
+
+.bw-mark {
+  width: 72px;
+  height: 18px;
+  stroke-width: 3.5px;
+  color: var(--bw-icy);
+}
+
+.bw-mark-handed-on {
+  color: var(--bw-concern);
+}
+
+.bw-mark rect {
+  stroke-width: 2px;
 }
 
 .bw-stop-sides .bw-object {
-  height: 130px;
-  margin-bottom: 10px;
+  height: 104px;
+  margin-bottom: 8px;
 }
 
 .bw-stop-end {
   width: 280px;
-  margin: 208px auto 0;
+  margin: 190px auto 0;
 }
 
 .bw-stop-end .bw-object {
@@ -260,12 +344,11 @@
 }
 
 .bw-way-line .bw-stop-sides {
-  width: min(100% - 96px, 27rem);
-  margin-top: 188px;
+  margin-top: 176px;
 }
 
 .bw-way-line .bw-stop-end {
-  margin-top: 206px;
+  margin-top: 190px;
 }
 
 /* When the loop with both answers stands in the middle of the window, the picture waits there for a
@@ -281,15 +364,6 @@
     position: sticky;
     top: var(--bw-hold-at);
   }
-}
-
-/* The words of both answers appear in place, in the same moment, when the lights reach them. */
-[data-answer='waiting'] .bw-stop-label {
-  opacity: 0;
-}
-
-[data-answer='lit'] .bw-stop-label {
-  transition: opacity 0.4s;
 }
 
 /* The letter on its black ground. The sheet itself is in art/letter.css; here is how it follows the scroll. */
@@ -450,20 +524,25 @@ button.bw-bar:hover i {
   }
 
   .bw-stop-sides {
-    width: min(100% - 340px, 820px);
+    width: min(100% - 340px, 860px);
     margin-top: 470px;
-    gap: 40px;
+    column-gap: 56px;
+  }
+
+  .bw-steps li {
+    margin-top: 14px;
+    padding-left: 1.75rem;
   }
 
   /* The whole loop, 340px more than its words, fits the window. */
   .bw-stop-sides .bw-object {
-    height: clamp(180px, 100vh - 520px, 340px);
-    margin-bottom: 0;
+    height: clamp(120px, 100vh - 720px, 280px);
+    margin-bottom: 6px;
   }
 
   @media (scripting: none) {
     .bw-stop-sides .bw-object {
-      height: 340px;
+      height: 180px;
     }
   }
 
@@ -487,7 +566,6 @@ button.bw-bar:hover i {
   }
 
   .bw-way-line .bw-stop-sides {
-    width: min(100% - 340px, 820px);
     margin-top: 380px;
   }
 

@@ -21,13 +21,19 @@ const NEEDS_QUALIFIER: Record<string, string> = { 'F-557': 'F-568' };
 
 const STAGES: Record<string, string> = { Bicam: 'bill', NEP: 'proposal', GAA: 'gaa' };
 
+/** Figures that are not from a budget: how the table names their source, and the unit they must have. */
+const STATISTICS: Record<string, { stage: string; unit: string }> = {
+  survey: { stage: 'survey', unit: 'percent' },
+  census: { stage: 'census', unit: 'count' },
+};
+
 interface SourceFact {
   id: string;
   value: number | null;
   unit: string | null;
   display: string;
   fiscal_year: number;
-  budget_stage: string;
+  budget_stage: string | null;
   status: string;
   note: string;
 }
@@ -97,9 +103,18 @@ export function trimFacts(facts: SourceFact[], rows: Row[]): Record<string, Trim
     if (row.status !== fact.status) problems.push(`${row.id}: the table says "${row.status}", facts.json says "${fact.status}"`);
     if (shownWith && !rows.some((other) => other.id === shownWith)) problems.push(`${row.id}: needs ${shownWith} on the page`);
 
-    const stage = STAGES[fact.budget_stage];
-    if (!stage || !row.stage.includes(`(${fact.budget_stage === 'Bicam' ? 'bicam' : fact.budget_stage})`) || !row.stage.startsWith(String(fact.fiscal_year))) {
-      problems.push(`${row.id}: the table says "${row.stage}", facts.json says ${fact.fiscal_year} ${fact.budget_stage}`);
+    let stage: string | undefined;
+    if (fact.budget_stage === null) {
+      const [year, kind] = row.stage.split(' ');
+      const statistic = STATISTICS[kind];
+      if (statistic?.unit === fact.unit && year === String(fact.fiscal_year)) stage = statistic.stage;
+    } else {
+      const name = fact.budget_stage === 'Bicam' ? 'bicam' : fact.budget_stage;
+      if (row.stage.includes(`(${name})`) && row.stage.startsWith(String(fact.fiscal_year))) stage = STAGES[fact.budget_stage];
+    }
+    if (!stage) {
+      problems.push(`${row.id}: the table says "${row.stage}", facts.json says ${fact.fiscal_year} ${fact.budget_stage ?? fact.unit}`);
+      continue;
     }
 
     if (row.form === 'chart') {

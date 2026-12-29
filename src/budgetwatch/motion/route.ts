@@ -85,7 +85,7 @@ export function planRoute({ kind, width: W, wide, from, to, start, sides, end }:
   const join = sides.y + sides.height + (wide ? 170 : 140);
   const scale = wide ? 1 : 0.6;
   // Round the outside of the words between the branches, but inside the window.
-  const out = Math.min(sides.width / 2 + (wide ? 120 : kind === 'road' ? 25 : 18), middle - (wide ? 60 : 16));
+  const out = Math.min(sides.width / 2 + (wide ? 120 : kind === 'road' ? 24 : 20), middle - (wide ? 60 : 15));
 
   let trunk: Bend;
   if (kind === 'line') {
@@ -105,7 +105,7 @@ export function planRoute({ kind, width: W, wide, from, to, start, sides, end }:
   const foot = sides.y + sides.height;
   const gap = join - foot;
   const branch: Point[] = [
-    [0, split], [0, split + 44 * scale], [out * 0.72, split + 112 * scale], [out, sides.y + 34], [out, foot - 20], [out * 0.95, foot + gap * 0.16],
+    [0, split], [0, split + 44 * scale], [out * 0.72, split + 112 * scale], [out, sides.y + 34], [out, foot + 2], [out * 0.96, foot + gap * 0.2],
     [out * 0.72, foot + gap * 0.44], [out * 0.42, foot + gap * 0.66], [0, join - 40 * scale], [0, join],
   ];
   const side = (sign: 1 | -1): Bend => ({ soft: 40 * (wide ? 1 : 0.5), within: [middle - out, middle + out], points: branch.map(([x, y]) => [middle + sign * x, y]) });
@@ -114,7 +114,7 @@ export function planRoute({ kind, width: W, wide, from, to, start, sides, end }:
     left: side(-1),
     right: side(1),
     tail: { soft: 20 * (wide ? 1 : 0.5), points: [[middle, join], [middle, join + 60 * scale], [middle + 60 * scale, join + (to[1] - join) * 0.55], [to[0], to[1] - 50 * scale], to] },
-    road: wide ? [56, 104] : [28, 40],
+    road: wide ? [56, 96] : [24, 30],
   };
 }
 

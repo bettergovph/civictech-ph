@@ -18,12 +18,30 @@ export function S3a() {
     >
       <Way
         kind="road"
-        description="The dashed line becomes a road. It starts at a sheet with a road drawn on it, bends, and splits in two equal branches. One branch passes the notice board, for projects in the President’s proposal. The other passes the office door, for projects added later. The branches join again and reach an open budget book."
+        description="The dashed line becomes a road. It starts at a sheet with a road drawn on it, bends, and splits in two equal branches. One branch passes the notice board, for projects in the President’s proposal. The other passes the office door, for projects added later, whose pieces are put in one after another. The branches join again and reach an open budget book."
         tap="Follow the road to the 2027 budget bill"
         start={{ label: 'A road project', art: 'sheet' }}
-        left={{ label: 'In the President’s proposal', small: 'It is there when the budget reaches Congress.', art: 'board' }}
-        right={{ label: 'Added later', small: 'Congress puts it in after the proposal is sent.', art: 'door' }}
+        left={{
+          label: 'In the President’s proposal',
+          art: 'board',
+          steps: [
+            'An agency proposes it.',
+            'Budget rules ask for papers, such as studies and designs, and for a regional review where one applies.',
+            'It is there when the budget reaches Congress.',
+          ],
+        }}
+        right={{
+          label: 'Added later',
+          tag: 'The letter objects to some of these',
+          art: 'door',
+          steps: [
+            'The House, the Senate or the bicam puts it in.',
+            'The letter says it skips the planning and costing that agencies do.',
+            'It arrives while Congress is changing the budget.',
+          ],
+        }}
         end={{ label: 'The 2027 budget bill', art: 'book' }}
+        sources="budget department memoranda 156 and 157; the letter, Table 2."
       />
 
       <TextBlock className="bw-way-after">

@@ -8,34 +8,36 @@ import { MODELS } from '../src/budgetwatch/art/models';
 import { PATCH_POINTS } from '../src/budgetwatch/art/patch';
 import { layPoints, makePatch } from '../src/budgetwatch/art/points';
 import { FACTS } from '../src/budgetwatch/facts.generated';
+import { factValue } from '../src/budgetwatch/facts';
 import { spacing } from '../src/budgetwatch/motion/lights';
 import { presence } from '../src/budgetwatch/motion/presence';
 import { buildRoute, planRoute, type Kind } from '../src/budgetwatch/motion/route';
 import { isNotchedWheel } from '../src/budgetwatch/motion/wheel';
 import { SAMPLE_STATUSES } from '../src/budgetwatch/sampleStatuses';
 import { Sections } from '../src/budgetwatch/Sections';
+import { REGIONS } from '../src/budgetwatch/sections/S4/Regions';
 
 /** A way as components.css lays it out, with the words between the branches `tall` pixels high. */
 function layOut(kind: Exclude<Kind, 'lead-in'>, width: number, tall: number) {
   const wide = width >= 900;
   const middle = width / 2;
-  const [start, before, after] = kind === 'road' ? (wide ? [477, 470, 370] : [258, 326, 208]) : wide ? [361, 380, 350] : [209, 188, 206];
-  const across = wide ? Math.min(width - 340, 820) : Math.min(width - (kind === 'road' ? 100 : 96), 432);
+  const [start, before, after] = kind === 'road' ? (wide ? [477, 470, 370] : [246, 300, 190]) : wide ? [361, 380, 350] : [209, 176, 190];
+  const across = wide ? Math.min(width - 340, 860) : Math.min(width - 68, 448);
   const box = (x: number, y: number, w: number, h: number) => ({ x, y, width: w, height: h });
   const sides = box(middle - across / 2, start + before, across, tall);
-  const end = box(middle - 150, sides.y + tall + after, 300, wide ? 399 : 221);
+  const end = box(middle - 150, sides.y + tall + after, 300, wide ? 399 : 203);
   const first = wide ? box(0, 0, width, start) : kind === 'road' ? box(middle - 49, 0, Math.min(width * 0.6, 225), start) : box(middle - 120, 0, 240, start);
   const room = { kind, width, height: end.y + end.height, wide, from: [middle, start - 4] as const, to: [middle, end.y + 60] as const, start: first, sides, end };
   // The words of the start stand under its object. Those of a hospital bill stand above it.
   const label = kind === 'road' ? box(wide ? middle - 100 : first.x + first.width / 2 - 65, start - 30, wide ? 200 : 130, 28) : box(middle - 80, wide ? 24 : 12, 160, 24);
-  // The board and the door are drawn inside their boxes; the words fill the whole width below them.
-  const [air, art] = wide ? [40, tall - 80] : [14, 130];
+  // The board and the door are drawn inside their boxes; the titles and steps fill the whole width below them.
+  const [air, art] = wide ? [50, tall - 230] : [26, 110];
   const objects = box(sides.x + air, sides.y + 12, across - 2 * air, art - 12);
-  const texts = box(sides.x, sides.y + art + 6, across, tall - art - 10);
+  const texts = box(sides.x, sides.y + art, across, tall - art);
   return { plan: planRoute(room), words: [label, objects, texts] };
 }
-const way = (kind: Exclude<Kind, 'lead-in'>, width: number, tall = 300) => buildRoute(layOut(kind, width, tall).plan);
-const SHAPES = (['road', 'line'] as const).flatMap((kind) => [320, 375, 768, 1440].flatMap((width) => [300, 900].map((tall) => ({ kind, width, tall }))));
+const way = (kind: Exclude<Kind, 'lead-in'>, width: number, tall = 440) => buildRoute(layOut(kind, width, tall).plan);
+const SHAPES = (['road', 'line'] as const).flatMap((kind) => [320, 375, 768, 1440].flatMap((width) => [440, 900].map((tall) => ({ kind, width, tall }))));
 
 test('the two branches are exact mirror images, whatever the size of the text', () => {
   for (const { kind, width, tall } of SHAPES) {
@@ -63,7 +65,7 @@ test('the lights only depend on where the reader is, move on without jumps, and 
 });
 
 test('at every width the way never meets itself, and never runs under its words', () => {
-  for (const kind of ['road', 'line'] as const) for (let width = 320; width <= 1920; width += 9) for (const tall of [240, 422]) {
+  for (const kind of ['road', 'line'] as const) for (let width = 320; width <= 1920; width += 9) for (const tall of [380, 640]) {
     const { plan, words } = layOut(kind, width, tall);
     const { parts, length, split, join } = buildRoute(plan);
     const [thin, thick] = kind === 'road' ? plan.road : [6, 6];
@@ -107,9 +109,11 @@ test('the notice board and the office door have the same size and the same lines
 test('the HTML is the finished page: nothing in it is hidden, waiting or half open', () => {
   for (const status of Object.values(SAMPLE_STATUSES)) {
     const page = renderToStaticMarkup(h(Sections, { status }));
-    assert.doesNotMatch(page, /data-reached|data-play="(?:ready|on)"|data-answer="waiting"|--bw-done/);
-    // The one hidden thing is the button that only works with the script.
-    assert.deepEqual([...page.matchAll(/<(\w+)[^>]* hidden=""/g)].map((match) => match[1]), ['button']);
+    assert.doesNotMatch(page, /data-reached|data-play="(?:ready|on)"|data-at=|--bw-done/);
+    // The only hidden things work with the script alone: the button on the road, and the sorting of the regions.
+    assert.deepEqual([...page.matchAll(/<(\w+)[^>]* hidden=""/g)].map((match) => match[1]), ['button', 'p']);
+    // Only the worked example is open. Without a script the page shows all of them: S4.css.
+    assert.equal(page.match(/data-closed=""/g)?.length, REGIONS.length - 1);
     const ids = new Set([...page.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]));
     for (const [, names] of page.matchAll(/aria-labelledby="([^"]+)"/g)) for (const id of names.split(' ')) assert.ok(ids.has(id), `nothing is called ${id}`);
   }
@@ -134,6 +138,15 @@ test('only the steps of a notched mouse wheel are softened', () => {
   assert.ok(!wheel({ deltaY: 4, wheelDeltaY: -12 }));
   assert.ok(!wheel({ deltaX: 6 }));
   assert.ok(!wheel({ deltaY: 73, wheelDeltaY: -219 }));
+});
+
+test('the regions stand from most to least poverty, and every opened sum is right', () => {
+  const page = renderToStaticMarkup(h(Sections, { status: SAMPLE_STATUSES.before }));
+  assert.deepEqual([...page.matchAll(/id="sum-(F-\d+)"/g)].map((match) => match[1]), REGIONS.map(({ each }) => each));
+  REGIONS.forEach(({ name, poverty, each, total, people }, i) => {
+    if (i) assert.ok(factValue(REGIONS[i - 1].poverty) >= factValue(poverty), name);
+    assert.ok(Math.abs(factValue(total) / factValue(people) - factValue(each)) < 1, name);
+  });
 });
 
 test('the kept scatter of points is the one that points.js makes', () => {

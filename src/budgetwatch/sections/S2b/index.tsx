@@ -15,12 +15,23 @@ export function S2b({ copy }: SectionProps) {
       intro={
         <>
           <p>
-            It says aid by referral can be used for patronage, meaning help given in return for political support. The 2027 bill bars elected
-            officials from influencing or taking part in the <Fact id="F-144" /> of cash aid. The letter says this rule{' '}
-            <Key>does not mention referrals or guarantee letters</Key>. As the letter also says,{' '}
-            <strong>the Supreme Court has not ruled</strong> on guarantee letters.
+            It says aid by referral can be used for patronage, meaning help given in return for political support. What does the 2027 bill
+            change?
           </p>
-          <p>The chart compares the 2026 budget, the President’s 2027 proposal and the bill Congress passed.</p>
+          <ul>
+            <li>
+              <strong>The Senate finance chair</strong> has said that politicians <strong>may only refer</strong> patients, not sign guarantee
+              letters, which promise a hospital payment (reported on 22 December 2026).
+            </li>
+            <li>
+              <strong>The bill’s text</strong> says elected officials may not influence or take part in the <Fact id="F-144" /> of cash aid. It
+              tells House and Senate offices to <Fact id="F-588" /> for medical aid.
+            </li>
+            <li>
+              <strong>The letter</strong> says this rule <Key>does not mention referrals or guarantee letters</Key>, which leaves the door open.
+              As it also says, <strong>the Supreme Court has not ruled</strong> on guarantee letters.
+            </li>
+          </ul>
         </>
       }
     >

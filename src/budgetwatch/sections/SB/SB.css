@@ -2,8 +2,8 @@
    fades at its upper and lower edge: motion/landscape.ts. */
 .bw-bridge {
   position: relative;
-  height: 118vh;
-  margin-top: 1rem;
+  height: 104vh;
+  margin-top: 0;
 }
 
 .bw-bridge-land {
@@ -31,13 +31,13 @@
 
 .bw-bridge-before {
   position: absolute;
-  top: 30vh;
+  top: 25vh;
   font: var(--bw-text-say);
 }
 
 .bw-bridge-words {
   position: absolute;
-  top: 70vh;
+  top: 60vh;
   width: min(100%, 44rem);
   transform: translateY(-50%);
 }
@@ -52,6 +52,20 @@
   max-width: var(--bw-column);
   margin-top: 1.5rem;
   font: var(--bw-text-say);
+}
+
+@media (min-width: 900px) {
+  .bw-bridge {
+    height: 118vh;
+  }
+
+  .bw-bridge-before {
+    top: 30vh;
+  }
+
+  .bw-bridge-words {
+    top: 70vh;
+  }
 }
 
 @media print {

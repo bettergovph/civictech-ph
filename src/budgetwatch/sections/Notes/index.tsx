@@ -38,6 +38,12 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
           </p>
         </Note>
 
+        <Note title="What the Senate finance chair said about guarantee letters">
+          <p>
+            Daily Tribune, 22 December 2026. We found no ban on guarantee letters in the text of the 2027 bill (Volumes I-A, I-B and I-C).
+          </p>
+        </Note>
+
         <Note title="What is uncertain">
           <ul>
             <li>

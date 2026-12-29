@@ -7,6 +7,7 @@ import { startLoop, type Loop } from './loop';
 import { startObjects } from './objects';
 import { readPalette } from './palette';
 import { startPlays } from './presence';
+import { startRegions } from './regions';
 import { startWays } from './road';
 import { startScrollScenes } from './scroll';
 import { startType } from './type';
@@ -30,10 +31,11 @@ function startPauseButton(loop: Loop) {
  * it. With reduced motion the drawings appear finished and still, and only the bars answer.
  */
 export function startMotion() {
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   startCharts();
+  startRegions(still);
   if (!document.querySelector('[data-field]')) return;
   const palette = readPalette();
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const loop = startLoop(still);
   if (!still) {
     startPauseButton(loop);

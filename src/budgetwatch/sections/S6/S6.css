@@ -1,6 +1,6 @@
 /* The line of first light, before the script draws the road that runs to it. */
 .bw-s6-horizon {
-  height: 42vh;
+  height: 32vh;
   min-height: 300px;
   margin-top: 1rem;
   background: linear-gradient(90deg, transparent 12%, var(--bw-dawn), transparent 88%) no-repeat 0 46% / 100% 1.5px;
