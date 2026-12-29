@@ -2,13 +2,16 @@
 export const PAGE_PATH = '/budgetwatch';
 export const PAGE_NAME = 'Budget Watch';
 
-export const LETTER = {
-  url: '/budgetwatch/veto-letter-2027-budget.pdf',
-  /** Printed beside the button. The build fails if it does not match the file. */
-  size: '1.7 MB',
+/** The file's size is read from the file itself, and reaches the sections as `letterSize`. */
+export const LETTER_URL = '/budgetwatch/veto-letter-2027-budget.pdf';
+
+export const SOURCES = {
+  path: '/budgetwatch/sources',
+  /** From the opening note of source-trace.md. */
+  description:
+    'This file shows where the numbers from BetterGov.ph and the People’s Budget Coalition (PBC) come from, and how to check them yourself.',
 } as const;
 
-export const SOURCE_TRACE_URL = '/budgetwatch/source-trace.pdf';
 export const REPORT_ERROR_URL = '/contact';
 
 export const SHARE_IMAGE = {

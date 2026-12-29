@@ -17,8 +17,8 @@ import { findStrayFigures } from '../src/budgetwatch/checks/strayFigures';
 
 const SOURCE_DIR = fileURLToPath(new URL('../src/budgetwatch/', import.meta.url));
 
-/** Not page content: the figures themselves, the checks, made-up statuses, and the tokens. */
-const NOT_SCANNED = [/^facts\.generated\.ts$/, /^checks\//, /^sampleStatuses\.ts$/, /^tokens\.css$/, /^fonts\//];
+/** Not page content: the figures themselves, the checks, made-up statuses, tokens, and the Markdown reader. */
+const NOT_SCANNED = [/^facts\.generated\.ts$/, /^checks\//, /^sampleStatuses\.ts$/, /^tokens\.css$/, /^fonts\//, /^sources\/markdown\.ts$/];
 
 /** Attributes and properties that hold code, not words a reader sees. */
 const CODE_NAMES = new Set([

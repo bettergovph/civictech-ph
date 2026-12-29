@@ -10,8 +10,8 @@
  * (functions/article/[slug].ts), `/sitemap-articles.xml`, and `/feed.xml`
  * (functions/feeds.ts).
  *
- * `/budgetwatch` is a finished page rather than a copy of the shell: build-budgetwatch.mjs supplies
- * its HTML, and this script adds the same metadata as for every other route.
+ * `/budgetwatch` and its source page are finished pages rather than copies of the shell:
+ * build-budgetwatch.mjs supplies their HTML, and this script adds the metadata as for other routes.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -210,13 +210,14 @@ function injectRouteSeo(html, route) {
 }
 
 const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
-ROUTES.push(await buildBudgetwatch(distDir, baseHtml));
+ROUTES.push(...(await buildBudgetwatch(distDir, baseHtml)));
 
 for (const route of ROUTES) {
   const html = injectRouteSeo(route.html ?? baseHtml, route);
   if (route.path === '/') {
     fs.writeFileSync(baseHtmlPath, html, 'utf8');
   } else if (route.file) {
+    fs.mkdirSync(path.dirname(path.join(distDir, route.file)), { recursive: true });
     fs.writeFileSync(path.join(distDir, route.file), html, 'utf8');
   } else {
     const routeDir = path.join(distDir, route.path.replace(/^\//, ''));

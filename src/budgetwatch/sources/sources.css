@@ -1,0 +1,193 @@
+/* /budgetwatch/sources: a long reference document, read on a phone or printed. */
+.bw-doc-back {
+  padding: 12px var(--bw-gutter) 0;
+}
+
+.bw-doc-back a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--bw-action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bw-doc {
+  padding: 8px var(--bw-gutter) var(--bw-section-space);
+}
+
+/* Long addresses and hashes may break anywhere; words may not. */
+.bw-doc :is(a, code) {
+  overflow-wrap: anywhere;
+}
+
+.bw-doc :is(p, ul, ol, blockquote, h1, h2, h3) {
+  max-width: 720px;
+}
+
+.bw-doc h1 {
+  margin: 0 0 24px;
+  font: var(--bw-text-headline);
+  letter-spacing: var(--bw-track-headline);
+  text-wrap: balance;
+}
+
+.bw-doc h2 {
+  margin: 48px 0 16px;
+  font: var(--bw-text-finding);
+  letter-spacing: var(--bw-track-finding);
+}
+
+.bw-doc h3 {
+  margin: 32px 0 12px;
+  font: var(--bw-text-body-strong);
+}
+
+.bw-doc :is(p, ul, ol) {
+  margin: 0 0 16px;
+}
+
+.bw-doc :is(ul, ol) {
+  padding-left: 24px;
+}
+
+.bw-doc li {
+  margin-bottom: 8px;
+}
+
+.bw-doc a {
+  color: var(--bw-action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bw-doc blockquote {
+  margin: 0 0 24px;
+  padding: 16px 0 0;
+  border: solid var(--bw-ink);
+  border-width: 2px 0;
+}
+
+.bw-doc code {
+  font: var(--bw-text-code);
+}
+
+.bw-doc pre {
+  margin: 0 0 24px;
+  padding: 16px;
+  border: 1px solid var(--bw-rule);
+  overflow-x: auto;
+}
+
+.bw-doc pre code {
+  overflow-wrap: normal;
+}
+
+.bw-doc summary {
+  margin: 32px 0 16px;
+  padding: 10px 0;
+  border: solid var(--bw-rule);
+  border-width: 1px 0;
+  cursor: pointer;
+}
+
+.bw-doc summary > :is(h2, h3) {
+  margin: 0;
+  display: inline;
+}
+
+.bw-doc table {
+  width: 100%;
+  margin: 0 0 24px;
+  border-collapse: collapse;
+  font: var(--bw-text-note);
+}
+
+.bw-doc :is(th, td) {
+  padding: 8px 16px 8px 0;
+  border-bottom: 1px solid var(--bw-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.bw-doc thead th {
+  border-bottom-color: var(--bw-ink);
+}
+
+.bw-doc .bw-doc-number {
+  text-align: right;
+}
+
+.bw-doc-label {
+  display: none;
+}
+
+/* Phones: one card per row, with the column name above each value. */
+@media screen and (max-width: 768px) {
+  .bw-doc :is(table, tbody, tr, td) {
+    display: block;
+  }
+
+  .bw-doc thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .bw-doc tr {
+    padding: 12px 0;
+    border-top: 1px solid var(--bw-ink);
+  }
+
+  .bw-doc td {
+    padding: 0 0 10px;
+    border: 0;
+  }
+
+  .bw-doc .bw-doc-number {
+    text-align: left;
+  }
+
+  .bw-doc-label {
+    display: block;
+    color: var(--bw-ink-quiet);
+  }
+
+  .bw-doc td:has(> .bw-doc-value:empty) {
+    display: none;
+  }
+}
+
+/* On paper every fold is open and nothing is cut off at the side. */
+@media print {
+  .bw-header,
+  .bw-doc-back,
+  .site-footer {
+    display: none;
+  }
+
+  .bw-doc details::details-content {
+    display: block;
+    content-visibility: visible;
+    block-size: auto;
+  }
+
+  .bw-doc pre {
+    overflow: visible;
+  }
+
+  .bw-doc pre code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .bw-doc tr {
+    break-inside: avoid;
+  }
+
+  .bw-doc :is(h2, h3, summary) {
+    break-after: avoid;
+  }
+}

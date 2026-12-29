@@ -1,6 +1,6 @@
 /**
- * Builds /budgetwatch as one finished HTML file with no script, separate from the app's bundle, and
- * gives prerender-seo.mjs what it needs to add the metadata. Also serves the page in `vite dev`.
+ * Builds /budgetwatch and /budgetwatch/sources as finished HTML, separate from the app's bundle, and
+ * gives prerender-seo.mjs what it needs to add the metadata. Also serves the pages in `vite dev`.
  *
  * The build stops if a figure on the page is not an approved one (src/budgetwatch/checks).
  */
@@ -12,7 +12,7 @@ import react from '@vitejs/plugin-react';
 import { build } from 'vite';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PAGE_URL = /^\/budgetwatch\/?(?=$|\?)/;
+const PAGE_URL = /^(\/budgetwatch(?:\/sources)?)\/?(?=$|\?)/;
 
 async function bundle(outDir, input, ssr) {
   await build({
@@ -22,94 +22,94 @@ async function bundle(outDir, input, ssr) {
     mode: 'budgetwatch',
     logLevel: 'warn',
     plugins: [react()],
-    build: { outDir, emptyOutDir: true, copyPublicDir: false, ssr, rollupOptions: { input } },
+    build: { outDir, emptyOutDir: true, copyPublicDir: false, ssr, modulePreload: false, rollupOptions: { input } },
   });
 }
 
-/** Problems with the files the page links to. */
-function checkFiles(distDir, page) {
-  const problems = [];
-  const file = path.join(distDir, page.letter.url);
-  if (!fs.existsSync(file)) problems.push(`the letter is missing: public${page.letter.url}`);
-  else {
-    const size = `${(fs.statSync(file).size / 1e6).toFixed(1)} MB`;
-    if (size !== page.letter.size) problems.push(`the letter is ${size}, but config.ts says ${page.letter.size}`);
-  }
-  for (const [, href] of page.html.matchAll(/(?:href|src)="(\/budgetwatch\/[^"#?]+)/g)) {
-    if (href !== page.letter.url && !fs.existsSync(path.join(distDir, href))) problems.push(`missing file: public${href}`);
-  }
-  return problems;
+/** Files the pages link to that are not in the build. */
+function missingFiles(distDir, pages) {
+  const hrefs = new Set(pages.flatMap(({ html }) => [...html.matchAll(/(?:href|src)="(\/(?:assets|budgetwatch)\/[^"#?]+)/g)].map((match) => match[1])));
+  return [...hrefs].filter((href) => !pages.some((page) => page.path === href) && !fs.existsSync(path.join(distDir, href)));
 }
 
-/**
- * @param {string} distDir The app's finished build.
- * @param {string} appHtml dist/index.html, before any page's metadata is added.
- */
-export async function buildBudgetwatch(distDir, appHtml) {
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'budgetwatch-'));
-  try {
-    // Inside the project so the bundle can find react-dom; node_modules is never committed.
-    const ssrDir = path.join(rootDir, 'node_modules', '.budgetwatch', path.basename(workDir));
-    let page;
-    try {
-      await bundle(ssrDir, path.join(rootDir, 'src/budgetwatch/entry-static.tsx'), true);
-      const entry = fs.readdirSync(ssrDir).find((name) => /^entry-static\.m?js$/.test(name));
-      page = (await import(pathToFileURL(path.join(ssrDir, entry)).href)).renderPage();
-    } finally {
-      fs.rmSync(ssrDir, { recursive: true, force: true });
-    }
-    if (page.problems.length) throw new Error(`budgetwatch: figure check failed:\n  ${page.problems.join('\n  ')}`);
+function swap(html, pattern, replacement) {
+  if (!pattern.test(html)) throw new Error(`budgetwatch: index.html is missing ${pattern}`);
+  return html.replace(pattern, () => replacement);
+}
 
-    const fileProblems = checkFiles(distDir, page);
-    if (fileProblems.length) {
-      const message = `budgetwatch: ${fileProblems.join('\n  ')}`;
+async function renderPages(distDir) {
+  // Inside the project so the bundle can find react-dom; node_modules is never committed.
+  const cacheDir = path.join(rootDir, 'node_modules', '.budgetwatch');
+  fs.mkdirSync(cacheDir, { recursive: true });
+  const ssrDir = fs.mkdtempSync(path.join(cacheDir, 'static-'));
+  try {
+    await bundle(ssrDir, path.join(rootDir, 'src/budgetwatch/entry-static.tsx'), true);
+    const entry = fs.readdirSync(ssrDir).find((name) => /^entry-static\.m?js$/.test(name));
+    const { LETTER_URL, renderPages: render } = await import(pathToFileURL(path.join(ssrDir, entry)).href);
+    const letter = path.join(distDir, LETTER_URL);
+    const pages = render(fs.existsSync(letter) ? `${(fs.statSync(letter).size / 1e6).toFixed(1)} MB` : undefined);
+
+    const missing = missingFiles(distDir, pages);
+    if (!fs.existsSync(letter) && !missing.includes(LETTER_URL)) missing.push(LETTER_URL);
+    const placeholders = [...new Set(pages.flatMap(({ html }) => [...html.matchAll(/src="(\/budgetwatch\/art\/[^"]+)/g)].map((match) => match[1])))]
+      .filter((src) => fs.existsSync(path.join(distDir, src)) && fs.readFileSync(path.join(distDir, src), 'utf8').includes('PLACEHOLDER'));
+    if (missing.length || placeholders.length) {
+      const message = `budgetwatch: ${[missing.length && `missing from public/: ${missing.join(', ')}`, placeholders.length && `still a placeholder: ${placeholders.join(', ')}`].filter(Boolean).join('; ')}`;
       // `npm run build` is what production runs. A local preview may lack the files.
       if (process.env.npm_lifecycle_event === 'postbuild') throw new Error(message);
       console.warn(`WARNING, a production build would stop here. ${message}`);
     }
+    return pages;
+  } finally {
+    fs.rmSync(ssrDir, { recursive: true, force: true });
+  }
+}
 
-    await bundle(workDir, { budgetwatch: path.join(rootDir, 'src/budgetwatch/styles.css') }, false);
+/** Builds the stylesheet and the scene script into dist/assets and returns their URLs. */
+async function buildAssets(distDir) {
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'budgetwatch-'));
+  try {
+    const source = path.join(rootDir, 'src/budgetwatch');
+    await bundle(workDir, { budgetwatch: path.join(source, 'styles.css'), 'budgetwatch-scenes': path.join(source, 'scenes/entry.ts') }, false);
     const assets = fs.readdirSync(path.join(workDir, 'assets'));
-    const css = assets.filter((name) => name.endsWith('.css'));
-    if (css.length !== 1) throw new Error(`budgetwatch: expected one stylesheet, got ${css.length}`);
-    for (const name of assets.filter((file) => !file.endsWith('.js'))) {
-      fs.copyFileSync(path.join(workDir, 'assets', name), path.join(distDir, 'assets', name));
-    }
-
-    for (const [, src] of page.html.matchAll(/(?:href|src)="(\/assets\/[^"]+)"/g)) {
-      if (!fs.existsSync(path.join(distDir, src))) throw new Error(`budgetwatch: ${src} is not in the build`);
-    }
-
-    const swap = (html, pattern, replacement) => {
-      if (!pattern.test(html)) throw new Error(`budgetwatch: index.html is missing ${pattern}`);
-      return html.replace(pattern, () => replacement);
+    const one = (extension) => {
+      const found = assets.filter((name) => name.endsWith(extension));
+      if (found.length !== 1) throw new Error(`budgetwatch: expected one ${extension} file, got ${found.join(', ') || 'none'}`);
+      return `/assets/${found[0]}`;
     };
-    let html = appHtml.replace(/\s*<link rel="modulepreload"[^>]*>/g, '');
-    html = swap(html, /\s*<script type="module"[^>]*src="\/assets\/[^>]*><\/script>/, '');
-    html = swap(html, /<link rel="stylesheet"[^>]*href="\/assets\/[^>]*>/, `<link rel="stylesheet" href="/assets/${css[0]}">`);
-    html = swap(html, /<div id="root"><\/div>/, page.html);
-
-    const { seo, shareImage } = page;
-    const hasShareImage = fs.existsSync(path.join(distDir, shareImage.url));
-    return {
-      path: page.path,
-      file: `${page.path.slice(1)}.html`,
-      html,
-      title: seo.title,
-      description: seo.description,
-      shareTitle: seo.shareTitle,
-      shareText: seo.shareText,
-      // Until the share image exists, the page uses the site's own card and its description.
-      ...(hasShareImage ? { image: shareImage.url, imageAlt: shareImage.alt } : {}),
-      schema: 'WebPage',
-      crumb: page.name,
-    };
+    const urls = { stylesheet: one('.css'), script: one('.js') };
+    for (const name of assets) fs.copyFileSync(path.join(workDir, 'assets', name), path.join(distDir, 'assets', name));
+    return urls;
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
   }
 }
 
-/** Vite plugin: /budgetwatch and /budgetwatch/ open the page in `vite dev` and `vite preview`. */
+/**
+ * @param {string} distDir The app's finished build.
+ * @param {string} appHtml dist/index.html, before any page's metadata is added.
+ * @returns Routes for prerender-seo.mjs, each with its finished HTML and file name.
+ */
+export async function buildBudgetwatch(distDir, appHtml) {
+  const pages = await renderPages(distDir);
+  const { stylesheet, script } = await buildAssets(distDir);
+
+  let shell = appHtml.replace(/\s*<link rel="modulepreload"[^>]*>/g, '');
+  shell = swap(shell, /\s*<script type="module"[^>]*src="\/assets\/[^>]*><\/script>/, '');
+  shell = swap(shell, /<link rel="stylesheet"[^>]*href="\/assets\/[^>]*>/, `<link rel="stylesheet" href="${stylesheet}">`);
+
+  return pages.map(({ html, shareImage, ...page }) => ({
+    ...page,
+    file: `${page.path.slice(1)}.html`,
+    // A page with no scene gets no script.
+    html: swap(shell, /<div id="root"><\/div>/, html.includes(' data-scene=') ? `${html}\n    <script type="module" src="${script}"></script>` : html),
+    schema: 'WebPage',
+    // Until the share image exists, the page uses the site's own card and its description.
+    ...(fs.existsSync(path.join(distDir, shareImage.url)) ? { image: shareImage.url, imageAlt: shareImage.alt } : {}),
+  }));
+}
+
+/** Vite plugin: both pages open, with or without a trailing slash, in `vite dev` and `vite preview`. */
 export function budgetwatchPages() {
   return {
     name: 'budgetwatch-pages',
@@ -126,7 +126,7 @@ export function budgetwatchPages() {
     },
     configurePreviewServer(server) {
       server.middlewares.use((req, _res, next) => {
-        req.url = (req.url ?? '').replace(PAGE_URL, '/budgetwatch.html');
+        req.url = (req.url ?? '').replace(PAGE_URL, '$1.html');
         next();
       });
     },
