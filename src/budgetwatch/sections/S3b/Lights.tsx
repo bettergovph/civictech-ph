@@ -13,10 +13,19 @@ const HERE = 'In this version';
 /** The picture's one scale for amounts: both bars are measured against the second group's. */
 const LONGEST: FactId = 'F-027';
 
-/** The shape of a group's pool on a phone and on a wide screen, so the page keeps the right room for it. */
-function shape(count: number, width: number) {
-  const pool = layPoints(count, { width, pitch: spacing(width), road: { x: 0.26, width: 0.3 } });
-  return `${pool.width} / ${Math.ceil(pool.height)}`;
+/** Common phone widths. The narrower the phone, the taller a pool: its lights keep their distance. */
+const PHONES = [320, 360, 375, 390, 412, 430] as const;
+const TABLET = 768;
+const MARGINS = 40;
+const WIDEST = 1120;
+
+/** How tall a group's pool is, so that the page keeps the right room for it and nothing moves later. */
+function room(count: number): Record<string, string> {
+  const pool = (width: number) => layPoints(count, { width, pitch: spacing(width), road: { x: 0.26, width: 0.3 } }).height;
+  return {
+    ...Object.fromEntries([...PHONES, TABLET].map((phone) => [`--bw-pool-${phone}`, `${Math.ceil(pool(phone - MARGINS))}px`])),
+    '--bw-pool-wide': [WIDEST, Math.ceil(pool(WIDEST))].join(' / '),
+  };
 }
 
 interface GroupProps {
@@ -44,7 +53,7 @@ function Group({ id, label, count, marked, gates, scroll, steps, children }: Gro
       data-marked={marked && factValue(marked)}
       data-scroll={scroll}
       data-steps={steps}
-      style={{ '--bw-pool-narrow': shape(all, 335), '--bw-pool-wide': shape(all, 1120) }}
+      style={room(all)}
     >
       <h4 className="bw-lights-label">{label}</h4>
       <div className="bw-lights-picture">

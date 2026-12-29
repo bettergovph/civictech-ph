@@ -78,7 +78,43 @@
 /* The same spacing for both groups, so only the size of the pool differs. Its shape comes from the
    count; the script sets the exact height for this width. */
 .bw-lights-field {
-  aspect-ratio: var(--bw-pool-narrow);
+  height: var(--bw-pool-430);
+}
+
+@media (min-width: 600px) {
+  .bw-lights-field {
+    height: var(--bw-pool-768);
+  }
+}
+
+@media (max-width: 421px) {
+  .bw-lights-field {
+    height: var(--bw-pool-412);
+  }
+}
+
+@media (max-width: 401px) {
+  .bw-lights-field {
+    height: var(--bw-pool-390);
+  }
+}
+
+@media (max-width: 382px) {
+  .bw-lights-field {
+    height: var(--bw-pool-375);
+  }
+}
+
+@media (max-width: 367px) {
+  .bw-lights-field {
+    height: var(--bw-pool-360);
+  }
+}
+
+@media (max-width: 339px) {
+  .bw-lights-field {
+    height: var(--bw-pool-320);
+  }
 }
 
 .bw-lights-field img {
@@ -275,6 +311,7 @@
   }
 
   .bw-lights-field {
+    height: auto;
     aspect-ratio: var(--bw-pool-wide);
   }
 
