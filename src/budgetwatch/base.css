@@ -1,4 +1,4 @@
-/* Page frame shared by every section. */
+/* The page frame, and pieces every section uses. */
 .bw {
   background: var(--bw-ground);
   color: var(--bw-ink);
@@ -8,7 +8,9 @@
 .bw-header,
 .bw-header *,
 .bw-main,
-.bw-main * {
+.bw-main *,
+.bw-main *::before,
+.bw-main *::after {
   box-sizing: border-box;
 }
 
@@ -17,9 +19,7 @@
 }
 
 .bw-header-inner {
-  max-width: calc(var(--bw-page) + 2 * var(--bw-gutter));
-  min-height: 56px;
-  margin: 0 auto;
+  min-height: var(--bw-header);
   padding: 0 var(--bw-gutter);
   display: flex;
   align-items: center;
@@ -29,7 +29,6 @@
 
 .bw-header .site-brand-link {
   --brand-logo-h: 34px;
-  min-height: 44px;
 }
 
 .bw-header-links {
@@ -48,34 +47,61 @@
 }
 
 .bw-main {
-  max-width: calc(var(--bw-page) + 2 * var(--bw-gutter));
-  margin: 0 auto;
-  padding: 0 var(--bw-gutter);
+  overflow-wrap: break-word;
 }
 
-.bw-section {
-  padding: var(--bw-section-space) 0;
+:where(.bw-main) :where(h1, h2, h3, h4, h5, p, ul, figure) {
+  margin: 0;
 }
 
-.bw-section + .bw-section {
-  border-top: 1px solid var(--bw-rule);
+/* A white stretch of text. Position anchors the line's lane. */
+.bw-text {
+  position: relative;
+  padding: var(--bw-section-space) var(--bw-gutter);
 }
 
-.bw-section h1,
-.bw-section h2 {
-  max-width: 880px;
-  margin: 0 0 20px;
+.bw-text > :is(p, ul) {
+  max-width: var(--bw-column);
+  text-wrap: pretty;
+}
+
+.bw-text > :is(p, ul) + :is(p, ul) {
+  margin-top: var(--bw-paragraph);
+}
+
+.bw-text ul {
+  padding-left: 1.2em;
+}
+
+.bw-text li + li {
+  margin-top: 0.6em;
+}
+
+.bw-heading {
+  max-width: var(--bw-heading-width);
+  font: var(--bw-text-section);
+  letter-spacing: var(--bw-track-section);
   text-wrap: balance;
 }
 
-.bw-section h1 {
-  font: var(--bw-text-headline);
-  letter-spacing: var(--tracking-display);
+.bw-heading + * {
+  margin-top: var(--bw-after-heading);
 }
 
-.bw-section h2 {
-  font: var(--bw-text-section);
-  letter-spacing: var(--tracking-heading);
+.bw-finding {
+  max-width: var(--bw-heading-width);
+  font: var(--bw-text-finding);
+  letter-spacing: var(--bw-track-finding);
+  text-wrap: pretty;
+}
+
+.bw-finding + p {
+  margin-top: var(--bw-after-heading);
+}
+
+.bw-text > .bw-note {
+  font: var(--bw-text-note);
+  color: var(--bw-ink-quiet);
 }
 
 @media (min-width: 769px) {

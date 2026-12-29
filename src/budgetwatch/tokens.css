@@ -10,31 +10,186 @@
   unicode-range: U+20B1;
 }
 
-:root {
-  --font-sans: 'Budget Watch Peso', 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
-
-  --bw-ink: var(--ink);
-  --bw-ink-quiet: var(--ink-3);
-  --bw-rule: var(--rule);
-  --bw-ground: var(--surface);
-  --bw-money: var(--brand);
-  --bw-action: var(--brand);
-
-  --bw-text-headline: 700 clamp(28px, 1.2vw + 23px, 40px) / 1.14 var(--font-sans);
-  --bw-text-section: 700 clamp(24px, 0.8vw + 21px, 32px) / 1.2 var(--font-sans);
-  --bw-text-body: 400 17px / 1.55 var(--font-sans);
-  --bw-text-link: 500 16px / 1.5 var(--font-sans);
-
-  --bw-page: 1288px;
-  --bw-column: 640px;
-  --bw-gutter: 16px;
-  --bw-section-space: 44px;
+/* Stand-ins sized to DM Sans, so the large type does not move when the font arrives. */
+@font-face {
+  font-family: 'Budget Watch Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
+  font-weight: 400 500;
+  size-adjust: 103.8%;
+  ascent-override: 95.4%;
+  descent-override: 29.9%;
+  line-gap-override: 0%;
 }
 
-@media (min-width: 769px) {
+@font-face {
+  font-family: 'Budget Watch Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 700;
+  size-adjust: 100.8%;
+  ascent-override: 98.2%;
+  descent-override: 30.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Budget Watch Fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'), local('Roboto Bold');
+  font-weight: 800;
+  size-adjust: 94.5%;
+  ascent-override: 104.8%;
+  descent-override: 32.8%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --font-sans: 'Budget Watch Peso', 'DM Sans', 'Budget Watch Fallback', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /* White ground: the page explains. Blue: money in the bill Congress passed, and things to press. */
+  --bw-ink: var(--ink);
+  --bw-ink-quiet: var(--ink-3);
+  --bw-ground: var(--surface);
+  --bw-rule: var(--rule);
+  --bw-graphic: #8a8a8a;
+  --bw-money: var(--brand);
+  --bw-action: var(--brand);
+  --bw-action-pressed: var(--brand-strong);
+  --bw-on-action: var(--surface);
+
+  /* ONE SWITCH for the bands where the letter speaks. For the white version, use:
+     ground var(--surface), ink var(--ink), edge 12px. Nothing else refers to black. */
+  --bw-band-ground: var(--ink);
+  --bw-band-ink: var(--surface);
+  --bw-band-edge: 0px;
+
+  /* Type: weight size / line height family. Tracking is separate because `font` cannot hold it. */
+  --bw-poster-size: min(23.2vw, 12.4vh);
+  --bw-text-poster: 800 var(--bw-poster-size) / 0.84 var(--font-sans);
+  --bw-text-headline: 700 1.625rem / 1.12 var(--font-sans);
+  --bw-text-section: 800 min(2.75rem, 13vw) / 1 var(--font-sans);
+  --bw-text-request: 800 min(3.5rem, 16.5vw) / 0.95 var(--font-sans);
+  --bw-text-finding: 700 1.5rem / 1.15 var(--font-sans);
+  --bw-text-name: 800 2rem / 1.05 var(--font-sans);
+  --bw-text-row: 800 1.25rem / 1.1 var(--font-sans);
+  --bw-text-say: 400 1.25rem / 1.4 var(--font-sans);
+  --bw-text-body: 400 1.0625rem / 1.5 var(--font-sans);
+  --bw-text-body-tight: 400 1.0625rem / 1.3 var(--font-sans);
+  --bw-text-body-strong: 700 1.0625rem / 1.3 var(--font-sans);
+  --bw-text-label: 400 1rem / 1.25 var(--font-sans);
+  --bw-text-column-head: 500 0.9375rem / 1.3 var(--font-sans);
+  --bw-text-note: 400 0.9375rem / 1.45 var(--font-sans);
+  --bw-text-link: 500 1rem / 1.5 var(--font-sans);
+  --bw-text-code: 400 0.88em / 1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --bw-weight-strong: 700;
+  --bw-track-poster: -0.05em;
+  --bw-track-headline: var(--tracking-display);
+  --bw-track-section: -0.04em;
+  --bw-track-request: -0.045em;
+  --bw-track-finding: -0.02em;
+  --bw-track-name: -0.03em;
+  --bw-track-row: -0.02em;
+
+  /* Space */
+  --bw-gutter: 20px;
+  --bw-page: 1380px;
+  --bw-column: 640px;
+  --bw-heading-width: 1100px;
+  --bw-section-space: 4rem;
+  --bw-band-space-top: 3.5rem;
+  --bw-band-space-bottom: 4rem;
+  --bw-after-heading: 1.25rem;
+  --bw-paragraph: 0.875rem;
+
+  /* The line. Its lane is centred this far from the right edge of the window. */
+  --bw-line: 4px;
+  --bw-outline: 3px;
+  --bw-column-rule: 1px;
+  --bw-lane: calc(var(--bw-gutter) / 2);
+
+  /* Sizes. --bw-u is one art unit: one unit in every drawing's viewBox. The start object has its own. */
+  --bw-mark: 36px;
+  --bw-bar-v1: 36px;
+  --bw-bar-v2: 18px;
+  --bw-bar-v3: 16px;
+  --bw-touch: 48px;
+  --bw-button: 52px;
+  --bw-header: 46px;
+  --bw-u: calc(clamp(118px, 21vh, 240px) / 80);
+  --bw-u-start: var(--bw-u);
+  --bw-ending: max(32vh, 160px);
+  --bw-ending-stop: 72%;
+
+  /* Motion. Only transform, opacity, clip-path on art, and the drawing of the plain line. */
+  --bw-step: 400ms;
+  --bw-draw-back: 600ms;
+  --bw-appear: 200ms;
+  --bw-label-gap: 250ms;
+  --bw-bar-full-v1: 400ms;
+  --bw-bar-full-v2: 600ms;
+  --bw-bar-gap: 300ms;
+  --bw-ease-move: cubic-bezier(0.16, 1, 0.3, 1);
+  --bw-ease-bar: linear;
+}
+
+@supports (height: 1svh) {
   :root {
+    --bw-poster-size: min(23.2vw, 12.4svh);
+    --bw-u: calc(clamp(118px, 21svh, 240px) / 80);
+    --bw-ending: max(32svh, 160px);
+  }
+}
+
+@media (min-width: 600px) {
+  :root {
+    --bw-text-headline: 700 2.25rem / 1.12 var(--font-sans);
+    --bw-text-section: 800 4.25rem / 1 var(--font-sans);
+    --bw-text-request: 800 6rem / 0.95 var(--font-sans);
+    --bw-text-finding: 700 2rem / 1.12 var(--font-sans);
+    --bw-text-name: 800 2.5rem / 1.05 var(--font-sans);
+    --bw-text-row: 800 1.75rem / 1.1 var(--font-sans);
+    --bw-text-say: 400 1.5rem / 1.4 var(--font-sans);
+    --bw-text-body: 400 1.125rem / 1.5 var(--font-sans);
+    --bw-text-body-tight: 400 1.125rem / 1.3 var(--font-sans);
+    --bw-text-body-strong: 700 1.125rem / 1.3 var(--font-sans);
+    --bw-text-label: 400 1.125rem / 1.3 var(--font-sans);
+    --bw-text-column-head: 500 1.125rem / 1.3 var(--font-sans);
     --bw-gutter: 24px;
-    --bw-section-space: 64px;
+    --bw-section-space: 6rem;
+    --bw-band-space-top: 6rem;
+    --bw-band-space-bottom: 6rem;
+    --bw-line: 5px;
+    --bw-mark: 56px;
+    --bw-bar-v1: 44px;
+    --bw-bar-v2: 28px;
+    --bw-bar-v3: 24px;
+    --bw-header: 60px;
+  }
+}
+
+@media (min-width: 1100px) {
+  :root {
+    --bw-poster-size: min(16.4vw, 26vh);
+    --bw-text-headline: 700 2.5rem / 1.12 var(--font-sans);
+    --bw-text-section: 800 5.5rem / 0.98 var(--font-sans);
+    --bw-text-request: 800 9rem / 0.92 var(--font-sans);
+    --bw-text-finding: 700 2.5rem / 1.1 var(--font-sans);
+    --bw-text-name: 800 3rem / 1.05 var(--font-sans);
+    --bw-gutter: max(24px, calc((100vw - var(--bw-page)) / 2));
+    --bw-section-space: 8rem;
+    --bw-band-space-top: 8rem;
+    --bw-band-space-bottom: 8rem;
+    --bw-after-heading: 2rem;
+    --bw-line: 8px;
+    /* From here the fork fills the window, and its drawings take the height the labels leave. */
+    --bw-fork-height: max(100vh, 37.5rem);
+    --bw-u: min(calc((0.67 * var(--bw-fork-height) - 6.75rem) / 80), calc(31.5vw / 72));
+    --bw-u-start: min(calc(0.72 * var(--bw-u)), calc((100vw - 144 * var(--bw-u) - 64px) / 96));
+  }
+
+  @supports (height: 1svh) {
+    :root {
+      --bw-poster-size: min(16.4vw, 26svh);
+      --bw-fork-height: max(100svh, 37.5rem);
+    }
   }
 }
