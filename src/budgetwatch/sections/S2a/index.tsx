@@ -1,3 +1,4 @@
+import { Model } from '../../components/Model';
 import { Section, TextBlock } from '../../components/Section';
 import { Way } from '../../components/Way';
 
@@ -11,6 +12,7 @@ export function S2a() {
           <p className="bw-question-say">
             Two everyday examples show why it matters. They are <strong>simple explanations, not real cases</strong>.
           </p>
+          <div className="bw-question-objects"><Model id="board" /><Model id="door" /></div>
         </div>
       </section>
 

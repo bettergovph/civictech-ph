@@ -62,6 +62,10 @@
   padding-top: 1.5rem;
 }
 
+.bw-s1b-text .bw-object {
+  display: none;
+}
+
 @media (min-width: 900px) {
   .bw-s1b-stops {
     margin-block: 4.5rem 0;
@@ -84,10 +88,16 @@
   }
 
   .bw-s1b-text {
-    padding-top: 3.5rem;
+    padding-top: 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: center;
   }
 
-  .bw-s1b-text .bw-text {
-    margin-left: 50%;
+  .bw-s1b-text .bw-object {
+    display: block;
+    width: 420px;
+    height: 270px;
   }
 }

@@ -282,6 +282,10 @@ html body {
   user-select: none;
 }
 
+.bw-deep::before {
+  content: attr(data-words);
+}
+
 @media (min-width: 900px) {
   .bw-header .site-brand-link {
     --brand-logo-h: 42px;

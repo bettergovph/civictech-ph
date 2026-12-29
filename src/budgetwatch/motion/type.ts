@@ -9,8 +9,8 @@ export function startType({ now, each, onLayout }: Loop) {
     const body = document.createElement('span');
     body.className = 'bw-deep';
     body.setAttribute('aria-hidden', 'true');
-    body.innerHTML = element.innerHTML;
-    body.querySelectorAll('.lit-type').forEach((word) => word.classList.remove('lit-type'));
+    // Generated content (base.css), so the words are in the page once: for search, copying and screen readers.
+    body.dataset.words = element.textContent!;
     element.append(body);
   }
 

@@ -11,7 +11,7 @@ const ALLOWED = [
   /\bPSA OpenSTAT table \d{4}[A-Z\d]{7}\b/g,
   new RegExp(`\\b(?:pages?|sections?|Tables?|Annex(?:es)?) ${LIST}\\b`, 'g'),
   /\b\d+(?:\.\d+)? [KM]B\b/g,
-  // The bridge, word for word as in content.md. It says how large the budget is, without a figure.
+  // Two phrases of the bridge, word for word as in content.md. They are words, not figures, and both are true by the facts.
   /\bbillions of pesos in aid\b/g,
   /\bthousands of added projects\b/g,
   // A year on its own, but not "2027 projects" or "₱2,027".

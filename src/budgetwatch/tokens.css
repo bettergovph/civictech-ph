@@ -156,7 +156,7 @@
     radial-gradient(36% 30% at -8% 106%, #1d1147 0%, transparent 100%), #05030f;
 
   /* Type: weight size / line height family. Width and tracking are separate. */
-  --bw-text-lead: 850 min(12.4vw, 4.5rem) / 0.94 var(--font-sans);
+  --bw-text-lead: 850 min(12.4vw, 4.5rem) / 1 var(--font-sans);
   --bw-text-poster: 850 min(19vw, 5.6rem) / 0.86 var(--font-sans);
   --bw-text-headline: 620 1.4375rem / 1.18 var(--font-sans);
   --bw-text-section: 560 2.25rem / 1.04 var(--font-sans);

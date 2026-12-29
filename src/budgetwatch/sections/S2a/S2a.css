@@ -19,9 +19,36 @@
   font: var(--bw-text-say);
 }
 
+/* What may decide in both examples: a notice board or an office door. On a phone they come soon enough. */
+.bw-question-objects {
+  display: none;
+}
+
 @media (min-width: 900px) {
   .bw-question {
-    min-height: 88vh;
+    min-height: 0;
+    padding-top: 14vh;
+  }
+
+  .bw-question .bw-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+  }
+
+  .bw-question .bw-poster {
+    grid-column: 1 / -1;
+  }
+
+  .bw-question-objects {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 2.5rem;
+  }
+
+  .bw-question-objects .bw-object {
+    height: 270px;
   }
 
   .bw-question-say {

@@ -70,6 +70,11 @@ test('typed figures are found, and dates and references are not', () => {
     'PSA OpenSTAT table 0191A6DTHP8', 'As of 4 January 2027: signed', 'budget assessment, 29 December 2026 (line-item table and section 4.9)', 'in 2027.', 'On 29 December, the', 'Example 1: a hospital bill', 'billions of pesos in aid and thousands of added projects', 'one question: who decides?']) {
     assert.deepEqual(findStrayFigures(text), [], text);
   }
+  // The bridge may say how large the budget is in words. Both phrases must stay true by the facts.
+  const aid = (['F-134', 'F-135', 'F-284', 'F-341'] as const).map((id) => FACTS[id].value);
+  assert.ok(aid.every((pesos) => pesos >= 2e9), 'billions of pesos in aid');
+  assert.ok(FACTS['F-006'].value + FACTS['F-026'].value >= 2000, 'thousands of added projects');
+  assert.notEqual(findStrayFigures('billions of pesos in projects').length, 0);
 });
 
 test('the finished page is checked for typed, altered and unqualified figures', () => {

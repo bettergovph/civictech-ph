@@ -46,8 +46,10 @@
   content: '';
   position: absolute;
   z-index: -1;
-  inset: -40px -20px;
-  background: radial-gradient(closest-side, var(--bw-night) 62%, transparent);
+  inset: -10px -16px;
+  background: var(--bw-night);
+  filter: blur(14px);
+  opacity: 0.94;
 }
 
 .bw-bridge-heading {
@@ -60,6 +62,15 @@
   max-width: var(--bw-column);
   margin-top: 1.5rem;
   font: var(--bw-text-say);
+}
+
+/* In a wide window the outlines pass beside the words, so a softer patch is enough. */
+@media (min-width: 900px) {
+  .bw-bridge-words::before {
+    inset: -60px -40px;
+    background: radial-gradient(closest-side, var(--bw-night) 40%, transparent);
+    filter: none;
+  }
 }
 
 @media print {

@@ -8,7 +8,7 @@ type View = readonly [rx: number, ry: number];
 
 /** The angle each model is seen from. The board and the door are mirror images, so they are equally bright. */
 const REST: Record<ModelId, View> = {
-  board: [-0.12, 0.25], door: [-0.12, -0.25], book: [-0.5, -0.3], bill: [-0.14, 0.3], sheet: [-0.3, 0.32], counter: [-0.22, 0.22],
+  board: [-0.12, 0.25], door: [-0.12, -0.25], book: [-0.5, -0.3], bill: [-0.14, 0.3], sheet: [-0.3, 0.32], counter: [-0.22, 0.22], desk: [-0.26, 0.3],
 };
 /** At the end of a way the book lies straight, so the road runs into its open middle. */
 const BOOK_ON_ROAD: View = [-0.6, -0.06];

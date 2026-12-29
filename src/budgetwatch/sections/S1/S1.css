@@ -22,6 +22,13 @@
   letter-spacing: var(--bw-track-poster);
 }
 
+/* On a phone the letters are enough: their wireframe body would run into the next line. */
+@media (max-width: 599px) {
+  .bw-headline .bw-deep {
+    display: none;
+  }
+}
+
 /* The script draws the line, so that the same dashes can leave it. Without it the line stands alone. */
 @media (scripting: none) {
   .bw-s1-line {
@@ -83,10 +90,10 @@
 }
 
 .bw-lead-in [data-object='bill'] {
-  width: 130px;
-  height: 146px;
-  right: 30px;
-  top: 272px;
+  width: 104px;
+  height: 118px;
+  left: 92px;
+  top: 226px;
 }
 
 .bw-lead-in [data-object='book'] {
@@ -146,7 +153,6 @@
     width: 260px;
     height: 300px;
     left: 60%;
-    right: auto;
     top: 430px;
   }
 

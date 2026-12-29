@@ -1,5 +1,6 @@
 import { Key } from '../../components/Emphasis';
-import { Section, TextBlock } from '../../components/Section';
+import { Model } from '../../components/Model';
+import { Section } from '../../components/Section';
 
 /** Everyone the budget passes. The first four come back as gates over the road in S3b. */
 const STOPS = ['Proposal', 'House', 'Senate', 'Bicam', 'President'] as const;
@@ -31,13 +32,16 @@ export function S1b() {
         </ol>
       </figure>
 
-      <TextBlock className="bw-s1b-text">
-        <p>
-          Congress passed the 2027 bill in December 2026. On 29 December, the Roundtable for Inclusive Development, the People’s Budget
-          Coalition and BetterGov.ph wrote to the President about it.
-        </p>
-        <p>CivicTech Journal is a BetterGov.ph project, so <Key>one of the letter’s authors also runs this site</Key>.</p>
-      </TextBlock>
+      <div className="bw-wrap bw-s1b-text">
+        <Model id="desk" />
+        <div className="bw-text">
+          <p>
+            Congress passed the 2027 bill in December 2026. On 29 December, the Roundtable for Inclusive Development, the People’s Budget
+            Coalition and BetterGov.ph wrote to the President about it.
+          </p>
+          <p>CivicTech Journal is a BetterGov.ph project, so <Key>one of the letter’s authors also runs this site</Key>.</p>
+        </div>
+      </div>
     </Section>
   );
 }
