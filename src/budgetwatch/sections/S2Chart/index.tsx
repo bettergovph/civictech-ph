@@ -41,7 +41,7 @@ const GROUPS: readonly { label: string; programs: readonly Program[] }[] = [
     programs: [
       {
         name: 'PhilHealth subsidy',
-        explanation: 'Budget money for PhilHealth, mostly to pay premiums for people the government covers',
+        explanation: 'Budget money for PhilHealth, mostly to pay membership fees for people the government covers',
         amounts: [{ id: 'F-557' }, { id: 'F-289', chart: true }, { id: 'F-284' }],
       },
       {
@@ -119,8 +119,8 @@ export function S2Chart() {
           }
         />
         <h3 className="bw-finding">
-          AICS and Medical Assistance are above the President’s proposal. Compared with 2026, AICS is about the same and the other three
-          programs are lower.
+          Crisis aid (AICS) and hospital bill aid (Medical Assistance) are above the President’s proposal. Compared with 2026, crisis aid is
+          about the same and the other three programs are lower.
         </h3>
       </TextBlock>
 
@@ -137,12 +137,12 @@ export function S2Chart() {
       <TextBlock className="bw-s2c-after">
         <p>In the bill, the PhilHealth subsidy is slightly above the proposal, and 4Ps is equal to it.</p>
         <p className="bw-note">
-          In 2026 the PhilHealth amount included a line funded under the Sin Tax Law. The subsidy is only part of PhilHealth’s money. Medical
-          Assistance was called MAIFIP in 2026.
+          In 2026 the PhilHealth amount had a second item, which the 2027 bill does not list separately. The subsidy is only part of
+          PhilHealth’s money.
         </p>
         <p className="bw-note">
-          Source: People’s Budget Coalition, budget assessment, 29 December 2026 (line-item table and section 4.9); BetterGov.ph, 2026 budget
-          data; the letter, pages 11, 24, 26 and 27. Full reference in the notes.
+          Source: People’s Budget Coalition, budget assessment, 29 December 2026 (table of budget items and section 4.9); BetterGov.ph, 2026
+          budget data; the letter, pages 11, 24, 26 and 27. Full reference in the notes.
         </p>
         <ProgramTable />
       </TextBlock>

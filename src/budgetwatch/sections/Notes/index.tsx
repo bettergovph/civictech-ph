@@ -27,8 +27,9 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
 
         <Pair lead={<h3 className="bw-notes-title">Full reference for the four-program chart</h3>}>
           <p>
-            People’s Budget Coalition, assessment of the 2027 enrolled bill, 29 December 2026, line-item table and section 4.9. BetterGov.ph,
-            2026 budget data. The letter, pages 11, 24, 26 and 27. For Medical Assistance, also the enrolled bill,{' '}
+            People’s Budget Coalition, assessment of the 2027 enrolled bill, 29 December 2026, table of budget items and section 4.9.
+            BetterGov.ph, 2026 budget data, where Medical Assistance is listed under its earlier name, Medical Assistance to Indigent and
+            Financially-Incapacitated Patients (MAIFIP). The letter, pages 11, 24, 26 and 27. For Medical Assistance, also the enrolled bill,{' '}
             <span className="bw-notes-whole">Volume I-A</span>, PDF page 1119. “Enrolled bill” is the official name for the
             final text both chambers approved.
           </p>
