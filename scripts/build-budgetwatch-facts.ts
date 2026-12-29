@@ -1,0 +1,162 @@
+/**
+ * Writes src/budgetwatch/facts.generated.ts: the figures /budgetwatch may print, and nothing else.
+ *
+ * It reads two editorial files that stay out of the repository: facts.json (every figure, with its
+ * source and check status) and content.md, whose "Figures used" table lists the approved figures and
+ * their exact text. Run it by hand when either changes, and commit the result:
+ *
+ *   npm run budgetwatch:facts              write the module
+ *   npm run budgetwatch:facts -- --check   fail if the committed module is out of date
+ */
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+/** Figures in conflict with another source, approved only beside the figure that qualifies them. */
+const APPROVED_CONFLICTS: Record<string, string> = { 'F-006': 'F-536', 'F-007': 'F-536' };
+
+const STAGES: Record<string, string> = { Bicam: 'bill', NEP: 'proposal', GAA: 'gaa' };
+
+interface SourceFact {
+  id: string;
+  value: number | null;
+  unit: string | null;
+  display: string;
+  fiscal_year: number;
+  budget_stage: string;
+  status: string;
+  note: string;
+}
+
+interface Row {
+  id: string;
+  chart: boolean;
+  text: string;
+  stage: string;
+  status: string;
+}
+
+export interface TrimmedFact {
+  value: number | null;
+  unit: string | null;
+  fiscalYear: number;
+  stage: string;
+  text?: string;
+  chart?: string;
+  shownWith?: string;
+}
+
+/** Rows of the "Figures used" table in content.md. */
+export function readFigureTable(markdown: string): Row[] {
+  const section = markdown.split(/^## /m).find((part) => part.startsWith('Figures used'));
+  if (!section) throw new Error('content.md has no "Figures used" section');
+  return section
+    .split('\n')
+    .filter((line) => /^\|\s*F-\d+/.test(line))
+    .map((line) => {
+      const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((cell) => cell.trim());
+      const [id, token, text, stage, status] = cells;
+      const match = token.match(/^`\{\{(F-\d+)(\\\|chart)?\}\}`$/);
+      if (!match || match[1] !== id) throw new Error(`${id}: token ${token} does not match its row`);
+      return { id, chart: Boolean(match[2]), text, stage, status };
+    });
+}
+
+/** Does the text say the same amount as the traced value, at the precision it is printed? */
+export function textMatchesValue(text: string, value: number | null): boolean {
+  if (value === null) return !/\d/.test(text);
+  const match = text.match(/([\d,]+)(?:\.(\d+))?(?:\s+(thousand|million|billion|trillion))?/);
+  if (!match) return false;
+  const decimals = match[2]?.length ?? 0;
+  const scale = { thousand: 1e3, million: 1e6, billion: 1e9, trillion: 1e12 }[match[3] ?? ''] ?? 1;
+  const printed = `${match[1].replace(/,/g, '')}${match[2] ? `.${match[2]}` : ''}`;
+  return (value / scale).toFixed(decimals) === printed;
+}
+
+export function trimFacts(facts: SourceFact[], rows: Row[]): Record<string, TrimmedFact> {
+  const byId = new Map(facts.map((fact) => [fact.id, fact]));
+  if (byId.size !== facts.length) throw new Error('facts.json has duplicate IDs');
+  if (rows.length === 0) throw new Error('content.md lists no figures');
+
+  const out: Record<string, TrimmedFact> = {};
+  const problems: string[] = [];
+  for (const row of rows) {
+    const fact = byId.get(row.id);
+    if (!fact) { problems.push(`${row.id}: not in facts.json`); continue; }
+    if (out[row.id]) problems.push(`${row.id}: listed twice`);
+
+    const shownWith = APPROVED_CONFLICTS[row.id];
+    if (fact.status !== (shownWith ? 'conflict' : 'verified')) {
+      problems.push(`${row.id}: status is "${fact.status}", so it may not be shown`);
+    }
+    if (row.status !== fact.status) problems.push(`${row.id}: the table says "${row.status}", facts.json says "${fact.status}"`);
+    if (shownWith && !rows.some((other) => other.id === shownWith)) problems.push(`${row.id}: needs ${shownWith} on the page`);
+
+    const stage = STAGES[fact.budget_stage];
+    if (!stage || !row.stage.includes(`(${fact.budget_stage === 'Bicam' ? 'bicam' : fact.budget_stage})`) || !row.stage.startsWith(String(fact.fiscal_year))) {
+      problems.push(`${row.id}: the table says "${row.stage}", facts.json says ${fact.fiscal_year} ${fact.budget_stage}`);
+    }
+
+    if (row.chart) {
+      const approved = fact.note.match(/Rounded form a chart may use: (₱[\d.,]+ (?:million|billion|trillion))/)?.[1];
+      if (approved !== row.text) problems.push(`${row.id}: chart form "${row.text}" is not the approved "${approved}"`);
+    } else if (fact.display !== row.text) {
+      problems.push(`${row.id}: the table says "${row.text}", facts.json says "${fact.display}"`);
+    }
+    if (!textMatchesValue(row.text, fact.value)) problems.push(`${row.id}: "${row.text}" does not match the value ${fact.value}`);
+
+    out[row.id] = {
+      value: fact.value,
+      unit: fact.unit,
+      fiscalYear: fact.fiscal_year,
+      stage,
+      ...(row.chart ? { chart: row.text } : { text: row.text }),
+      ...(shownWith ? { shownWith } : {}),
+    };
+  }
+  if (problems.length) throw new Error(`Figures not written:\n  ${problems.join('\n  ')}`);
+  return out;
+}
+
+export function renderModule(facts: Record<string, TrimmedFact>, sourceHash: string): string {
+  const lines = Object.entries(facts).map(([id, fact]) => `  '${id}': ${JSON.stringify(fact)},`);
+  return `// Generated by scripts/build-budgetwatch-facts.ts. Do not edit: run \`npm run budgetwatch:facts\`.
+
+/** SHA-256 of the facts.json these figures came from. */
+export const FACTS_SOURCE_SHA256 = '${sourceHash}';
+
+export const FACTS = {
+${lines.join('\n')}
+} as const;
+`;
+}
+
+function main() {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const factsPath = path.join(root, '.budgetwatch', 'facts.json');
+  const outPath = path.join(root, 'src', 'budgetwatch', 'facts.generated.ts');
+  if (!fs.existsSync(factsPath)) throw new Error('.budgetwatch/facts.json is missing. It is not in the repository; ask the page editors for it.');
+
+  const source = fs.readFileSync(factsPath);
+  const rows = readFigureTable(fs.readFileSync(path.join(root, '.budgetwatch', 'content.md'), 'utf8'));
+  const facts = trimFacts(JSON.parse(source.toString('utf8')), rows);
+  const module = renderModule(facts, createHash('sha256').update(source).digest('hex'));
+
+  if (process.argv.includes('--check')) {
+    if (!fs.existsSync(outPath) || fs.readFileSync(outPath, 'utf8') !== module) {
+      throw new Error('facts.generated.ts is out of date. Run `npm run budgetwatch:facts`.');
+    }
+    console.log(`facts.generated.ts is up to date (${rows.length} figures)`);
+    return;
+  }
+  fs.writeFileSync(outPath, module);
+  console.log(`Wrote ${rows.length} figures -> src/budgetwatch/facts.generated.ts`);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try { main(); } catch (error) {
+    console.error(error instanceof Error ? error.message : error);
+    process.exit(1);
+  }
+}
