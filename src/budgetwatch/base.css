@@ -60,13 +60,9 @@
   padding: var(--bw-section-space) var(--bw-gutter);
 }
 
-.bw-text > :is(p, ul) {
+.bw-text :is(p, ul) {
   max-width: var(--bw-column);
   text-wrap: pretty;
-}
-
-.bw-text > :is(p, ul) + :is(p, ul) {
-  margin-top: var(--bw-paragraph);
 }
 
 .bw-text ul {
@@ -84,10 +80,6 @@
   text-wrap: balance;
 }
 
-.bw-heading + * {
-  margin-top: var(--bw-after-heading);
-}
-
 .bw-finding {
   max-width: var(--bw-heading-width);
   font: var(--bw-text-finding);
@@ -95,13 +87,46 @@
   text-wrap: pretty;
 }
 
-.bw-finding + p {
+.bw-text .bw-note {
+  font: var(--bw-text-note);
+  color: var(--bw-ink-quiet);
+}
+
+/* The pair. One column, in reading order, until there is room for two halves: the large thing on
+   the left, the reading text on the right, level at their first line. */
+:where(.bw-main) :where(.bw-pair-lead, .bw-pair-rest) > :where(* + *),
+:where(.bw-main) :where(.bw-pair-lead + .bw-pair-rest) {
+  margin-top: var(--bw-paragraph);
+}
+
+.bw-pair-headed > .bw-pair-lead + .bw-pair-rest {
   margin-top: var(--bw-after-heading);
 }
 
-.bw-text > .bw-note {
-  font: var(--bw-text-note);
-  color: var(--bw-ink-quiet);
+@media (min-width: 1100px) and (min-width: 68.75em) {
+  .bw-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: var(--bw-pair-gap);
+    align-items: first baseline;
+  }
+
+  .bw-pair + .bw-pair {
+    margin-top: var(--bw-pair-row);
+  }
+
+  .bw-pair > .bw-pair-lead + .bw-pair-rest,
+  .bw-main .bw-pair-rest > :first-child {
+    margin-top: 0;
+  }
+
+  .bw-pair-lead > p:not([class]) {
+    font: var(--bw-text-lead);
+  }
+
+  .bw-section-top .bw-pair-rest > p:not([class]) {
+    font: var(--bw-text-intro);
+  }
 }
 
 @media (min-width: 769px) {

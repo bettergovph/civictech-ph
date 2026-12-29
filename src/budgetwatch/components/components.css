@@ -73,8 +73,20 @@
   font: var(--bw-text-say);
 }
 
-.bw-band-words + .bw-band-say {
+.bw-band-pair > .bw-pair-lead + .bw-pair-rest {
   margin-top: 1.5rem;
+}
+
+/* Wide: the sentence stands level with the last line of the words. */
+@media (min-width: 1100px) and (min-width: 68.75em) {
+  .bw-band-pair {
+    align-items: end;
+    align-items: last baseline;
+  }
+
+  .bw-band-pair > .bw-pair-lead + .bw-pair-rest {
+    margin-top: 0;
+  }
 }
 
 .bw-happened {
@@ -401,7 +413,7 @@
 
 /* Wide: the paper hangs between two much larger objects, and the branches leave from its sides.
    Everything is placed from the top or bottom of a stage as high as the window. */
-@media (min-width: 1100px) {
+@media (min-width: 1100px) and (min-width: 68.75em) {
   .bw-fork {
     --bw-fork-x: calc(34 * var(--bw-u));
     --bw-h: calc(var(--bw-fork-height) / 100);
@@ -506,7 +518,7 @@
   }
 
   .bw-fork-label-end {
-    bottom: calc(var(--bw-end) + 5 * var(--bw-h));
+    bottom: calc(var(--bw-end) + 4 * var(--bw-h));
     left: 50%;
     max-width: none;
     transform: translateX(-50%);
@@ -515,7 +527,7 @@
   .bw-fork-label-left,
   .bw-fork-label-right {
     top: calc(9 * var(--bw-h) + 80 * var(--bw-u) + 14px);
-    max-width: 18em;
+    max-width: min(18em, calc(50% - var(--bw-fork-x) - 40px));
   }
 
   .bw-fork-label-left {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { StatusCopy } from '../statusCopy';
 import { Lane } from './Line';
+import { Pair } from './Section';
 
 interface AskBandProps {
   /** The type of request, in the largest words of the section. */
@@ -17,9 +18,17 @@ export function AskBand({ words, children, ask, result }: AskBandProps) {
     <>
       <div className="bw-band">
         <Lane />
-        <p className="bw-band-label">{ask.label}</p>
-        <h3 className="bw-band-words">{words}</h3>
-        <p className="bw-band-say">{children}</p>
+        <Pair
+          className="bw-band-pair"
+          lead={
+            <>
+              <p className="bw-band-label">{ask.label}</p>
+              <h3 className="bw-band-words">{words}</h3>
+            </>
+          }
+        >
+          <p className="bw-band-say">{children}</p>
+        </Pair>
       </div>
       {ask.happened && (
         <div className="bw-happened">

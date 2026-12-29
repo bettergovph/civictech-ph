@@ -63,7 +63,7 @@
   --bw-band-edge: 0px;
 
   /* Type: weight size / line height family. Tracking is separate because `font` cannot hold it. */
-  --bw-poster-size: min(23.2vw, 12.4vh);
+  --bw-poster-size: min(22.6vw, 12.4vh);
   --bw-text-poster: 800 var(--bw-poster-size) / 0.84 var(--font-sans);
   --bw-text-headline: 700 1.625rem / 1.12 var(--font-sans);
   --bw-text-section: 800 min(2.75rem, 13vw) / 1 var(--font-sans);
@@ -77,18 +77,23 @@
   --bw-text-body-strong: 700 1.0625rem / 1.3 var(--font-sans);
   --bw-text-label: 400 1rem / 1.25 var(--font-sans);
   --bw-text-label-strong: 700 1.0625rem / 1.18 var(--font-sans);
-  --bw-text-column-head: 500 0.9375rem / 1.3 var(--font-sans);
+  --bw-text-column-head: 800 min(1.25rem, 5.3vw) / 1.1 var(--font-sans);
+  --bw-text-column-empty: 500 min(1rem, 4.3vw) / 1.2 var(--font-sans);
+  --bw-text-group: var(--bw-text-request);
+  --bw-text-intro: var(--bw-text-body);
+  --bw-text-lead: var(--bw-text-body);
   --bw-text-note: 400 0.9375rem / 1.45 var(--font-sans);
   --bw-text-link: 500 1rem / 1.5 var(--font-sans);
   --bw-text-code: 400 0.88em / 1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   --bw-weight-strong: 700;
-  --bw-track-poster: -0.05em;
+  --bw-track-poster: -0.03em;
   --bw-track-headline: var(--tracking-display);
-  --bw-track-section: -0.04em;
-  --bw-track-request: -0.045em;
-  --bw-track-finding: -0.02em;
-  --bw-track-name: -0.03em;
-  --bw-track-row: -0.02em;
+  --bw-track-section: -0.02em;
+  --bw-track-request: -0.02em;
+  --bw-track-finding: -0.01em;
+  --bw-track-name: -0.015em;
+  --bw-track-row: -0.01em;
+  --bw-track-column-head: -0.02em;
 
   /* Space */
   --bw-gutter: 20px;
@@ -134,7 +139,7 @@
 
 @supports (height: 1svh) {
   :root {
-    --bw-poster-size: min(23.2vw, 12.4svh);
+    --bw-poster-size: min(22.6vw, 12.4svh);
     --bw-u: calc(clamp(118px, 21svh, 240px) / 80);
     --bw-ending: max(32svh, 160px);
   }
@@ -154,7 +159,10 @@
     --bw-text-body-strong: 700 1.125rem / 1.3 var(--font-sans);
     --bw-text-label: 400 1.125rem / 1.3 var(--font-sans);
     --bw-text-label-strong: 700 1.375rem / 1.18 var(--font-sans);
-    --bw-text-column-head: 500 1.125rem / 1.3 var(--font-sans);
+    --bw-column-head-size: min(4.5rem, 5vw, 8vh);
+    --bw-text-column-head: 800 var(--bw-column-head-size) / 1.1 var(--font-sans);
+    --bw-text-column-empty: 400 min(1.5rem, 2.4vw) / 1.2 var(--font-sans);
+    --bw-track-headline: -0.015em;
     --bw-gutter: 24px;
     --bw-section-space: 6rem;
     --bw-band-space-top: 6rem;
@@ -166,20 +174,43 @@
     --bw-bar-v3: 24px;
     --bw-header: 60px;
   }
+
+  @supports (height: 1svh) {
+    :root {
+      --bw-column-head-size: min(4.5rem, 5vw, 8svh);
+    }
+  }
 }
 
-@media (min-width: 1100px) {
+/* A phone with very large text: the stage names in P3 are turned to read upwards. */
+@media (max-width: 17em) {
   :root {
-    --bw-poster-size: min(16.4vw, 26vh);
-    --bw-text-headline: 700 2.5rem / 1.12 var(--font-sans);
-    --bw-text-section: 800 5.5rem / 0.98 var(--font-sans);
-    --bw-text-request: 800 9rem / 0.92 var(--font-sans);
+    --bw-text-column-head: 800 1.25rem / 1.1 var(--font-sans);
+    --bw-text-column-empty: 500 1rem / 1.2 var(--font-sans);
+  }
+}
+
+@media (min-width: 1100px) and (min-width: 68.75em) {
+  :root {
+    --bw-poster-size: min(15.6vw, 225px, 26vh);
+    --bw-text-headline: 700 min(3rem, 3.4vw) / 1.12 var(--font-sans);
+    --bw-text-section: 800 min(4.5rem, 5.1vw) / 1 var(--font-sans);
+    --bw-text-request: 800 min(9rem, 9.6vw) / 0.92 var(--font-sans);
+    --bw-text-group: 800 min(7rem, 7.6vw) / 0.95 var(--font-sans);
+    --bw-text-intro: 400 1.5rem / 1.45 var(--font-sans);
+    --bw-text-lead: 400 1.75rem / 1.35 var(--font-sans);
+    --bw-text-body: 400 1.25rem / 1.5 var(--font-sans);
+    --bw-text-body-tight: 400 1.25rem / 1.3 var(--font-sans);
+    --bw-text-body-strong: 700 1.25rem / 1.3 var(--font-sans);
     --bw-text-finding: 700 2.5rem / 1.1 var(--font-sans);
     --bw-text-name: 800 3rem / 1.05 var(--font-sans);
-    --bw-text-label: 400 1.25rem / 1.35 var(--font-sans);
-    --bw-text-label-strong: 700 1.75rem / 1.12 var(--font-sans);
+    /* The fork's labels also shrink on a short window, so they stay clear of each other. */
+    --bw-text-label: 400 clamp(1rem, 2.7vh, 1.25rem) / 1.35 var(--font-sans);
+    --bw-text-label-strong: 700 clamp(1.125rem, 3.6vh, 1.75rem) / 1.12 var(--font-sans);
     --bw-gutter: max(24px, calc((100vw - var(--bw-page)) / 2));
-    --bw-section-space: 8rem;
+    --bw-section-space: 7rem;
+    --bw-pair-gap: 64px;
+    --bw-pair-row: 3rem;
     --bw-band-space-top: 8rem;
     --bw-band-space-bottom: 8rem;
     --bw-after-heading: 2rem;
@@ -192,8 +223,10 @@
 
   @supports (height: 1svh) {
     :root {
-      --bw-poster-size: min(16.4vw, 26svh);
+      --bw-poster-size: min(15.6vw, 225px, 26svh);
       --bw-fork-height: max(100svh, 37.5rem);
+      --bw-text-label: 400 clamp(1rem, 2.7svh, 1.25rem) / 1.35 var(--font-sans);
+      --bw-text-label-strong: 700 clamp(1.125rem, 3.6svh, 1.75rem) / 1.12 var(--font-sans);
     }
   }
 }
