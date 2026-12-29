@@ -1,3 +1,4 @@
+import { Scene, type SceneTiming } from '../scenes/Scene';
 import { Lane } from './Line';
 
 const ART = '/budgetwatch/art';
@@ -14,6 +15,10 @@ interface ForkProps {
   left: ForkStop;
   right: ForkStop;
   end: ForkStop & { art: 'payment-counter' | 'budget-book' };
+  /** Pins the fork, as high as the window, while the reader scrolls through its steps. */
+  scene?: SceneTiming;
+  /** A class for the section's own step rules, on the figure. */
+  className?: string;
 }
 
 /** One piece of the line, stretched to its box while the stroke keeps its weight. */
@@ -40,11 +45,13 @@ function Label({ name, label, small }: ForkStop & { name: string }) {
  * One path that splits in two and meets again, finished, in normal flow. The board is always left
  * and the door always right, at the same size and weight. Both forks share this geometry. The split
  * comes from the foot of the paper on phones and from its sides on wide screens.
+ *
+ * To draw a piece of the line in a step, uncover it: clip-path: inset(-9px -9px 100% -9px) to
+ * inset(-9px). Every piece runs downwards, so a cut that moves down follows it.
  */
-export function Fork({ description, start, left, right, end }: ForkProps) {
-  return (
-    <figure className="bw-fork">
-      <figcaption className="sr-only">{description}</figcaption>
+export function Fork({ description, start, left, right, end, scene, className }: ForkProps) {
+  const picture = (
+    <>
       <div className="bw-fork-stage">
         <Lane className="bw-fork-lane" />
         <i className="bw-fork-in" aria-hidden="true" />
@@ -68,6 +75,12 @@ export function Fork({ description, start, left, right, end }: ForkProps) {
         <Label name="end" {...end} />
       </div>
       <i className="bw-fork-foot" aria-hidden="true" />
+    </>
+  );
+  return (
+    <figure className={className ? `bw-fork ${className}` : 'bw-fork'}>
+      <figcaption className="sr-only">{description}</figcaption>
+      {scene ? <Scene {...scene} className="bw-fork-pinned">{picture}</Scene> : picture}
     </figure>
   );
 }

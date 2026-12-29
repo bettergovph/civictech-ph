@@ -26,7 +26,17 @@ The page's only script is `scenes/steps.ts`, which tells pinned scenes which ste
 The HTML and CSS of a scene are its **finished** picture. That is what readers get with reduced motion, no
 JavaScript, large text, a small window or on paper. The condition in `scenes/scenes.css` decides whether a
 scene is pinned, before the first paint. Rules that hide a later step go inside a copy of that condition,
-and a test compares the copies. See `scenes/Scene.tsx` and `sections/S3/S3.css`.
+and a test compares the copies. See `scenes/Scene.tsx` and `sections/S3/S3.css`. `Fork` takes a `scene` prop
+to be pinned in the same way.
+
+For something that moves once when it comes into view, put `data-arrive=""` on its block. The script
+turns that into `waiting` while the block is ahead of the reader, then `arrived`. Style only those two
+values, inside `@media screen`. With reduced motion the script leaves the block alone:
+
+```css
+[data-arrive='waiting'] .bw-bar { transform: scaleX(0); }
+[data-arrive='arrived'] .bw-bar { transition: transform var(--bw-bar-full-v1) var(--bw-ease-bar); }
+```
 
 `npm run build` stops if the letter's PDF, or another file the page links to, is missing from
 `public/budgetwatch/`, or if a drawing is still a placeholder.

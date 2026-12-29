@@ -101,8 +101,8 @@ export async function buildBudgetwatch(distDir, appHtml) {
   return pages.map(({ html, shareImage, ...page }) => ({
     ...page,
     file: `${page.path.slice(1)}.html`,
-    // A page with no scene gets no script.
-    html: swap(shell, /<div id="root"><\/div>/, html.includes(' data-scene=') ? `${html}\n    <script type="module" src="${script}"></script>` : html),
+    // A page with nothing to step through or arrive gets no script.
+    html: swap(shell, /<div id="root"><\/div>/, / data-(?:scene|arrive)=/.test(html) ? `${html}\n    <script type="module" src="${script}"></script>` : html),
     schema: 'WebPage',
     // Until the share image exists, the page uses the site's own card and its description.
     ...(fs.existsSync(path.join(distDir, shareImage.url)) ? { image: shareImage.url, imageAlt: shareImage.alt } : {}),

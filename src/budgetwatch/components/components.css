@@ -389,6 +389,16 @@
   }
 }
 
+/* Pinned, the labels' row takes the height that is left. The condition is the one in scenes.css. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20em) and (min-height: 35em) {
+  .bw-scene:not([data-flow]) > .bw-fork-pinned > .bw-fork-stage {
+    height: 100%;
+    grid-template-rows:
+      calc(80 * var(--bw-u)) minmax(calc(38 * var(--bw-u)), auto) calc(80 * var(--bw-u)) minmax(max-content, 1fr)
+      minmax(calc(38 * var(--bw-u)), auto) calc(50 * var(--bw-u));
+  }
+}
+
 /* Wide: the paper hangs between two much larger objects, and the branches leave from its sides.
    Everything is placed from the top or bottom of a stage as high as the window. */
 @media (min-width: 1100px) {
@@ -399,7 +409,8 @@
     --bw-end-under: calc(8 * 100vw / 320);
   }
 
-  .bw-fork-stage {
+  .bw-fork-stage,
+  .bw-scene:not([data-flow]) > .bw-fork-pinned > .bw-fork-stage {
     display: block;
     height: var(--bw-fork-height);
     overflow: hidden;

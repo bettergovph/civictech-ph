@@ -6,7 +6,7 @@ import { runScenes } from '../src/budgetwatch/scenes/steps';
 const read = (file: string) => fs.readFileSync(`src/budgetwatch/${file}`, 'utf8');
 
 /** A window with one scene of three steps. `scroll` is how far the page has moved since the stage stuck. */
-function fakeWindow({ scroll = -2000, sticky = true, contentHeight = 800 } = {}) {
+function fakeWindow({ scroll = -2000, sticky = true, contentHeight = 800, motion = true, blocks = [] as unknown[] } = {}) {
   const state = { scroll, sticky, contentHeight, scrolledIntoView: 0 };
   const box = (top: number) => ({ getBoundingClientRect: () => ({ top: top - state.scroll }) });
   const markers = [0, 200, 400].map((top) => box(top));
@@ -24,15 +24,18 @@ function fakeWindow({ scroll = -2000, sticky = true, contentHeight = 800 } = {})
     querySelectorAll: () => markers,
   };
   let report = (_: unknown[]) => {};
+  const observers: Array<(entries: unknown[]) => void> = [];
   let onResize = () => {};
   let frames: Array<() => void> = [];
   const root = { clientWidth: 375, clientHeight: 800 };
   const win = {
-    document: { documentElement: root, querySelectorAll: () => [element], fonts: { ready: Promise.resolve() } },
+    document: { documentElement: root, querySelectorAll: (selector: string) => (selector === '[data-scene]' ? [element] : blocks), fonts: { ready: Promise.resolve() } },
     IntersectionObserver: class {
-      constructor(callback: (entries: unknown[]) => void) { report = callback; }
+      constructor(callback: (entries: unknown[]) => void) { observers.push(callback); report = callback; }
       observe() {}
+      unobserve() {}
     },
+    matchMedia: () => ({ matches: motion }),
     getComputedStyle: () => ({ position: state.sticky ? 'sticky' : 'static' }),
     requestAnimationFrame: (callback: () => void) => { frames.push(callback); },
     addEventListener: (type: string, listener: () => void) => { if (type === 'resize') onResize = listener; },
@@ -41,6 +44,7 @@ function fakeWindow({ scroll = -2000, sticky = true, contentHeight = 800 } = {})
   return {
     win: win as unknown as Window & typeof globalThis,
     stage, element, state, root,
+    arrivals: (entries: unknown[]) => observers[0](entries),
     settle() { for (let i = 0; i < 2; i++) { const run = frames; frames = []; run.forEach((callback) => callback()); } },
     /** Scrolls, and reports only the markers that crossed, as a browser does. */
     scrollTo(next: number) {
@@ -106,6 +110,22 @@ test('turning the phone inside a scene keeps the picture in view, and only then'
   assert.equal(page.state.scrolledIntoView, 1, 'a scene already left does not pull the reader back');
 });
 
+test('a block arrives once, when all of it is in view or it has been jumped past', () => {
+  const block = (top: number, height = 300) => ({ dataset: { arrive: '' } as Record<string, string>, getBoundingClientRect: () => ({ top, height }) });
+  const [ahead, seen, tooTall] = [block(2000), block(100), block(2000, 900)];
+  const page = fakeWindow({ blocks: [ahead, seen, tooTall] });
+  runScenes(page.win);
+  assert.deepEqual([ahead, seen, tooTall].map((b) => b.dataset.arrive), ['waiting', '', '']);
+  page.arrivals([{ target: ahead, intersectionRatio: 0.4 }]);
+  assert.equal(ahead.dataset.arrive, 'waiting');
+  page.arrivals([{ target: ahead, intersectionRatio: 1 }]);
+  assert.equal(ahead.dataset.arrive, 'arrived');
+
+  const still = block(2000);
+  runScenes(fakeWindow({ motion: false, blocks: [still] }).win);
+  assert.equal(still.dataset.arrive, '', 'reduced motion shows the finished block');
+});
+
 test('without IntersectionObserver nothing is touched, so the finished page stays', () => {
   const page = fakeWindow();
   delete (page.win as { IntersectionObserver?: unknown }).IntersectionObserver;
@@ -127,6 +147,11 @@ test('every stylesheet that hides a later step does so only inside the pinning c
       outside = outside.slice(0, start) + outside.slice(end);
     }
     assert.doesNotMatch(outside, /data-(?:step|reached|move)/, file);
+    // The same for blocks that arrive once: only on screen, never on paper. The script checks for reduced motion.
+    for (const { index } of css.matchAll(/data-arrive/g)) {
+      const media = css.slice(0, index).match(/@media[^{]*(?=\{(?:[^{}]|\{[^{}]*\})*$)/g)?.at(-1) ?? '';
+      assert.match(media, /^@media screen\b/, `${file}: data-arrive`);
+    }
   }
 });
 

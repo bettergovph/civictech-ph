@@ -10,6 +10,9 @@
  *   data-move      how it got there: "forward" one step, "back" one step, or "none" for a jump
  *
  * and `data-flow` on a scene that turns out not to fit, which CSS then shows finished and unpinned.
+ *
+ * It also lets a block arrive once: `data-arrive` becomes "waiting" while the block is ahead of the
+ * reader, and "arrived" when all of it is in view.
  */
 interface Scene {
   element: HTMLElement;
@@ -31,8 +34,33 @@ function show({ stage, passed }: Scene, animate: boolean) {
   stage.dataset.reached = Array.from({ length: step }, (_, i) => i + 1).join(' ');
 }
 
+function runArrivals(win: Window & typeof globalThis) {
+  const root = win.document.documentElement;
+  const waiting = new Set<HTMLElement>();
+  const arrive = (block: HTMLElement) => {
+    if (waiting.delete(block)) block.dataset.arrive = 'arrived';
+    observer.unobserve(block);
+  };
+  // Everything above the window's bottom edge counts, so a block that is jumped past has arrived too.
+  const observer = new win.IntersectionObserver((entries) => {
+    for (const { intersectionRatio, target } of entries) if (intersectionRatio >= 0.99) arrive(target as HTMLElement);
+  }, { rootMargin: '1000000px 0px 0px 0px', threshold: 0.99 });
+  const tooTall = (block: HTMLElement) => block.getBoundingClientRect().height > root.clientHeight;
+
+  if (!win.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+  for (const block of win.document.querySelectorAll<HTMLElement>('[data-arrive]')) {
+    // A block the reader can already see, or could never see whole, stays finished.
+    if (block.getBoundingClientRect().top < root.clientHeight || tooTall(block)) continue;
+    waiting.add(block);
+    block.dataset.arrive = 'waiting';
+    observer.observe(block);
+  }
+  win.addEventListener('resize', () => waiting.forEach((block) => { if (tooTall(block)) arrive(block); }));
+}
+
 export function runScenes(win: Window & typeof globalThis): void {
   if (!('IntersectionObserver' in win)) return;
+  runArrivals(win);
   const root = win.document.documentElement;
   const scenes: Scene[] = [...win.document.querySelectorAll<HTMLElement>('[data-scene]')].flatMap((element) => {
     const stage = element.querySelector<HTMLElement>('[data-stage]');

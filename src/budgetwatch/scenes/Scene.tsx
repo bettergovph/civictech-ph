@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
 
-interface SceneProps {
+export interface SceneTiming {
   /** Height of the whole scene while pinned, in hundredths of the window's height. */
   height: number;
   /** Where each step starts: the distance scrolled since the stage stuck, in the same unit. */
   at: readonly number[];
+}
+
+interface SceneProps extends SceneTiming {
   className?: string;
   children: ReactNode;
 }
