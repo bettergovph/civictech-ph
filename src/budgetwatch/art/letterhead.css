@@ -1,0 +1,23 @@
+/*
+ * The three authors of the letter, printed at the head of the paper. One order, one optical size:
+ * each logo covers about the same area, so a wide one is lower and a tall one higher.
+ *   --logo  the side of that area
+ */
+.letterhead { --logo: 3.75rem; display: flex; align-items: center; gap: calc(var(--logo) * 0.72); margin: 0; padding: 0; list-style: none; }
+.letterhead img { display: block; height: calc(var(--logo) * var(--tall)); width: auto; opacity: 0.7; }
+.letterhead .is-roundtable { --tall: 1.06; }
+.letterhead .is-coalition { --tall: 0.76; }
+.letterhead .is-bettergov { --tall: 1.13; }
+/* On a request, in the top flap. */
+.letter-flap > .letterhead { position: absolute; left: clamp(1.4rem, 6vw, 5.5rem); top: 1.75rem; }
+/* On the full list, with the names as page text. Its flap is taller, and one name takes three lines on a phone. */
+.letter-flap.is-list { height: 15.5rem; }
+.letter-flap > .letterhead.is-large { --logo: 6.5rem; right: clamp(1.4rem, 6vw, 5.5rem); display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem 2rem; }
+.letterhead.is-large li { display: grid; grid-template-rows: calc(var(--logo) * 1.13) auto; align-items: center; align-self: start; gap: 0.9rem; font: var(--bw-text-author); color: var(--bw-ink-strong); }
+@media (max-width: 47.99rem) {
+  .letterhead { --logo: 2.7rem; gap: 1.5rem; }
+  .letter-flap > .letterhead { top: 1.4rem; }
+  .letter-flap.is-list { height: 12rem; }
+  /* The long sheet leans, which brings its head closer to the window's edge. */
+  .letter-flap > .letterhead.is-large { --logo: 4rem; left: 2rem; right: 1rem; gap: 0.5rem; }
+}

@@ -163,6 +163,17 @@ test('every state says when it was checked, and reports results once, only when 
   }
 });
 
+test('every letter shows its three authors, and says them once', () => {
+  const page = html(h(Sections, { status: SAMPLE_STATUSES.before }));
+  const heads = [...page.matchAll(/<ul class="letterhead[^"]*"[^>]*>(.*?)<\/ul>/g)];
+  assert.equal(heads.length, 4);
+  for (const [, row] of heads) assert.deepEqual([...row.matchAll(/logos\/([\w-]+)\.svg/g)].map((match) => match[1]), ['roundtable', 'peoples-budget', 'bettergov']);
+  // The three small rows are pictures only. One sentence says them, and the full list has them as text.
+  assert.equal(page.match(/<ul class="letterhead" aria-hidden="true">/g)?.length, 3);
+  assert.equal(page.match(/Letter from the Roundtable for Inclusive Development, the People’s Budget Coalition and BetterGov\.ph/g)?.length, 1);
+  assert.match(heads[3][1], /<span>Roundtable for Inclusive Development<\/span>.*<span>People’s Budget Coalition<\/span>.*<span>BetterGov\.ph<\/span>/);
+});
+
 test('section code has no typed figures and no raw colours or fonts', () => {
   const { figures, styles, files } = scanSource();
   assert.ok(files > 10);

@@ -243,8 +243,7 @@
 
 .bw-side-tag {
   margin-top: 6px;
-  font: var(--bw-text-note);
-  line-height: var(--bw-leading-tight);
+  font: var(--bw-text-tag);
   color: var(--bw-concern);
 }
 

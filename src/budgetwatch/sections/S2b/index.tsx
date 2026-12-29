@@ -37,7 +37,7 @@ export function S2b({ copy }: SectionProps) {
     >
       <Programs />
 
-      <Letter words="A rule, not a veto." ask={copy.ask} result="aid">
+      <Letter first words="A rule, not a veto." ask={copy.ask} result="aid">
         Release this aid under <strong>published rules</strong>, not on a lawmaker’s referral or guarantee letter.
       </Letter>
     </Section>

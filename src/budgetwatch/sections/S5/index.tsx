@@ -24,7 +24,7 @@ export function S5({ copy }: SectionProps) {
   return (
     <Section id="requests" field="black" heading={copy.requestsHeading} beside="book">
       <div className="bw-s5-letter">
-        <Paper>
+        <Paper list>
           <Requests title="Veto">
             <ul>
               <li>Projects first seen in the bicam, on BetterGov.ph’s list</li>
