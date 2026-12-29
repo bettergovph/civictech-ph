@@ -1,0 +1,25 @@
+/* Pinning. This condition decides it, before the first paint: scripts and motion are on, and the
+   window is large enough. em follows the reader's text size, so large text unpins by itself.
+   A browser that does not know `scripting` shows the finished scene. */
+.bw-scene {
+  position: relative;
+}
+
+.bw-scene-marker {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  visibility: hidden;
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20em) and (min-height: 35em) {
+  .bw-scene:not([data-flow]) {
+    height: var(--bw-scene-height);
+  }
+
+  .bw-scene:not([data-flow]) > .bw-stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+  }
+}
