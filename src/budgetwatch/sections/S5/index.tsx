@@ -11,7 +11,10 @@ function Requests({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Every request in the letter's voice, so the whole section is one band. It has no amounts. */
+/**
+ * Every request in the letter's voice, so the whole section is one band. It has no amounts.
+ * The request to publish amounts per region is in S4. If S4 is ever cut, it needs an item here.
+ */
 export function S5({ copy }: SectionProps) {
   return (
     <div className="bw-band bw-s5">
@@ -27,7 +30,6 @@ export function S5({ copy }: SectionProps) {
             <li>
               Added projects with papers and review: money released only after checks, which the letter calls conditional implementation
             </li>
-            <li>Added projects that are not vetoed: amounts per region and per person made public before release</li>
             <li>
               Projects flagged by volunteer reviewers: money held until they are checked. A flag is a reason to check, not a finding of
               wrongdoing
