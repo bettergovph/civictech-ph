@@ -163,6 +163,12 @@
   text-underline-offset: 3px;
 }
 
+.bw-main .bw-inline-link {
+  color: var(--bw-action);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 @media (min-width: 600px) {
   .bw-status {
     display: flex;

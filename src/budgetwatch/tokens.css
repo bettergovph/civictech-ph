@@ -108,12 +108,15 @@
 
   /* The line. Its lane is centred this far from the right edge of the window. */
   --bw-line: 4px;
-  --bw-outline: 3px;
+  --bw-outline: 2px;
+  --bw-dash: 3px;
   --bw-column-rule: 1px;
   --bw-lane: calc(var(--bw-gutter) / 2);
 
   /* Sizes. --bw-u is one art unit: one unit in every drawing's viewBox. The start object has its own. */
-  --bw-mark: 36px;
+  /* The dot and the bracket that say where projects appear. They are ink, and never show an amount. */
+  --bw-mark: 14px;
+  --bw-bracket: 10px;
   --bw-bar-v1: 36px;
   --bw-bar-v2: 18px;
   --bw-bar-v3: 16px;
@@ -168,7 +171,8 @@
     --bw-band-space-top: 6rem;
     --bw-band-space-bottom: 6rem;
     --bw-line: 5px;
-    --bw-mark: 56px;
+    --bw-mark: 20px;
+    --bw-bracket: 12px;
     --bw-bar-v1: 44px;
     --bw-bar-v2: 28px;
     --bw-bar-v3: 24px;

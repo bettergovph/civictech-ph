@@ -43,7 +43,7 @@
   left: 0;
   top: 0.72em;
   width: 0.65em;
-  height: var(--bw-outline);
+  height: var(--bw-dash);
   background: var(--bw-band-ink);
 }
 

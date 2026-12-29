@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Bar } from '../../components/Bar';
 import { Fact, FactGroup } from '../../components/Fact';
 import { TextBlock } from '../../components/Section';
+import { SOURCES } from '../../config';
 import type { FactId } from '../../facts';
 import { Scene } from '../../scenes/Scene';
 
@@ -13,16 +14,16 @@ const LONGEST: FactId = 'F-027';
 interface RowProps {
   name: 'first' | 'second';
   label: string;
-  /** The heads and marks in words, for a reader who cannot see them. */
+  /** The heads and the words in the columns, for a reader who cannot see them. */
   picture: string;
   /** How many columns, from the left, say that the projects are not in that version. */
   empty: number;
-  /** An outline from the House column to the Senate column. */
-  outline?: boolean;
+  /** Says that the projects began in the House or the Senate, across both columns. */
+  beganInEither?: boolean;
   children: ReactNode;
 }
 
-function Row({ name, label, picture, empty, outline, children }: RowProps) {
+function Row({ name, label, picture, empty, beganInEither, children }: RowProps) {
   return (
     <div className={`bw-s3-row bw-s3-${name}`}>
       <h4 className="bw-s3-label">{label}</h4>
@@ -34,9 +35,10 @@ function Row({ name, label, picture, empty, outline, children }: RowProps) {
           <i className="bw-s3-rules" />
           <div className="bw-s3-stand">
             {HEADS.slice(0, empty).map((head) => <span key={head} className="bw-s3-empty">Not in this version</span>)}
-            {outline && <i className="bw-s3-outline" />}
-            <i className="bw-s3-mark" />
             <i className="bw-s3-base" />
+            {/* A sign and its words are one element, so neither can be seen without the other. */}
+            {beganInEither && <span className="bw-s3-began">Began in one of these two</span>}
+            <span className="bw-s3-here"><span className="bw-s3-word">In this version</span></span>
           </div>
         </div>
       </div>
@@ -60,8 +62,7 @@ export function FourColumns() {
           On BetterGov.ph’s list, one group of projects first appears in the bicam. A larger group began in the House or Senate.
         </h3>
         <p>
-          A filled mark means the projects are in that version. An outline means they began in one of those two. The bars compare the
-          amounts.
+          The marks only show where the projects appear. The blue bars show the amounts.
         </p>
       </TextBlock>
 
@@ -85,9 +86,9 @@ export function FourColumns() {
         <Row
           name="second"
           label="Began in the House or the Senate"
-          picture="Proposal: Not in this version. House and Senate: First appeared in the House or the Senate version. Bicam: In this version."
+          picture="Proposal: Not in this version. House and Senate: Began in one of these two. Bicam: In this version."
           empty={1}
-          outline
+          beganInEither
         >
           <div className="bw-s3-result">
             <p className="bw-s3-count"><Fact id="F-026" /></p>
@@ -110,8 +111,8 @@ export function FourColumns() {
         </p>
         <p className="bw-note">
           Source: BetterGov.ph, list of 2027 insertions, file built 29 December 2026; the letter, page 4 (Table 1), page 6 (section 1.1) and
-          page 7 (section 2). The projects found in an earlier version were checked against the printed proposal, House, Senate and final
-          volumes.
+          page 7 (section 2). The projects found in an earlier version are listed on the{' '}
+          <a className="bw-inline-link" href={SOURCES.earlierProjects.url}>sources page</a>, with volume and page numbers.
         </p>
       </TextBlock>
     </>

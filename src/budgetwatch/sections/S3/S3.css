@@ -44,18 +44,30 @@
   letter-spacing: var(--bw-track-column-head);
 }
 
-.bw-s3-heads span,
-.bw-s3-empty {
-  padding-left: 8px;
+.bw-s3-row {
+  /* Where a column's name and words start, and how far the words stand above the line. */
+  --bw-s3-inset: 8px;
+  --bw-s3-lift: 14px;
+  --bw-s3-bracket-lift: 8px;
 }
 
-/* What an empty column says, standing on the line. */
-.bw-s3-empty {
+.bw-s3-heads span,
+.bw-s3-empty,
+.bw-s3-word {
+  padding-left: var(--bw-s3-inset);
+}
+
+/* What a column says, standing on the line. */
+.bw-s3-empty,
+.bw-s3-word {
   position: absolute;
-  bottom: calc(var(--bw-line) + 8px);
+  bottom: calc(var(--bw-line) + var(--bw-s3-lift));
   width: 25%;
   padding-right: 4px;
   font: var(--bw-text-column-empty);
+}
+
+.bw-s3-empty {
   color: var(--bw-ink-quiet);
 }
 
@@ -102,24 +114,51 @@
   transform-origin: left;
 }
 
-/* The same mark in both rows: only the bars show amounts. */
-.bw-s3-mark,
-.bw-s3-outline {
+/* The signs. Both rows have the same ones, in ink: only the bars show amounts, and only they are blue. */
+.bw-s3-here {
   position: absolute;
-  bottom: var(--bw-line);
-  height: var(--bw-mark);
+  inset: 0 0 0 75%;
 }
 
-.bw-s3-mark {
-  left: calc(87.5% - var(--bw-mark) / 2);
+.bw-s3-here .bw-s3-word {
+  width: 100%;
+}
+
+.bw-s3-word {
+  font-weight: var(--bw-weight-strong);
+}
+
+/* A dot on the line, half above it and half below. */
+.bw-s3-here::after {
+  content: '';
+  position: absolute;
+  bottom: calc((var(--bw-line) - var(--bw-mark)) / 2);
+  left: var(--bw-s3-inset);
   width: var(--bw-mark);
-  background: var(--bw-money);
+  height: var(--bw-mark);
+  border-radius: 50%;
+  background: var(--bw-ink);
 }
 
-.bw-s3-outline {
-  left: calc(37.5% - var(--bw-mark) / 2);
-  width: calc(25% + var(--bw-mark));
-  border: var(--bw-outline) solid var(--bw-ink);
+/* A thin bracket over both columns, clear of the line, with its words above it. */
+.bw-s3-began {
+  position: absolute;
+  bottom: calc(var(--bw-line) + var(--bw-s3-bracket-lift));
+  left: calc(25% + var(--bw-s3-inset));
+  width: calc(50% - 2 * var(--bw-s3-inset));
+  padding-bottom: calc(var(--bw-bracket) + 4px);
+  font: var(--bw-text-column-empty);
+  font-weight: var(--bw-weight-strong);
+  text-wrap: balance;
+}
+
+.bw-s3-began::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--bw-bracket);
+  border: solid var(--bw-ink);
+  border-width: var(--bw-outline) var(--bw-outline) 0;
 }
 
 .bw-s3-result {
@@ -157,9 +196,10 @@
     min-height: 160px;
   }
 
-  .bw-s3-heads span,
-  .bw-s3-empty {
-    padding-left: 12px;
+  .bw-s3-row {
+    --bw-s3-inset: 12px;
+    --bw-s3-lift: 18px;
+    --bw-s3-bracket-lift: 10px;
   }
 
   .bw-s3-heads span:first-child,
@@ -176,7 +216,8 @@
 
   /* Turned half round, so space on the right becomes space on the left. */
   .bw-s3-heads span,
-  .bw-s3-empty {
+  .bw-s3-empty,
+  .bw-s3-here .bw-s3-word {
     width: auto;
     padding: 0 8px 0 0;
     justify-self: start;
@@ -204,7 +245,7 @@
 }
 
 @media print {
-  .bw-s3-mark,
+  .bw-s3-here::after,
   .bw-s3-base,
   .bw-s3-rules {
     print-color-adjust: exact;
@@ -266,14 +307,14 @@
     opacity: 0;
   }
 
-  .bw-s3-columns[data-step]:not([data-reached~='4']) .bw-s3-first :is(.bw-s3-mark, .bw-s3-result),
+  .bw-s3-columns[data-step]:not([data-reached~='4']) .bw-s3-first :is(.bw-s3-here, .bw-s3-result),
   .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-second,
-  .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-outline,
+  .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-began,
   .bw-s3-columns[data-step]:not([data-reached~='1']) .bw-s3-first .bw-s3-empty:nth-child(1),
   .bw-s3-columns[data-step]:not([data-reached~='2']) .bw-s3-first .bw-s3-empty:nth-child(2),
   .bw-s3-columns[data-step]:not([data-reached~='3']) .bw-s3-first .bw-s3-empty:nth-child(3),
   .bw-s3-columns[data-step]:not([data-reached~='5']) .bw-s3-second .bw-s3-empty,
-  .bw-s3-columns[data-step]:not([data-reached~='6']) .bw-s3-second :is(.bw-s3-mark, .bw-s3-result) {
+  .bw-s3-columns[data-step]:not([data-reached~='6']) .bw-s3-second :is(.bw-s3-here, .bw-s3-result) {
     opacity: 0;
   }
 
@@ -315,7 +356,7 @@
     transition: opacity var(--bw-appear) linear var(--bw-step);
   }
 
-  .bw-s3-columns[data-move='forward'] :is(.bw-s3-mark, .bw-s3-result) {
+  .bw-s3-columns[data-move='forward'] :is(.bw-s3-here, .bw-s3-result) {
     transition: opacity var(--bw-appear) linear calc(var(--bw-step) / 2);
   }
 
@@ -339,11 +380,11 @@
     transition-delay: calc(var(--bw-step) / 2);
   }
 
-  .bw-s3-columns[data-move='forward'][data-step='5'] .bw-s3-outline {
+  .bw-s3-columns[data-move='forward'][data-step='5'] .bw-s3-began {
     transition: opacity var(--bw-appear) linear calc(var(--bw-step) * 1.5);
   }
 
-  .bw-s3-columns[data-move='back'] :is(.bw-s3-mark, .bw-s3-result, .bw-s3-empty) {
+  .bw-s3-columns[data-move='back'] :is(.bw-s3-here, .bw-s3-result, .bw-s3-empty) {
     transition: opacity var(--bw-appear) linear;
   }
 }

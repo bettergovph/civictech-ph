@@ -8,7 +8,7 @@ export function S3({ copy }: SectionProps) {
   return (
     <Section
       id="projects"
-      heading="A project can be planned in the open, or added later."
+      heading="A project can start in the President’s proposal, or be added later."
       intro={
         <p>
           The same question applies to a road, a health center or an irrigation canal. Who put it in the budget, and could anyone check it
@@ -19,9 +19,9 @@ export function S3({ copy }: SectionProps) {
       <Fork
         className="bw-s3-fork"
         scene={{ height: 150, at: [12, 22] }}
-        description="The same path starts at a sheet with a road drawn on it and splits in two. One branch passes the notice board, for projects planned with papers people can review. The other passes the office door, for projects added later. Both reach an open budget book."
+        description="The same path starts at a sheet with a road drawn on it and splits in two. One branch passes the notice board, for projects in the President’s proposal. The other passes the office door, for projects added later. Both reach an open budget book."
         start={{ label: 'A road project', art: 'sheet-road' }}
-        left={{ label: 'Planned, with papers people can review', small: 'It is in the President’s proposal.' }}
+        left={{ label: 'In the President’s proposal', small: 'It is there when the budget reaches Congress.' }}
         right={{ label: 'Added later', small: 'Congress puts it in after the proposal is sent.' }}
         end={{ label: 'The 2027 budget bill', art: 'budget-book' }}
         from={{
@@ -48,8 +48,8 @@ export function S3({ copy }: SectionProps) {
             chamber had passed. As the letter says, the Supreme Court has not ruled directly on such projects.
           </li>
           <li>
-            <strong>House and Senate additions that nobody could check in time.</strong> The letter says many had no public papers, or came
-            too late for review.
+            <strong>House and Senate additions with no papers, or no time to check them.</strong> The letter says many had no public papers,
+            and that lawmakers and citizens’ groups had no time to review others.
           </li>
         </ul>
       </TextBlock>
