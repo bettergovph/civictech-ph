@@ -16,6 +16,9 @@ import { fileURLToPath } from 'node:url';
 /** Figures in conflict with another source, approved only beside the figure that qualifies them. */
 const APPROVED_CONFLICTS: Record<string, string> = { 'F-006': 'F-536', 'F-007': 'F-536' };
 
+/** Verified figures that mislead on their own: PhilHealth's 2026 total holds money returned to it. */
+const NEEDS_QUALIFIER: Record<string, string> = { 'F-557': 'F-568' };
+
 const STAGES: Record<string, string> = { Bicam: 'bill', NEP: 'proposal', GAA: 'gaa' };
 
 interface SourceFact {
@@ -86,8 +89,8 @@ export function trimFacts(facts: SourceFact[], rows: Row[]): Record<string, Trim
     if (!fact) { problems.push(`${row.id}: not in facts.json`); continue; }
     if (out[row.id]) problems.push(`${row.id}: listed twice`);
 
-    const shownWith = APPROVED_CONFLICTS[row.id];
-    if (fact.status !== (shownWith ? 'conflict' : 'verified')) {
+    const shownWith = APPROVED_CONFLICTS[row.id] ?? NEEDS_QUALIFIER[row.id];
+    if (fact.status !== (row.id in APPROVED_CONFLICTS ? 'conflict' : 'verified')) {
       problems.push(`${row.id}: status is "${fact.status}", so it may not be shown`);
     }
     if (row.status !== fact.status) problems.push(`${row.id}: the table says "${row.status}", facts.json says "${fact.status}"`);

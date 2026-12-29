@@ -1,15 +1,15 @@
 /* The S2 chart. Every class here starts with .bw-s2c- and uses tokens from tokens.css only. */
 .bw-s2c-before {
   padding-top: 0;
-  padding-bottom: 3rem;
+  padding-bottom: var(--bw-chart-gap);
 }
 
 .bw-s2c-before .bw-finding {
-  margin-top: 2.5rem;
+  margin-top: 1.5rem;
 }
 
 .bw-s2c-after {
-  padding-top: 3rem;
+  padding-top: var(--bw-chart-gap);
 }
 
 /* ── The chart, finished: twelve bars on one scale from zero ── */
@@ -18,7 +18,7 @@
 }
 
 .bw-s2c-group + .bw-s2c-group {
-  padding-top: 96px;
+  padding-top: 56px;
 }
 
 .bw-s2c-label {
@@ -38,7 +38,7 @@
 }
 
 .bw-s2c-program + .bw-s2c-program {
-  margin-top: 64px;
+  margin-top: 36px;
 }
 
 .bw-s2c-name {
@@ -53,8 +53,8 @@
   text-wrap: pretty;
 }
 
-.bw-main .bw-s2c-explanation {
-  margin-top: 8px;
+.bw-s2c-program .bw-pair-lead + .bw-pair-rest {
+  margin-top: 6px;
 }
 
 .bw-s2c-rows {
@@ -62,7 +62,7 @@
 }
 
 .bw-s2c-row {
-  margin-top: 16px;
+  margin-top: 10px;
 }
 
 /* The amounts line up in a column beside the labels. With large text they go under them. */
@@ -82,12 +82,94 @@
   font: var(--bw-text-label-strong);
 }
 
-/* From the zero line to the right margin, whatever the text's own margin is. */
 .bw-s2c-row .bw-bar {
-  --bw-s2c-back: calc(var(--bw-s2c-inset) - var(--bw-line));
-  width: calc(var(--bw-share) * (100% + var(--bw-s2c-back)));
   height: var(--bw-bar-v1);
+}
+
+/* From the zero line to the right margin, whatever the text's own margin is. */
+.bw-s2c-row {
+  --bw-s2c-back: calc(var(--bw-s2c-inset) - var(--bw-line));
+}
+
+.bw-s2c-row > .bw-bar {
+  width: calc(var(--bw-share) * (100% + var(--bw-s2c-back)));
   margin: 4px 0 0 calc(-1 * var(--bw-s2c-back));
+}
+
+/* One bar in two parts. The space around them is the whole scale, so each keeps its true length. */
+.bw-s2c-split {
+  width: calc(100% + var(--bw-s2c-back));
+  margin: 4px 0 0 calc(-1 * var(--bw-s2c-back));
+  display: flex;
+  transform-origin: left;
+}
+
+/* Each part's words start where the part starts. */
+.bw-s2c-parts {
+  margin-top: 4px;
+  display: grid;
+  grid-template-columns: calc(var(--bw-s2c-first) * (100% + var(--bw-s2c-back)) - var(--bw-s2c-back)) minmax(0, 1fr);
+  font: var(--bw-text-label);
+}
+
+.bw-s2c-part strong {
+  font-weight: var(--bw-weight-strong);
+}
+
+.bw-s2c-split-stage {
+  flex: none;
+}
+
+.bw-s2c-part:first-child {
+  padding-right: 12px;
+}
+
+.bw-s2c-beside {
+  max-width: var(--bw-column);
+}
+
+.bw-main .bw-s2c-beside {
+  margin-top: 14px;
+}
+
+/* Very large text: the words stack, each with a small sign of its part. */
+@media (max-width: 17em) {
+  .bw-s2c-parts {
+    grid-template-columns: 1fr;
+  }
+
+  .bw-s2c-part::before {
+    content: '';
+    display: inline-block;
+    width: 0.7em;
+    height: 0.7em;
+    margin-right: 0.35em;
+    background: var(--bw-graphic);
+    print-color-adjust: exact;
+  }
+
+  .bw-s2c-returned::before {
+    border: var(--bw-bar-part) solid var(--bw-graphic);
+    background: var(--bw-ground);
+  }
+}
+
+@media (min-width: 600px) {
+  .bw-s2c-group + .bw-s2c-group {
+    padding-top: 96px;
+  }
+
+  .bw-s2c-program + .bw-s2c-program {
+    margin-top: 64px;
+  }
+
+  .bw-s2c-row {
+    margin-top: 16px;
+  }
+
+  .bw-s2c-split-stage {
+    flex: 0 1 12.5em;
+  }
 }
 
 @media (min-width: 1100px) and (min-width: 68.75em) {
@@ -97,6 +179,10 @@
 
   .bw-s2c-label {
     padding-bottom: 1.5rem;
+  }
+
+  .bw-s2c-program .bw-pair-lead + .bw-pair-rest {
+    margin-top: 0;
   }
 
   .bw-s2c-rows {
@@ -111,19 +197,24 @@
 /* ── Arrival: once, when the whole program is in view. 2026, then the proposal, then the bill, all
    at one speed. Only the bars wait: every label and amount is there from the start. ── */
 @media screen {
-  .bw-s2c-program[data-arrive='waiting'] .bw-bar {
+  .bw-s2c-program[data-arrive='waiting'] :is(.bw-s2c-row > .bw-bar, .bw-s2c-split) {
     transform: scaleX(0);
   }
 
-  .bw-s2c-program[data-arrive='arrived'] .bw-bar {
+  /* The two parts extend as the one bar they are. */
+  .bw-s2c-program[data-arrive='arrived'] .bw-s2c-split {
+    transition: transform var(--bw-bar-full-v1) var(--bw-ease-bar);
+  }
+
+  .bw-s2c-program[data-arrive='arrived'] .bw-s2c-row > .bw-bar {
     transition: transform calc(var(--bw-share) * var(--bw-bar-full-v1)) var(--bw-ease-bar);
   }
 
-  .bw-s2c-program[data-arrive='arrived'] .bw-s2c-row:nth-child(2) .bw-bar {
+  .bw-s2c-program[data-arrive='arrived'] .bw-s2c-row:nth-child(2) > .bw-bar {
     transition-delay: var(--bw-bar-gap);
   }
 
-  .bw-s2c-program[data-arrive='arrived'] .bw-s2c-row:nth-child(3) .bw-bar {
+  .bw-s2c-program[data-arrive='arrived'] .bw-s2c-row:nth-child(3) > .bw-bar {
     transition-delay: calc(2 * var(--bw-bar-gap));
   }
 }

@@ -7,6 +7,7 @@ const LIST = '\\d+(?:\\.\\d+)?(?:(?:, | and |, and |–)\\d+(?:\\.\\d+)?)*';
 const ALLOWED = [
   new RegExp(`\\b\\d{1,2} ${MONTH} 20\\d{2}\\b`, 'g'),
   /\b4Ps\b/g,
+  /\bPSA OpenSTAT table \d{4}[A-Z\d]{7}\b/g,
   new RegExp(`\\b(?:pages?|sections?|Tables?|Annex(?:es)?) ${LIST}\\b`, 'g'),
   /\b\d+(?:\.\d+)? [KM]B\b/g,
   // A year on its own, but not "2027 projects" or "₱2,027".

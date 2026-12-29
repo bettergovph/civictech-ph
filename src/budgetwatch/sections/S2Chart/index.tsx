@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react';
 import { Bar } from '../../components/Bar';
-import { Fact } from '../../components/Fact';
+import { Fact, FactGroup } from '../../components/Fact';
 import { Lane } from '../../components/Line';
 import { Pair, TextBlock } from '../../components/Section';
-import type { FactId } from '../../facts';
+import { factValue, type FactId } from '../../facts';
 
 type Amount = ComponentProps<typeof Fact>;
 
@@ -12,6 +12,8 @@ interface Program {
   explanation: string;
   /** In the order of STAGES. */
   amounts: readonly [budget2026: Amount, proposal: Amount, bill: Amount];
+  /** The 2026 budget held money that has no equal in 2027, so its bar is shown in two parts. */
+  split?: boolean;
 }
 
 /** Always in this order. 2026 comes first because it changes how the other two read. */
@@ -43,6 +45,7 @@ const GROUPS: readonly { label: string; programs: readonly Program[] }[] = [
         name: 'PhilHealth subsidy',
         explanation: 'Budget money for PhilHealth, mostly to pay membership fees for people the government covers',
         amounts: [{ id: 'F-557' }, { id: 'F-289', chart: true }, { id: 'F-284' }],
+        split: true,
       },
       {
         name: '4Ps',
@@ -53,14 +56,46 @@ const GROUPS: readonly { label: string; programs: readonly Program[] }[] = [
   },
 ];
 
+if (factValue('F-569') + factValue('F-568') !== factValue('F-557')) {
+  throw new Error('budgetwatch: the two parts of the 2026 PhilHealth amount do not add up to it');
+}
+
+/**
+ * The 2026 PhilHealth amount: one bar in two parts, on the chart's one scale. The first part starts at
+ * zero, so it can be compared with the two bars under it. The total may not be shown without the parts.
+ */
+function SplitRow() {
+  return (
+    <FactGroup includes={['F-568', 'F-569']} className="bw-s2c-row">
+      <p className="bw-s2c-figure">
+        <span className="bw-s2c-split-stage">{STAGES[0]}</span>
+        <span><Fact id="F-557" />, in two parts</span>
+      </p>
+      <div className="bw-s2c-split">
+        <Bar fact="F-569" max={LONGEST} tone="neutral" />
+        <Bar fact="F-568" max={LONGEST} tone="outlined" />
+      </div>
+      <div className="bw-s2c-parts" style={{ '--bw-s2c-first': (factValue('F-569') / factValue(LONGEST)).toFixed(6) }}>
+        <p className="bw-s2c-part">
+          <strong><Fact id="F-569" /></strong><br />Everything else
+        </p>
+        <p className="bw-s2c-part bw-s2c-returned">
+          <Fact id="F-568" /><br />Court-ordered return
+        </p>
+      </div>
+    </FactGroup>
+  );
+}
+
 /** The rows are hidden from screen readers, which get the same amounts once, in ProgramTable. */
-function ProgramBars({ name, explanation, amounts }: Program) {
+function ProgramBars({ name, explanation, amounts, split }: Program) {
   return (
     <div className="bw-s2c-program" data-arrive="">
-      <h5 className="bw-s2c-name">{name}</h5>
-      <p className="bw-s2c-explanation">{explanation}</p>
+      <Pair lead={<h5 className="bw-s2c-name">{name}</h5>}>
+        <p className="bw-s2c-explanation">{explanation}</p>
+      </Pair>
       <div className="bw-s2c-rows" aria-hidden="true">
-        {STAGES.map((stage, i) => (
+        {STAGES.map((stage, i) => (split && i === 0 ? <SplitRow key={stage} /> : (
           <div className="bw-s2c-row" key={stage}>
             <p className="bw-s2c-figure">
               <span className="bw-s2c-stage">{stage}</span>
@@ -68,8 +103,14 @@ function ProgramBars({ name, explanation, amounts }: Program) {
             </p>
             <Bar fact={amounts[i].id} max={LONGEST} tone={i === 2 ? 'money' : 'neutral'} />
           </div>
-        ))}
+        )))}
       </div>
+      {split && (
+        <p className="bw-s2c-beside">
+          The 2026 amount includes <Fact id="F-568" /> returned to PhilHealth under a Supreme Court decision. Without it, both the proposal
+          and the 2027 bill are above 2026.
+        </p>
+      )}
     </div>
   );
 }
@@ -86,10 +127,18 @@ function ProgramTable() {
           </tr>
         </thead>
         <tbody>
-          {GROUPS.flatMap(({ programs }) => programs).map(({ name, amounts }) => (
+          {GROUPS.flatMap(({ programs }) => programs).map(({ name, amounts, split }) => (
             <tr key={name}>
               <th scope="row">{name}</th>
-              {amounts.map((amount) => <td key={amount.id}><Fact {...amount} /></td>)}
+              {amounts.map((amount, i) => (
+                <td key={amount.id}>
+                  {split && i === 0 ? (
+                    <FactGroup includes={['F-568', 'F-569']}>
+                      <Fact {...amount} />, of which <Fact id="F-568" /> is a court-ordered return and <Fact id="F-569" /> is everything else
+                    </FactGroup>
+                  ) : <Fact {...amount} />}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
@@ -119,8 +168,8 @@ export function S2Chart() {
           }
         />
         <h3 className="bw-finding">
-          Crisis aid (AICS) and hospital bill aid (Medical Assistance) are above the President’s proposal. Compared with 2026, crisis aid is
-          about the same and the other three programs are lower.
+          Crisis aid (AICS) and hospital bill aid (Medical Assistance) are above the President’s proposal. Against 2026, crisis aid is about the
+          same; hospital bill aid and cash grants (4Ps) are lower. PhilHealth is lower only because 2026 included a court-ordered return.
         </h3>
       </TextBlock>
 
@@ -137,11 +186,10 @@ export function S2Chart() {
       <TextBlock className="bw-s2c-after">
         <p>In the bill, the PhilHealth subsidy is slightly above the proposal, and 4Ps is equal to it.</p>
         <p className="bw-note">
-          In 2026 the PhilHealth amount had a second item, which the 2027 bill does not list separately. The subsidy is only part of
-          PhilHealth’s money.
+          The subsidy is only part of PhilHealth’s money.
         </p>
         <p className="bw-note">
-          Source: People’s Budget Coalition, budget assessment, 29 December 2026 (table of budget items and section 4.9); BetterGov.ph, 2026
+          Source: People’s Budget Coalition, budget assessment, 29 December 2026 (sections 4.4 and 9); BetterGov.ph, 2026
           budget data; the letter, pages 11, 24, 26 and 27. Full reference in the notes.
         </p>
         <ProgramTable />

@@ -69,8 +69,8 @@ export function Regions() {
           Zamboanga Peninsula.
         </p>
         <p className="bw-note">
-          Source: BetterGov.ph, list of 2027 insertions, file built 29 December 2026; Philippine Statistics Authority, 2024 Census of
-          Population, table “Total Population by Region, Province, and Highly Urbanized City”, read through BetterGov.ph’s copy; the letter,
+          Source: BetterGov.ph, list of 2027 insertions, file built 29 December 2026; Philippine Statistics Authority, 2024
+          census, population by region (PSA OpenSTAT table 0191A6DTHP8), read through BetterGov.ph’s copy; the letter,
           page 8 (section 2.1).
         </p>
       </TextBlock>

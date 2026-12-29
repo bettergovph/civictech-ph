@@ -60,7 +60,7 @@ test('typed figures are found, and dates and references are not', () => {
     assert.notEqual(findStrayFigures(text).length, 0, text);
   }
   for (const text of ['29 December 2026', 'the 2027 budget', '4Ps', 'pages 11, 24, 26 and 27', 'page 4 (Table 1)', 'section 4.9', 'PDF page 1119', 'PDF, 1.7 MB',
-    'As of 4 January 2027: signed', 'budget assessment, 29 December 2026 (line-item table and section 4.9)', 'in 2027.', 'one question: who decides?']) {
+    'PSA OpenSTAT table 0191A6DTHP8', 'As of 4 January 2027: signed', 'budget assessment, 29 December 2026 (line-item table and section 4.9)', 'in 2027.', 'one question: who decides?']) {
     assert.deepEqual(findStrayFigures(text), [], text);
   }
 });
@@ -82,6 +82,15 @@ test('the bicam figures only render beside the figure that qualifies them', () =
     html(h(FactGroup, { includes: ['F-536'], children: ids.map((id) => h('p', { key: id }, h(Fact, { id }))) }));
   assert.deepEqual(checkRenderedPage(group('F-006', 'F-007', 'F-536')), []);
   assert.match(checkRenderedPage(group('F-006'))[0], /F-536: missing from the group/);
+});
+
+test('the 2026 PhilHealth amount is never shown without its two parts, which add up to it', () => {
+  assert.equal(FACTS['F-569'].value + FACTS['F-568'].value, FACTS['F-557'].value);
+  assert.throws(() => html(h(Fact, { id: 'F-557' })), /may only be shown with F-568/);
+  const page = html(h(Sections, { status: SAMPLE_STATUSES.before }));
+  const parts = [...page.matchAll(/data-bar="(F-55[47]|F-56[89])"[^>]*--bw-share:([\d.]+)/g)].map((m) => [m[1], Number(m[2])]);
+  assert.deepEqual(parts.map(([id]) => id), ['F-554', 'F-569', 'F-568']);
+  assert.ok(Math.abs((parts[1][1] as number) + (parts[2][1] as number) - 1) < 1e-5, 'the parts fill the longest bar');
 });
 
 test('every budget status renders a complete page with no typed figure', () => {
