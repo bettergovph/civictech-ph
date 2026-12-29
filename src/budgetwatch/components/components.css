@@ -212,7 +212,7 @@
     calc(50 * var(--bw-u));
 }
 
-.bw-fork-stage > img {
+.bw-fork-stage img {
   position: relative;
   z-index: 1;
   display: block;
@@ -401,6 +401,11 @@
   }
 }
 
+/* The fork this one takes over from: nothing at all, unless its scene is pinned. */
+.bw-fork-from {
+  display: none;
+}
+
 /* Pinned, the labels' row takes the height that is left. The condition is the one in scenes.css. */
 @media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20em) and (min-height: 35em) {
   .bw-scene:not([data-flow]) > .bw-fork-pinned > .bw-fork-stage {
@@ -408,6 +413,14 @@
     grid-template-rows:
       calc(80 * var(--bw-u)) minmax(calc(38 * var(--bw-u)), auto) calc(80 * var(--bw-u)) minmax(max-content, 1fr)
       minmax(calc(38 * var(--bw-u)), auto) calc(50 * var(--bw-u));
+  }
+
+  .bw-scene:not([data-flow]) .bw-fork-from {
+    display: contents;
+  }
+
+  .bw-fork-was {
+    opacity: 0;
   }
 }
 
@@ -428,7 +441,7 @@
     overflow: hidden;
   }
 
-  .bw-fork-stage > img,
+  .bw-fork-stage img,
   .bw-fork-stage > .bw-fork-piece,
   .bw-fork-down,
   .bw-fork-label {

@@ -17,11 +17,19 @@ export function S3({ copy }: SectionProps) {
       }
     >
       <Fork
+        className="bw-s3-fork"
+        scene={{ height: 150, at: [12, 22] }}
         description="The same path starts at a sheet with a road drawn on it and splits in two. One branch passes the notice board, for projects planned with papers people can review. The other passes the office door, for projects added later. Both reach an open budget book."
         start={{ label: 'A road project', art: 'sheet-road' }}
         left={{ label: 'Planned, with papers people can review', small: 'It is in the President’s proposal.' }}
         right={{ label: 'Added later', small: 'Congress puts it in after the proposal is sent.' }}
         end={{ label: 'The 2027 budget bill', art: 'budget-book' }}
+        from={{
+          start: { label: 'Your hospital bill', art: 'hand-bill' },
+          left: { label: 'A published rule decides', small: 'If you qualify, you are covered.' },
+          right: { label: 'A referral can decide', small: 'Someone, such as a politician’s office, asks an agency to help you.' },
+          end: { label: 'Help with the bill', art: 'payment-counter' },
+        }}
       />
 
       <TextBlock>

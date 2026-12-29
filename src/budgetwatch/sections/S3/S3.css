@@ -211,6 +211,28 @@
   }
 }
 
+/* ── Fork 2 takes over from Fork 1. The condition is the one in scenes.css. ──
+   It comes into view as Fork 1. Step 1: the drawings change, in place. Step 2: the four new labels. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20em) and (min-height: 35em) {
+  .bw-s3-fork [data-step='0'] :is(.bw-fork-start, .bw-fork-end, .bw-fork-label):not(.bw-fork-was),
+  .bw-s3-fork [data-step='1'] .bw-fork-label:not(.bw-fork-was) {
+    opacity: 0;
+  }
+
+  .bw-s3-fork [data-step='0'] :is(.bw-fork-start, .bw-fork-end, .bw-fork-label).bw-fork-was {
+    opacity: 1;
+  }
+
+  .bw-s3-fork [data-move='forward'][data-step='1'] :is(.bw-fork-start, .bw-fork-end) {
+    transition: opacity var(--bw-step) linear;
+  }
+
+  .bw-s3-fork [data-move='forward'][data-step='2'] .bw-fork-label,
+  .bw-s3-fork [data-move='back'] :is(.bw-fork-start, .bw-fork-end, .bw-fork-label) {
+    transition: opacity var(--bw-appear) linear;
+  }
+}
+
 /* ── The same picture, pinned and in steps. The condition is the one in scenes.css. ──
    Steps 1 to 4: the line crosses the four versions, and the first row's result arrives at the last.
    Step 5: that row moves up whole, and the second begins. Step 6: the second row's result arrives.
