@@ -1,21 +1,36 @@
-/* Section Notes. Every class here starts with .bw-notes- and uses tokens from tokens.css only. */
-.bw-notes > .bw-pair {
-  margin-top: 2rem;
+.bw-notes {
+  padding-bottom: 5rem;
+}
+
+.bw-notes-item {
+  margin-top: 1.75rem;
 }
 
 .bw-notes-title {
-  font: var(--bw-text-body-strong);
+  font: var(--bw-text-group);
 }
 
-.bw-notes .bw-pair-lead + .bw-pair-rest {
-  margin-top: 0.375rem;
+.bw-notes .bw-text {
+  margin-top: 6px;
+  font: var(--bw-text-note);
 }
 
-.bw-notes .bw-notes-link {
-  margin-top: 0.25rem;
+.bw-notes .bw-text > * + * {
+  margin-top: 0.6em;
 }
 
-/* Keeps a volume number on one line. */
 .bw-notes-whole {
   white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .bw-notes-item {
+    display: grid;
+    grid-template-columns: 18rem 1fr;
+    gap: 32px;
+  }
+
+  .bw-notes .bw-text {
+    margin-top: 0;
+  }
 }

@@ -1,36 +1,32 @@
-import { Lane } from '../../components/Line';
+import { Marked } from '../../components/Emphasis';
 import { LetterButton } from '../../components/Links';
-import { Pair } from '../../components/Section';
+import { Model } from '../../components/Model';
 import { StatusLine } from '../../components/StatusLine';
+import { LeadIn } from '../../components/Way';
 import type { SectionProps } from '../types';
 
 export function S1({ copy, letterSize }: SectionProps) {
   return (
-    <section id="letter" aria-labelledby="letter-heading">
-      <p className="bw-s1-poster">
-        Who decides<span className="bw-s1-mark">?</span>
-      </p>
-      <div className="bw-s1-news">
-        <Lane />
-        <Pair lead={<h1 className="bw-s1-headline" id="letter-heading">{copy.headline}</h1>}>
-          <p>{copy.intro}</p>
+    <section id="letter" className="bw-s1" data-field="letter" aria-labelledby="letter-heading">
+      <div className="bw-wrap bw-s1-layout">
+        <p className="bw-poster" data-deep="">
+          <span className="lit-type"><span>Who</span> <span>decides<b data-question="">?</b></span></span>
+        </p>
+        <div className="bw-s1-text">
+          <h1 className="bw-s1-headline" id="letter-heading">
+            <Marked text={copy.headline} strong={['veto many projects Congress added', 'keep politicians out of aid']} />
+          </h1>
+          <p><Marked text={copy.intro} strong={['clear rules']} keys={['does not ask for a veto of medical or cash aid', 'did not ask for a veto of medical or cash aid']} /></p>
           <StatusLine line={copy.statusLine} />
           <LetterButton letterSize={letterSize} />
-        </Pair>
-        <Pair
-          className="bw-s1-bylines"
-          lead={
-            <p className="bw-s1-byline">
-              CivicTech Journal is a BetterGov.ph project, so one of the letter’s authors also runs this site. The project counts come from
-              BetterGov.ph’s own files. Some amounts come from the People’s Budget Coalition, another author.
-            </p>
-          }
-        >
-          <p className="bw-s1-byline">
-            The letter is dated 29 December 2026. It comes from the Roundtable for Inclusive Development, the People’s Budget Coalition and
-            BetterGov.ph, and is addressed to the President and the budget secretary.
+          <p className="bw-note">
+            Letter from the Roundtable for Inclusive Development, the People’s Budget Coalition and BetterGov.ph, 29 December 2026.
+            CivicTech Journal is a BetterGov.ph project, so one of the letter’s authors also runs this site.
           </p>
-        </Pair>
+        </div>
+        <LeadIn>
+          <Model id="board" /><Model id="door" /><Model id="bill" /><Model id="book" />
+        </LeadIn>
       </div>
     </section>
   );

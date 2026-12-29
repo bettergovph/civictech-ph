@@ -1,70 +1,140 @@
-/* Section S1. Every class here starts with .bw-s1- and uses tokens from tokens.css only. */
-.bw-s1-poster {
-  padding: 14px var(--bw-gutter) 0;
-  font: var(--bw-text-poster);
-  letter-spacing: var(--bw-track-poster);
-  /* The W's own side space would set it in from the text edge. */
-  text-indent: -0.015em;
-}
-
-/* The line starts under the question mark and runs right, into the lane. The block ends exactly at
-   the lane, so the line is cut there. */
-.bw-main .bw-s1-poster {
-  position: relative;
+/* The question, who asks what, and the way out of the question. */
+.bw-s1 {
+  padding-top: 18px;
   overflow-x: clip;
-  margin-right: calc(var(--bw-lane) - var(--bw-line) / 2);
-  padding-right: calc(var(--bw-gutter) - var(--bw-lane) + var(--bw-line) / 2);
-  padding-bottom: 0.16em;
 }
 
-.bw-s1-mark::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  width: 100vw;
-  margin-left: -0.42em;
-  height: var(--bw-line);
-  background: var(--bw-ink);
+.bw-poster {
+  font: var(--bw-text-poster);
+  font-stretch: var(--bw-wide);
+  letter-spacing: var(--bw-track-poster);
 }
 
-.bw-s1-news {
-  position: relative;
-  padding: 14px var(--bw-gutter) var(--bw-section-space);
+.bw-poster span {
+  display: block;
 }
 
-.bw-s1-news p {
+.bw-poster b {
+  font-weight: inherit;
+}
+
+.bw-s1-text {
+  margin-top: 16px;
+}
+
+.bw-s1-text > * + * {
+  margin-top: 14px;
+}
+
+.bw-s1-text > p {
   max-width: var(--bw-column);
-}
-
-.bw-s1-news .bw-pair-lead + .bw-pair-rest,
-.bw-s1-news .bw-pair-rest > * + * {
-  margin-top: 0.75rem;
-}
-
-.bw-s1-news .bw-pair-rest > .bw-action {
-  margin-top: 1rem;
 }
 
 .bw-s1-headline {
   font: var(--bw-text-headline);
+  font-stretch: var(--bw-broad);
   letter-spacing: var(--bw-track-headline);
-  text-wrap: pretty;
 }
 
-.bw-s1-byline {
-  color: var(--bw-ink-quiet);
+.bw-lead-in {
+  height: 730px;
+  margin: 24px calc(var(--bw-margin) * -1) 0;
 }
 
-.bw-s1-bylines {
-  margin-top: 1.5rem;
+.bw-lead-in .bw-object {
+  position: absolute;
 }
 
-@media (min-width: 1100px) and (min-width: 68.75em) {
-  .bw-s1-news {
+.bw-lead-in [data-object='board'] {
+  width: 180px;
+  height: 190px;
+  left: 6px;
+  top: 8px;
+}
+
+.bw-lead-in [data-object='door'] {
+  width: 190px;
+  height: 200px;
+  right: 0;
+  top: 170px;
+}
+
+.bw-lead-in [data-object='bill'] {
+  width: 150px;
+  height: 170px;
+  right: 34px;
+  top: 360px;
+}
+
+.bw-lead-in [data-object='book'] {
+  width: 270px;
+  height: 170px;
+  left: 0;
+  top: 560px;
+}
+
+@media (min-width: 900px) {
+  .bw-s1 {
     padding-top: 28px;
   }
 
-  .bw-s1-news .bw-pair-lead + .bw-pair-rest {
-    margin-top: 0;
+  .bw-s1-layout {
+    display: grid;
+    grid-template-columns: 35rem 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+  }
+
+  .bw-poster {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    z-index: 1;
+  }
+
+  .bw-s1-text {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 26px;
+  }
+
+  .bw-s1-text > * + * {
+    margin-top: 18px;
+  }
+
+  .bw-lead-in {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    height: 1080px;
+    margin: 0 calc((min(100vw - 2 * var(--bw-margin), var(--bw-page)) - 100vw) / 2) 0 0;
+  }
+
+  .bw-lead-in [data-object='board'] {
+    width: 280px;
+    height: 300px;
+    left: 0;
+    top: 440px;
+  }
+
+  .bw-lead-in [data-object='door'] {
+    width: 330px;
+    height: 350px;
+    left: 50%;
+    right: auto;
+    top: 0;
+  }
+
+  .bw-lead-in [data-object='bill'] {
+    width: 260px;
+    height: 300px;
+    left: 60%;
+    right: auto;
+    top: 430px;
+  }
+
+  .bw-lead-in [data-object='book'] {
+    width: 400px;
+    height: 270px;
+    left: 40%;
+    top: 750px;
   }
 }

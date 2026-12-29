@@ -1,40 +1,51 @@
+import type { ReactNode } from 'react';
 import { TextLink } from '../../components/Links';
-import { Pair, TextBlock } from '../../components/Section';
 import { REPORT_ERROR_URL, SOURCES } from '../../config';
 import type { SectionProps } from '../types';
 
-/** The reference part. Plain text, all of it open, and the page's line does not reach it. */
+function Note({ title, children }: { title: string; children: ReactNode }) {
+  return <div className="bw-notes-item"><h3 className="bw-notes-title">{title}</h3><div className="bw-text">{children}</div></div>;
+}
+
+/** The reference part. Plain text, all of it open, on a still ground. */
 export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
   return (
-    <section id="about" aria-labelledby="about-heading">
-      <TextBlock lane={false} pair={false} className="bw-notes">
+    <section id="about" className="bw-section" data-field="notes" aria-labelledby="about-heading">
+      <div className="bw-wrap bw-notes">
         <h2 className="bw-finding" id="about-heading">About this page</h2>
 
-        <Pair lead={<h3 className="bw-notes-title">Who made it</h3>}>
+        <Note title="The letter">
+          <p>
+            The letter is dated 29 December 2026. It comes from the Roundtable for Inclusive Development, the People’s Budget Coalition and
+            BetterGov.ph, and is addressed to the President and the budget secretary.
+          </p>
+        </Note>
+
+        <Note title="Who made it">
           <p>
             CivicTech Journal is a project of BetterGov.ph, one of the three groups that wrote the letter. This page explains what the letter
-            asks. It is not an independent review of the letter, and it is not a government page.
+            asks. It is <strong>not an independent review</strong> of the letter, and it is not a government page.
           </p>
-        </Pair>
+        </Note>
 
-        <Pair lead={<h3 className="bw-notes-title">Where the numbers come from</h3>}>
+        <Note title="Where the numbers come from">
           <p>
             Project counts and amounts come from BetterGov.ph’s own files, copied from the budget documents. Most amounts for aid programs
             come from the People’s Budget Coalition. Both groups wrote the letter.
           </p>
           <p className="bw-notes-link"><TextLink href={SOURCES.path}>See where the numbers come from</TextLink></p>
-        </Pair>
+        </Note>
 
-        <Pair lead={<h3 className="bw-notes-title">Full reference for the four-program chart</h3>}>
+        <Note title="Full reference for the four-program chart">
           <p>
             People’s Budget Coalition, assessment of the 2027 enrolled bill (the final text both chambers approved), 29 December 2026, sections 4.4 and 9.
             BetterGov.ph, 2026 budget data, where Medical Assistance is listed under its earlier name, Medical Assistance to Indigent and
             Financially-Incapacitated Patients (MAIFIP). The letter, pages 11, 24, 26 and 27. For Medical Assistance, also the enrolled bill,{' '}
             <span className="bw-notes-whole">Volume I-A</span>, PDF page 1119.
           </p>
-        </Pair>
+        </Note>
 
-        <Pair lead={<h3 className="bw-notes-title">What is uncertain</h3>}>
+        <Note title="What is uncertain">
           <ul>
             <li>
               The amounts for 2026 and for the President’s proposal have not been checked against the printed official books.
@@ -46,13 +57,13 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
             <li>The legal arguments are the authors’ view.</li>
             <li>{copy.uncertainAmounts}</li>
           </ul>
-        </Pair>
+        </Note>
 
-        <Pair lead={<h3 className="bw-notes-title">Report an error</h3>}>
+        <Note title="Report an error">
           <p>Tell us through the contact form and choose “Correction Request”.</p>
           <p className="bw-notes-link"><TextLink href={REPORT_ERROR_URL}>Report an error</TextLink></p>
-        </Pair>
-      </TextBlock>
+        </Note>
+      </div>
     </section>
   );
 }

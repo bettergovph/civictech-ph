@@ -17,6 +17,6 @@ export const SOURCES = {
 export const REPORT_ERROR_URL = '/contact';
 
 export const SHARE_IMAGE = {
-  url: '/budgetwatch/share.png',
-  alt: 'A black line drawing of a path that splits in two. One branch passes a notice board, the other an office door. Both lead to a hospital payment counter.',
+  url: '/budgetwatch/share.jpg',
+  alt: 'Who decides? A road at night splits in two. One branch passes a notice board, the other an office door.',
 } as const;

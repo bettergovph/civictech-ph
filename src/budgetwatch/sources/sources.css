@@ -1,19 +1,25 @@
 /* /budgetwatch/sources: a long reference document, read on a phone or printed. */
+.bw-doc-back,
+.bw-doc {
+  width: min(100% - 2 * var(--bw-margin), var(--bw-page));
+  margin-inline: auto;
+}
+
 .bw-doc-back {
-  padding: 12px var(--bw-gutter) 0;
+  padding-top: 12px;
 }
 
 .bw-doc-back a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
-  color: var(--bw-action);
+  color: var(--bw-ink-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .bw-doc {
-  padding: 8px var(--bw-gutter) var(--bw-section-space);
+  padding: 8px 0 var(--bw-between);
 }
 
 /* Long addresses and hashes may break anywhere; words may not. */
@@ -35,12 +41,12 @@
 .bw-doc h2 {
   margin: 48px 0 16px;
   font: var(--bw-text-finding);
-  letter-spacing: var(--bw-track-finding);
+  letter-spacing: var(--bw-track-headline);
 }
 
 .bw-doc h3 {
   margin: 32px 0 12px;
-  font: var(--bw-text-body-strong);
+  font: var(--bw-text-group);
 }
 
 .bw-doc :is(p, ul, ol) {
@@ -56,7 +62,7 @@
 }
 
 .bw-doc a {
-  color: var(--bw-action);
+  color: var(--bw-ink-strong);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

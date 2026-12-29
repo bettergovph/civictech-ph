@@ -37,6 +37,18 @@ function swap(html, pattern, replacement) {
   return html.replace(pattern, () => replacement);
 }
 
+/** This page is set in Archivo, from the same place as the site's own font. */
+const FONT = 'https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&amp;display=swap';
+
+/** The site's shell for this page: its font, and its dark ground before the stylesheet has loaded. */
+function pageShell(html) {
+  const night = fs.readFileSync(path.join(rootDir, 'src/budgetwatch/tokens.css'), 'utf8').match(/--bw-night: (#[0-9a-f]{6});/)?.[1];
+  if (!night) throw new Error('budgetwatch: tokens.css has no --bw-night');
+  const withFont = swap(html, /https:\/\/fonts\.googleapis\.com\/css2[^"]*/, FONT);
+  const withGround = swap(withFont, /<\/title>/, `</title>\n    <style>html{background:${night}}</style>`);
+  return swap(withGround, /(?<=<meta name="theme-color" content=")[^"]*/, night);
+}
+
 async function renderPages(distDir) {
   // Inside the project so the bundle can find react-dom; node_modules is never committed.
   const cacheDir = path.join(rootDir, 'node_modules', '.budgetwatch');
@@ -45,10 +57,11 @@ async function renderPages(distDir) {
   try {
     await bundle(ssrDir, path.join(rootDir, 'src/budgetwatch/entry-static.tsx'), true);
     const entry = fs.readdirSync(ssrDir).find((name) => /^entry-static\.m?js$/.test(name));
-    const { LETTER_URL, renderPages: render } = await import(pathToFileURL(path.join(ssrDir, entry)).href);
+    const { LETTER_URL, drawLightPictures, renderPages: render } = await import(pathToFileURL(path.join(ssrDir, entry)).href);
     const letter = path.join(distDir, LETTER_URL);
     const pages = render(fs.existsSync(letter) ? `${(fs.statSync(letter).size / 1e6).toFixed(1)} MB` : undefined);
 
+    for (const [file, svg] of Object.entries(drawLightPictures())) fs.writeFileSync(path.join(distDir, file), svg);
     const missing = missingFiles(distDir, pages);
     if (!fs.existsSync(letter) && !missing.includes(LETTER_URL)) missing.push(LETTER_URL);
     const placeholders = [...new Set(pages.flatMap(({ html }) => [...html.matchAll(/src="(\/budgetwatch\/art\/[^"]+)/g)].map((match) => match[1])))]
@@ -65,12 +78,12 @@ async function renderPages(distDir) {
   }
 }
 
-/** Builds the stylesheet and the scene script into dist/assets and returns their URLs. */
+/** Builds the stylesheet and the motion script into dist/assets and returns their URLs. */
 async function buildAssets(distDir) {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'budgetwatch-'));
   try {
     const source = path.join(rootDir, 'src/budgetwatch');
-    await bundle(workDir, { budgetwatch: path.join(source, 'styles.css'), 'budgetwatch-scenes': path.join(source, 'scenes/entry.ts') }, false);
+    await bundle(workDir, { budgetwatch: path.join(source, 'styles.css'), 'budgetwatch-motion': path.join(source, 'motion/entry.ts') }, false);
     const assets = fs.readdirSync(path.join(workDir, 'assets'));
     const one = (extension) => {
       const found = assets.filter((name) => name.endsWith(extension));
@@ -94,15 +107,15 @@ export async function buildBudgetwatch(distDir, appHtml) {
   const pages = await renderPages(distDir);
   const { stylesheet, script } = await buildAssets(distDir);
 
-  let shell = appHtml.replace(/\s*<link rel="modulepreload"[^>]*>/g, '');
+  let shell = pageShell(appHtml).replace(/\s*<link rel="modulepreload"[^>]*>/g, '');
   shell = swap(shell, /\s*<script type="module"[^>]*src="\/assets\/[^>]*><\/script>/, '');
   shell = swap(shell, /<link rel="stylesheet"[^>]*href="\/assets\/[^>]*>/, `<link rel="stylesheet" href="${stylesheet}">`);
 
   return pages.map(({ html, shareImage, ...page }) => ({
     ...page,
     file: `${page.path.slice(1)}.html`,
-    // A page with nothing to step through or arrive gets no script.
-    html: swap(shell, /<div id="root"><\/div>/, / data-(?:scene|arrive)=/.test(html) ? `${html}\n    <script type="module" src="${script}"></script>` : html),
+    // A page with nothing that moves gets no script.
+    html: swap(shell, /<div id="root"><\/div>/, / data-field=/.test(html) ? `${html}\n    <script type="module" src="${script}"></script>` : html),
     schema: 'WebPage',
     // Until the share image exists, the page uses the site's own card and its description.
     ...(fs.existsSync(path.join(distDir, shareImage.url)) ? { image: shareImage.url, imageAlt: shareImage.alt } : {}),
@@ -118,7 +131,7 @@ export function budgetwatchPages() {
         if (!PAGE_URL.test(req.url ?? '')) return next();
         try {
           const shell = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8').replace('/src/main.tsx', '/src/budgetwatch/main.tsx');
-          const html = await server.transformIndexHtml(req.url, shell);
+          const html = await server.transformIndexHtml(req.url, pageShell(shell));
           res.setHeader('Content-Type', 'text/html');
           res.end(html);
         } catch (error) { next(error); }

@@ -1,0 +1,31 @@
+/*
+ * Brighter patches drift slowly over a resting field of points, as if thin cloud passed over a town at night.
+ * It is a veil of the night colour above the canvas: it dims a little and never puts a light out. On the
+ * near-black ground the veil itself cannot be seen.
+ *
+ *   <div class="town-lights"><canvas></canvas></div>
+ *
+ * Token: --veil, the ground colour at 35%. Not more: the dimmest light must stay at least 3:1.
+ */
+.town-lights {
+  position: relative;
+  overflow: hidden;
+}
+
+.town-lights::after {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  background: radial-gradient(24% 58% at 30% 40%, var(--veil) 30%, transparent 100%);
+  animation: thin-cloud 26s ease-in-out infinite alternate;
+}
+
+@keyframes thin-cloud {
+  from { transform: translate3d(-14%, -4%, 0); }
+  to { transform: translate3d(48%, 6%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce), print, (forced-colors: active) {
+  .town-lights::after { content: none; }
+}

@@ -1,558 +1,522 @@
-/* ── The line ── */
-.bw-lane {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: calc(var(--bw-lane) - var(--bw-line) / 2);
-  width: var(--bw-line);
-  background: var(--bw-ink);
-  pointer-events: none;
+/* Finished, until the script says otherwise: motion/scroll.ts and motion/charts.ts. */
+[data-scroll] {
+  --bw-done: 1;
 }
 
-/* Where the browser can, the lane is drawn as the reader scrolls. Otherwise it is there already. */
-@supports (animation-timeline: view()) {
-  @media screen and (prefers-reduced-motion: no-preference) {
-    .bw-lane {
-      transform-origin: top;
-      animation: bw-draw-down linear both;
-      /* The end of the line stays a little above the bottom of the window, ahead of the reader. */
-      animation-timeline: view(block 0 15%);
-      animation-range: entry-crossing 0% entry-crossing 100%;
-    }
-
-    .bw-fork-in {
-      transform-origin: right;
-      animation: bw-draw-across linear both;
-      animation-timeline: view(block 0 15%);
-      animation-range: entry-crossing 0% entry-crossing calc(0% + 80px);
-    }
-  }
+[data-compare] {
+  --bw-guide: 0;
 }
 
-@keyframes bw-draw-across {
-  from { transform: scaleX(0); }
+.bw-way-hold {
+  --bw-hold-at: -100000px;
 }
 
-@keyframes bw-draw-down {
-  from { transform: scaleY(0); }
-}
-
-/* ── Bands: the letter speaks ── */
-.bw-band {
-  position: relative;
-  padding: var(--bw-band-space-top) var(--bw-gutter) var(--bw-band-space-bottom);
-  border-top: var(--bw-band-edge) solid var(--bw-ink);
-  background: var(--bw-band-ground);
-  color: var(--bw-band-ink);
-}
-
-.bw-band .bw-lane {
-  background: var(--bw-band-ink);
-}
-
-.bw-band :focus-visible {
-  outline-color: var(--bw-band-ink);
-}
-
-.bw-band-label {
-  font: var(--bw-text-body-strong);
-}
-
-.bw-band-words {
-  font: var(--bw-text-request);
-  letter-spacing: var(--bw-track-request);
-  text-wrap: balance;
-}
-
-.bw-band-label + .bw-band-words {
-  margin-top: 0.75rem;
-}
-
-.bw-band-say {
-  max-width: 34em;
-  font: var(--bw-text-say);
-}
-
-.bw-band-pair > .bw-pair-lead + .bw-pair-rest {
-  margin-top: 1.5rem;
-}
-
-/* Wide: the sentence stands level with the last line of the words. */
-@media (min-width: 1100px) and (min-width: 68.75em) {
-  .bw-band-pair {
-    align-items: end;
-    align-items: last baseline;
-  }
-
-  .bw-band-pair > .bw-pair-lead + .bw-pair-rest {
-    margin-top: 0;
-  }
-}
-
-.bw-happened {
-  position: relative;
-  padding: 32px var(--bw-gutter);
-}
-
-.bw-happened p {
-  max-width: var(--bw-column);
-}
-
-@media print {
-  .bw-band {
-    padding: 1rem var(--bw-gutter);
-    break-inside: avoid;
-    border-top: var(--bw-line) solid var(--bw-ink);
-    background: none;
-    color: var(--bw-ink);
-  }
-
-  .bw-lane,
-  .bw-fork-in {
-    display: none;
-  }
-
-  .bw-fork-stage {
-    break-inside: avoid;
-  }
-}
-
-/* ── Status, button, links ── */
+/* Status, button */
 .bw-status {
-  max-width: var(--bw-column);
-  padding-top: 0.75rem;
-  border-top: var(--bw-line) solid var(--bw-ink);
-  font: var(--bw-text-body-strong);
+  font-weight: var(--bw-weight-status);
 }
 
 .bw-status span {
   display: block;
 }
 
+.bw-status-date {
+  color: var(--bw-ink-strong);
+}
+
 .bw-action {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 16px;
+  gap: 4px 14px;
 }
 
-.bw-main .bw-button {
+.bw-button {
   min-height: var(--bw-button);
-  padding: 8px 24px;
+  padding: 0 24px;
   display: inline-flex;
   align-items: center;
-  background: var(--bw-action);
-  color: var(--bw-on-action);
-  font: var(--bw-text-body-strong);
+  border-radius: 3px;
+  background: var(--bw-icy);
+  color: var(--bw-night);
+  font: var(--bw-text-button);
+  text-decoration: none;
 }
 
-.bw-main .bw-button:hover {
-  background: var(--bw-action-pressed);
+.bw-button:hover {
+  background: var(--bw-ink-strong);
 }
 
-.bw-action-note {
-  color: var(--bw-ink-quiet);
-}
-
-.bw-main .bw-link {
-  min-height: var(--bw-touch);
-  display: inline-flex;
-  align-items: center;
-  color: var(--bw-action);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.bw-main .bw-inline-link {
-  color: var(--bw-action);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-@media (min-width: 600px) {
-  .bw-status {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 1.5em;
-  }
-
-  .bw-status-date {
-    flex: 1 0 100%;
-  }
-}
-
-/* ── Bars ── */
-.bw-bar {
+/* Objects */
+.bw-object {
+  position: relative;
   display: block;
-  width: calc(var(--bw-share) * 100%);
-  height: var(--bw-bar-v2);
-  transform-origin: left;
-  print-color-adjust: exact;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.bw-bar-money {
-  background: var(--bw-money);
+.bw-object:active {
+  cursor: grabbing;
 }
 
-.bw-bar-neutral {
-  background: var(--bw-graphic);
-}
-
-/* A part of a neutral bar that is not like the rest. Its outline is inside its length. */
-.bw-bar-outlined {
-  border: var(--bw-bar-part) solid var(--bw-graphic);
-  background: var(--bw-ground);
-}
-
-/* ── The fork. Measured in --bw-u, one unit of the drawings. Line under the art, labels above. ──
-   One line passes behind each object, on the same vertical at its top and bottom: --bw-fork-x. Every
-   piece runs a little way under the art, because the drawings start just inside their boxes. */
-.bw-fork {
-  --bw-fork-x: calc(10 * var(--bw-u));
-  --bw-under: calc(4 * var(--bw-u));
-  /* The end object's own unit, and how far the join runs under it to reach the book's fold. */
-  --bw-end-under: calc(8 * var(--bw-u));
-  position: relative;
-}
-
-.bw-fork-stage {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows:
-    calc(80 * var(--bw-u)) minmax(calc(38 * var(--bw-u)), auto) calc(80 * var(--bw-u)) auto minmax(calc(38 * var(--bw-u)), auto)
-    calc(50 * var(--bw-u));
-}
-
-.bw-fork-stage img {
-  position: relative;
-  z-index: 1;
-  display: block;
-  max-width: none;
-}
-
-.bw-fork-start {
-  grid-area: 1 / 1 / 2 / 3;
-  justify-self: center;
-  width: calc(96 * var(--bw-u-start));
-  height: calc(80 * var(--bw-u-start));
-}
-
-.bw-fork-board,
-.bw-fork-door {
-  width: calc(72 * var(--bw-u));
-  height: calc(80 * var(--bw-u));
-}
-
-.bw-fork-board {
-  grid-area: 3 / 1;
-}
-
-.bw-fork-door {
-  grid-area: 3 / 2;
-  justify-self: end;
-}
-
-.bw-fork-end {
-  grid-area: 6 / 1 / 7 / 3;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: top;
-}
-
-/* The drawing fills its box without giving it a size, so the text decides how tall a row is. */
-.bw-fork-piece {
-  position: relative;
-  width: calc(100% - var(--bw-fork-x));
-}
-
-.bw-fork-piece svg {
+.bw-object :is(canvas, img) {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  overflow: visible;
+  object-fit: contain;
 }
 
-.bw-fork-piece path {
+/* A way that splits and joins. The space between the stops is where the line has its bends. */
+.bw-way,
+.bw-lead-in {
+  position: relative;
+  isolation: isolate;
+}
+
+.bw-way {
+  overflow-x: clip;
+}
+
+.bw-way-tiles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bw-way-tiles canvas {
+  position: absolute;
+  left: 0;
+}
+
+.bw-way-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   fill: none;
-  stroke: var(--bw-ink);
-  stroke-width: var(--bw-line);
+  stroke-linejoin: round;
+}
+
+.bw-way-still path {
   vector-effect: non-scaling-stroke;
 }
 
-.bw-fork-split-left,
-.bw-fork-split-right {
-  margin-block: calc(-1 * var(--bw-under));
+.bw-way-edge {
+  stroke: var(--bw-icy);
+  stroke-width: 34px;
 }
 
-.bw-fork-split-left {
-  grid-area: 2 / 1;
-  justify-self: end;
+.bw-way-surface {
+  stroke: var(--bw-road);
+  stroke-width: 31px;
 }
 
-.bw-fork-split-right {
-  grid-area: 2 / 2;
+.bw-way-dash {
+  stroke: var(--bw-icy);
+  stroke-width: 3px;
+  stroke-dasharray: 14 14;
 }
 
-.bw-fork-out-left,
-.bw-fork-out-right {
+.bw-way-wide {
   display: none;
 }
 
-.bw-fork-join-left,
-.bw-fork-join-right {
-  margin-bottom: calc(-1 * var(--bw-end-under));
-}
-
-.bw-fork-join-left {
-  grid-area: 5 / 1;
-  justify-self: end;
-}
-
-.bw-fork-join-right {
-  grid-area: 5 / 2;
-}
-
-.bw-fork-down {
-  width: var(--bw-line);
-  margin: calc(40 * var(--bw-u)) calc(var(--bw-fork-x) - var(--bw-line) / 2) -1px;
-  background: var(--bw-ink);
-}
-
-.bw-fork-down-left {
-  grid-area: 3 / 1 / 5 / 2;
-}
-
-.bw-fork-down-right {
-  grid-area: 3 / 2 / 5 / 3;
-  justify-self: end;
-}
-
-.bw-fork-in,
-.bw-fork-foot {
+.bw-way-tap {
   position: absolute;
-  height: var(--bw-line);
-  right: calc(var(--bw-lane) - var(--bw-line) / 2);
-  background: var(--bw-ink);
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* In from the lane to the paper's right edge, and out along the foot of the end object. */
-.bw-fork-in {
-  top: calc(48 * var(--bw-u) - var(--bw-line));
-  left: calc(50% + 26 * var(--bw-u));
+.bw-way-tap:focus-visible {
+  outline-offset: -8px;
 }
 
-.bw-fork-lane {
-  bottom: auto;
-  height: calc(48 * var(--bw-u));
-}
-
-.bw-fork-foot {
-  z-index: 1;
-  bottom: 0;
-  left: 50%;
-}
-
-.bw-fork-label {
+.bw-stop {
   position: relative;
-  z-index: 2;
-  font: var(--bw-text-label);
-}
-
-.bw-fork-label strong {
-  display: block;
-  font: var(--bw-text-label-strong);
-}
-
-.bw-fork-label strong + span {
-  display: block;
-  margin-top: 0.3em;
-}
-
-.bw-fork-label-start,
-.bw-fork-label-end {
-  max-width: min(16em, calc(100% - 2 * (var(--bw-fork-x) + var(--bw-line) + 12px)));
   text-align: center;
-  justify-self: center;
+  pointer-events: none;
 }
 
-.bw-fork-label-start {
-  grid-area: 2 / 1 / 3 / 3;
-  align-self: end;
-  padding-top: calc(16 * var(--bw-u));
+.bw-stop .bw-object {
+  pointer-events: auto;
 }
 
-.bw-fork-label-end {
-  grid-area: 5 / 1 / 6 / 3;
-  padding-bottom: calc(16 * var(--bw-u));
+.bw-stop-label {
+  position: relative;
+  line-height: var(--bw-leading-tight);
 }
 
-.bw-fork-sides {
-  grid-area: 4 / 1 / 5 / 3;
-  padding: 10px calc(var(--bw-fork-x) + var(--bw-line) / 2 + 12px);
+.bw-stop-label strong {
+  display: block;
+  font: var(--bw-text-stop);
+  letter-spacing: var(--bw-track-stop);
+}
+
+.bw-stop-label span {
+  display: block;
+  margin-top: 6px;
+}
+
+.bw-stop-start {
+  width: 60%;
+  margin: 0 12px 0 auto;
+  padding-top: 92px;
+}
+
+.bw-stop-start .bw-object {
+  width: 160px;
+  height: 145px;
+  margin: 0 auto 8px;
+}
+
+.bw-stop-sides {
+  position: relative;
+  width: min(100% - 100px, 27rem);
+  margin: 430px auto 0;
   display: grid;
-  grid-template-columns: minmax(0, 22em) minmax(0, 22em);
-  justify-content: space-between;
-  gap: 12px 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
 }
 
-.bw-fork-label-right {
-  text-align: right;
+.bw-stop-sides .bw-object {
+  height: 130px;
+  margin-bottom: 10px;
 }
 
-/* Very large text: the two labels stack between the lines, left one first. */
-@media (max-width: 17em) {
-  .bw-fork-sides {
-    grid-template-columns: 1fr;
-  }
-
-  .bw-fork-label-right {
-    text-align: left;
-  }
+.bw-stop-end {
+  width: 300px;
+  margin: 290px auto 0;
 }
 
-/* Pinned, the labels' row takes the height that is left. The condition is the one in scenes.css. */
-@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20em) and (min-height: 35em) {
-  .bw-scene:not([data-flow]) > .bw-fork-pinned > .bw-fork-stage {
-    height: 100%;
-    grid-template-rows:
-      calc(80 * var(--bw-u)) minmax(calc(38 * var(--bw-u)), auto) calc(80 * var(--bw-u)) minmax(max-content, 1fr)
-      minmax(calc(38 * var(--bw-u)), auto) calc(50 * var(--bw-u));
-  }
+.bw-stop-end .bw-object {
+  height: 190px;
+  margin-bottom: 10px;
 }
 
-/* Wide: the paper hangs between two much larger objects, and the branches leave from its sides.
-   Everything is placed from the top or bottom of a stage as high as the window. */
-@media (min-width: 1100px) and (min-width: 68.75em) {
-  .bw-fork {
-    --bw-fork-x: calc(34 * var(--bw-u));
-    --bw-h: calc(var(--bw-fork-height) / 100);
-    --bw-end: min(calc(16 * var(--bw-h)), 15.63vw);
-    --bw-end-under: calc(8 * 100vw / 320);
-  }
+/* The plain line: a shorter way, straight out of the foot of the bill. */
+.bw-way-line .bw-stop-start {
+  width: 240px;
+  margin: 0 auto;
+  padding-top: 40px;
+  display: flex;
+  flex-direction: column-reverse;
+}
 
-  .bw-fork-stage,
-  .bw-scene:not([data-flow]) > .bw-fork-pinned > .bw-fork-stage {
+.bw-way-line .bw-stop-start .bw-object {
+  width: 170px;
+  height: 190px;
+  margin: 12px auto 0;
+}
+
+.bw-way-line .bw-stop-sides {
+  width: min(100% - 96px, 27rem);
+  margin-top: 270px;
+}
+
+.bw-way-line .bw-stop-end {
+  margin-top: 270px;
+}
+
+/* When the loop with both answers stands in the middle of the window, the picture waits there for a
+   moment while the lights go on (motion/road.ts says where). The page itself is never held. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .bw-way-hold:not([data-loose])::after {
+    content: '';
     display: block;
-    height: var(--bw-fork-height);
-    overflow: hidden;
+    height: var(--bw-hold);
   }
 
-  .bw-fork-stage img,
-  .bw-fork-stage > .bw-fork-piece,
-  .bw-fork-down,
-  .bw-fork-label {
-    position: absolute;
-    margin: 0;
-    padding: 0;
+  .bw-way-hold:not([data-loose]) > .bw-way {
+    position: sticky;
+    top: var(--bw-hold-at);
   }
+}
 
-  .bw-fork-split-left,
-  .bw-fork-split-right,
-  .bw-fork-in,
-  .bw-fork-lane {
+/* The words of both answers appear in place, in the same moment, when the lights reach them. */
+[data-answer='waiting'] .bw-stop-label {
+  opacity: 0;
+}
+
+[data-answer='lit'] .bw-stop-label {
+  transition: opacity 0.4s;
+}
+
+/* The letter: black ground, and a sheet of paper with two folds round the words. */
+.bw-letter-ground {
+  padding: var(--bw-letter-before) 0 var(--bw-letter-after);
+}
+
+.bw-letter {
+  position: relative;
+  perspective: 1400px;
+}
+
+.bw-fold {
+  position: relative;
+  padding: 0 22px;
+}
+
+.bw-fold > :not(.bw-fold-paper) {
+  position: relative;
+}
+
+/* At rest the outer parts still lean a little, so the paper looks folded. */
+.bw-fold-paper {
+  --shut: calc(2deg + (1 - var(--bw-done)) * 78deg);
+  position: absolute;
+  inset: 0;
+  border: solid var(--bw-icy);
+  border-width: 0 1.4px;
+  background: var(--bw-sheet);
+}
+
+.bw-fold:first-child .bw-fold-paper {
+  border-top-width: 1.4px;
+  transform-origin: 50% 100%;
+  transform: rotateX(calc(var(--shut) * -1));
+}
+
+.bw-fold:last-child .bw-fold-paper {
+  border-bottom-width: 1.4px;
+  transform-origin: 50% 0;
+  transform: rotateX(var(--shut));
+}
+
+.bw-fold + .bw-fold .bw-fold-paper {
+  border-top: 1px solid var(--bw-fold-line);
+}
+
+/* A dot where each edge meets a fold or a corner. */
+.bw-fold-paper::before,
+.bw-fold-paper::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  width: 100%;
+  height: 3.6px;
+  left: -2.5px;
+  background: radial-gradient(circle at 1.8px 50%, var(--bw-icy) 1.8px, transparent 2px) no-repeat;
+}
+
+.bw-fold-paper::after {
+  left: calc(100% - 1.1px);
+  width: 4px;
+}
+
+.bw-fold:first-child {
+  padding-top: 30px;
+  padding-bottom: 18px;
+}
+
+.bw-fold:nth-child(2) {
+  padding-top: 26px;
+  padding-bottom: 28px;
+}
+
+.bw-fold:last-child {
+  padding-top: 22px;
+  padding-bottom: 34px;
+}
+
+.bw-letter-label {
+  font: var(--bw-text-group);
+}
+
+.bw-letter-words {
+  max-width: 9ch;
+  font: var(--bw-text-request);
+  font-stretch: var(--bw-wide);
+  letter-spacing: var(--bw-track-poster);
+}
+
+.bw-letter-say {
+  max-width: var(--bw-column);
+  font: var(--bw-text-say);
+}
+
+.bw-happened {
+  max-width: var(--bw-column);
+  margin-top: 28px;
+}
+
+/* Bars */
+.bw-track {
+  position: relative;
+  isolation: isolate;
+  height: var(--bw-bar);
+  margin-right: var(--bw-bar-room);
+}
+
+.bw-bar {
+  position: absolute;
+  top: 0;
+  left: calc(var(--bw-from) * 100%);
+  width: calc(var(--bw-share) * 100%);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.bw-bar {
+  cursor: pointer;
+}
+
+.bw-bar i {
+  position: absolute;
+  inset: var(--bw-bar-inset) 0;
+  print-color-adjust: exact;
+}
+
+/* A pressed bar gets a white end, where its guide line drops. */
+.bw-bar[aria-pressed='true'] .lit-bar {
+  border-right-color: var(--bw-ink-strong);
+}
+
+button.bw-bar:hover i {
+  filter: brightness(1.18);
+}
+
+/* The guide line that drops from the end of the pressed bar. */
+.bw-track::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  bottom: 2px;
+  left: calc(var(--bw-guide) * 100% - 1px);
+  border-left: 2px dashed var(--bw-ink);
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 0.35s var(--bw-ease), opacity 0.2s;
+  pointer-events: none;
+}
+
+[data-guided] .bw-track::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* They grow in their order each time they come into view. The amounts are there from the start. */
+[data-play='ready'] .bw-bar i {
+  clip-path: inset(-16px 100% -16px 0);
+}
+
+[data-play='on'] .bw-bar i {
+  clip-path: inset(-16px 0);
+  transition: clip-path 0.9s var(--bw-ease-bar) calc(var(--bw-order) * 0.4s);
+}
+
+@media (min-width: 900px) {
+  .bw-way-narrow {
     display: none;
   }
 
-  .bw-fork-sides {
-    display: contents;
-  }
-
-  .bw-fork-start {
-    top: 0;
-    left: calc(50% - 48 * var(--bw-u-start));
-  }
-
-  .bw-fork-board,
-  .bw-fork-door {
-    top: calc(9 * var(--bw-h));
-  }
-
-  .bw-fork-board {
-    left: 0;
-  }
-
-  .bw-fork-door {
-    right: 0;
-  }
-
-  .bw-fork-end {
-    left: 0;
-    bottom: 0;
-    height: var(--bw-end);
-  }
-
-  .bw-fork-out-left,
-  .bw-fork-out-right {
+  .bw-way-wide {
     display: block;
-    top: calc(3 * var(--bw-h));
-    width: calc(50% - 28 * var(--bw-u-start) - var(--bw-fork-x));
-    height: calc(6 * var(--bw-h) + var(--bw-under));
   }
 
-  .bw-fork-out-left,
-  .bw-fork-join-left {
-    left: var(--bw-fork-x);
+  .bw-way-edge {
+    stroke-width: 78px;
   }
 
-  .bw-fork-out-right,
-  .bw-fork-join-right {
-    right: var(--bw-fork-x);
+  .bw-way-surface {
+    stroke-width: 74px;
   }
 
-  .bw-fork-down {
-    top: calc(9 * var(--bw-h) + 40 * var(--bw-u));
-    bottom: calc(var(--bw-end) + 8 * var(--bw-h) - 1px);
+  .bw-way-hold {
+    margin-top: 48px;
   }
 
-  .bw-fork-down-left {
-    left: calc(var(--bw-fork-x) - var(--bw-line) / 2);
+  .bw-stop-start {
+    width: auto;
+    margin: 0;
+    padding-top: 150px;
   }
 
-  .bw-fork-down-right {
-    right: calc(var(--bw-fork-x) - var(--bw-line) / 2);
+  .bw-stop-start .bw-object {
+    width: 300px;
+    height: 290px;
   }
 
-  .bw-fork-join-left,
-  .bw-fork-join-right {
-    bottom: calc(var(--bw-end) - var(--bw-end-under));
-    width: calc(50% - var(--bw-fork-x));
-    height: calc(8 * var(--bw-h) + var(--bw-end-under));
+  .bw-stop-sides {
+    width: min(100% - 340px, 820px);
+    margin-top: 470px;
+    gap: 40px;
   }
 
-  .bw-fork-label-start {
-    top: calc(80 * var(--bw-u-start) + 12px);
-    left: 50%;
+  /* The whole loop, 340px more than its words, fits the window. */
+  .bw-stop-sides .bw-object {
+    height: clamp(180px, 100vh - 520px, 340px);
+    margin-bottom: 0;
+  }
+
+  @media (scripting: none) {
+    .bw-stop-sides .bw-object {
+      height: 340px;
+    }
+  }
+
+  .bw-stop-end {
+    width: 620px;
+    margin-top: 370px;
+  }
+
+  .bw-stop-end .bw-object {
+    height: 360px;
+  }
+
+  .bw-way-line .bw-stop-start {
+    width: 360px;
+    padding-top: 24px;
+  }
+
+  .bw-way-line .bw-stop-start .bw-object {
+    width: 260px;
+    height: 300px;
+  }
+
+  .bw-way-line .bw-stop-sides {
+    width: min(100% - 340px, 820px);
+    margin-top: 380px;
+  }
+
+  .bw-way-line .bw-stop-end {
+    margin-top: 350px;
+  }
+
+  .bw-fold {
+    padding-inline: 64px;
+  }
+
+  .bw-fold:first-child {
+    padding-top: 52px;
+  }
+
+  .bw-fold:nth-child(2) {
+    padding-block: 40px 44px;
+  }
+
+  .bw-fold:last-child {
+    padding-block: 34px 60px;
+  }
+
+  .bw-letter-words {
     max-width: none;
-    transform: translateX(-50%);
   }
+}
 
-  .bw-fork-label-end {
-    bottom: calc(var(--bw-end) + 4 * var(--bw-h));
-    left: 50%;
-    max-width: none;
-    transform: translateX(-50%);
-  }
-
-  .bw-fork-label-left,
-  .bw-fork-label-right {
-    top: calc(9 * var(--bw-h) + 80 * var(--bw-u) + 14px);
-    max-width: min(18em, calc(50% - var(--bw-fork-x) - 40px));
-  }
-
-  .bw-fork-label-left {
-    left: calc(var(--bw-fork-x) + var(--bw-line) / 2 + 24px);
-  }
-
-  .bw-fork-label-right {
-    right: calc(var(--bw-fork-x) + var(--bw-line) / 2 + 24px);
-  }
-
-  /* Full width, so the cut through the end object looks intended. */
-  .bw-fork-foot {
-    left: 0;
-    right: 0;
+@media print {
+  .bw-way-tiles,
+  .bw-object {
+    display: none;
   }
 }

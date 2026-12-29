@@ -1,130 +1,95 @@
-/* Section S4. Every class here starts with .bw-s4- and uses tokens from tokens.css only. */
-.bw-s4-before {
-  padding-top: 0;
-  padding-bottom: var(--bw-chart-gap);
-}
-
-/* No hairline gap where the lane meets the line above the list. */
-.bw-s4-before .bw-lane {
-  bottom: -1px;
-}
-
-/* ── The regions: one printed list, on one scale from zero ──
-   The line leaves its lane, crosses above the list and runs down the left edge as the zero line. */
 .bw-s4-chart {
-  position: relative;
-  /* On very wide screens the zero line follows the text, so no name starts past the end of its bar. */
-  margin-left: max(0px, var(--bw-gutter) - 64px);
-  padding: var(--bw-line) 0 0 var(--bw-line);
-  --bw-s4-inset: calc(min(var(--bw-gutter), 64px) - var(--bw-line));
+  padding-top: 2.25rem;
 }
 
-.bw-s4-chart::before,
-.bw-s4-chart::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  background: var(--bw-ink);
-  print-color-adjust: exact;
-}
-
-.bw-s4-chart::before {
-  right: calc(var(--bw-lane) - var(--bw-line) / 2);
-  height: var(--bw-line);
-}
-
-.bw-s4-chart::after {
-  bottom: 0;
-  width: var(--bw-line);
-}
-
-/* Two equal columns, so a bar twice as wide as its cell starts at the zero line. The longest bar
-   ends where the amounts end. */
 .bw-s4-table {
-  width: min(var(--bw-heading-width), 100% - var(--bw-gutter));
-  table-layout: fixed;
-  border-collapse: collapse;
+  width: 100%;
+  margin-top: 1.5rem;
 }
 
-.bw-s4-table :is(th, td) {
+.bw-s4-table,
+.bw-s4-table :is(thead, tbody) {
+  display: block;
+}
+
+.bw-s4-table th,
+.bw-s4-table td {
   padding: 0;
   text-align: left;
+  font: var(--bw-text-body);
   vertical-align: baseline;
 }
 
-.bw-s4-table th:first-child {
-  padding-left: var(--bw-s4-inset);
+.bw-s4-table thead th {
+  padding-bottom: 10px;
+  font: var(--bw-text-note);
+  color: var(--bw-ink-quiet);
 }
 
-.bw-s4-table td,
-.bw-s4-table th + th {
+.bw-s4-table :is(thead th:last-child, td > span) {
   text-align: right;
 }
 
-.bw-s4-table thead th {
-  padding-block: 12px 20px;
-  font: var(--bw-text-label);
-  text-wrap: balance;
+.bw-s4-table td > span {
+  display: block;
+  font: var(--bw-text-amount);
 }
 
-/* A long name may run past its own column: the amount beside it is short and on the right. */
-.bw-s4-table tbody th {
-  font: var(--bw-text-row);
-  letter-spacing: var(--bw-track-row);
-  white-space: nowrap;
-}
-
-.bw-s4-table td {
-  font: var(--bw-text-body-strong);
-}
-
-/* Gives the amount's line the height of the name's, so the bar clears the name on paper too. */
-.bw-s4-table td::before {
-  content: '';
-  font: var(--bw-text-row);
-}
-
-.bw-s4-bar {
-  width: 200%;
-  margin: 4px 0 14px -100%;
-}
-
-.bw-s4-bar .bw-bar {
-  height: var(--bw-bar-v3);
-}
-
+/* The row holds the name and the amount; the bar lies under both, from the table's left edge. */
 .bw-s4-table tr {
-  break-inside: avoid;
+  position: relative;
+  display: grid;
+  gap: 0 12px;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
 }
 
-/* The zero line has ended: what follows is not on its scale. */
-.bw-s4-after {
-  padding-top: var(--bw-chart-gap);
+.bw-s4-table tbody td {
+  display: contents;
 }
 
-/* Very large text: the amount goes under the name. */
-@media (max-width: 19em), (min-width: 600px) and (max-width: 27em) {
-  .bw-s4-table :is(tbody, tr, th, td) {
-    display: block;
+.bw-s4-table .bw-track {
+  --bw-bar: 26px;
+  --bw-bar-inset: 4px;
+  grid-column: 1 / -1;
+  margin: 0 0 4px;
+}
+
+/* A bar is thin, but the whole row can be pressed. */
+.bw-s4-table .bw-bar::before {
+  content: '';
+  position: absolute;
+  inset: -22px 0 -4px;
+}
+
+.bw-s4-apart {
+  margin-top: 2rem;
+}
+
+@media (min-width: 900px) {
+  .bw-s4-chart {
+    padding-top: 5rem;
   }
 
-  .bw-s4-table :is(thead, tbody) :is(th, td) {
-    padding-left: var(--bw-s4-inset);
-    text-align: left;
-    white-space: normal;
+  .bw-s4-table tbody tr {
+    grid-template-columns: 220px 1fr 80px;
+    align-items: center;
   }
 
-  .bw-s4-table thead th:first-child {
-    padding-bottom: 0;
+  .bw-s4-table tbody td > span {
+    grid-column: 3;
+    grid-row: 1;
   }
 
-  .bw-s4-table td::before {
-    content: none;
+  .bw-s4-table .bw-track {
+    --bw-bar: 34px;
+    --bw-bar-inset: 6px;
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
   }
 
-  .bw-s4-bar {
-    width: calc(100% + var(--bw-s4-inset));
-    margin-left: calc(-1 * var(--bw-s4-inset));
+  .bw-s4-table .bw-bar::before {
+    inset: 0;
   }
 }

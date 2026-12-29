@@ -20,12 +20,15 @@ const SOURCE_DIR = fileURLToPath(new URL('../src/budgetwatch/', import.meta.url)
 /** Not page content: the figures themselves, the checks, made-up statuses, tokens, and the Markdown reader. */
 const NOT_SCANNED = [/^facts\.generated\.ts$/, /^checks\//, /^sampleStatuses\.ts$/, /^tokens\.css$/, /^fonts\//, /^sources\/markdown\.ts$/];
 
+/** Drawing code. It prints no figures, so only its colours are checked. */
+const DRAWING = /^(?:motion|art)\//;
+
 /** Attributes and properties that hold code, not words a reader sees. */
 const CODE_NAMES = new Set([
   'className', 'id', 'href', 'src', 'srcSet', 'sizes', 'd', 'points', 'viewBox', 'transform', 'width', 'height', 'x', 'y', 'x1', 'x2', 'y1', 'y2',
   'cx', 'cy', 'r', 'rx', 'ry', 'key', 'htmlFor', 'aria-labelledby', 'aria-describedby', 'style', 'fill', 'stroke', 'strokeWidth', 'strokeDasharray',
   'strokeLinecap', 'strokeLinejoin', 'colSpan', 'rowSpan', 'tabIndex', 'loading', 'decoding', 'fetchPriority', 'rel', 'target', 'url', 'asOf',
-  'signedOn', 'on', 'preserveAspectRatio', 'vectorEffect', 'includes',
+  'signedOn', 'on', 'preserveAspectRatio', 'vectorEffect', 'includes', 'labelledBy', 'data-scroll', 'data-steps', 'data-horizon', 'scroll', 'steps', 'media',
 ]);
 
 const COLOR = /#[0-9a-f]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color|color-mix)\(/i;
@@ -124,14 +127,23 @@ export function scanTypeScript(source: string, fileName = 'file.tsx'): { figures
   return { figures, styles };
 }
 
+/** Drawing code gets its colours from tokens.css (motion/palette.ts), never from itself. */
+export function scanDrawing(source: string): string[] {
+  const code = source.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, (comment) => comment.replace(/[^\n]/g, ' '));
+  return [...code.matchAll(/(["'`])(?:#[0-9a-f]{3,8}|(?:rgb|hsl)a?\([^"'`]*)\1/gi)]
+    .map((match) => `${code.slice(0, match.index).split('\n').length}: a raw colour: ${match[0]}`);
+}
+
 export function scanSource(dir = SOURCE_DIR): { figures: string[]; styles: string[]; files: number } {
   const result = { figures: [] as string[], styles: [] as string[], files: 0 };
   for (const entry of fs.readdirSync(dir, { recursive: true, encoding: 'utf8' }).sort()) {
     const name = entry.split(path.sep).join('/');
-    if (!/\.(?:tsx?|css|svg)$/.test(name) || NOT_SCANNED.some((pattern) => pattern.test(name))) continue;
+    if (!/\.(?:tsx?|js|css|svg)$/.test(name) || NOT_SCANNED.some((pattern) => pattern.test(name))) continue;
     result.files++;
     const source = fs.readFileSync(path.join(dir, entry), 'utf8');
-    if (/\.tsx?$/.test(name)) {
+    if (DRAWING.test(name) && /\.[jt]s$/.test(name)) {
+      result.styles.push(...scanDrawing(source).map((problem) => `${name}:${problem}`));
+    } else if (/\.tsx?$/.test(name)) {
       const found = scanTypeScript(source, name);
       result.figures.push(...found.figures.map((problem) => `${name}:${problem}`));
       result.styles.push(...found.styles.map((problem) => `${name}:${problem}`));

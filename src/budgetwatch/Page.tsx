@@ -8,7 +8,8 @@ const followHref = () => {};
 export function Page(props: SectionsProps) {
   return (
     <div className="bw">
-      <SlimHeader />
+      <div className="bw-field" aria-hidden="true"><canvas /><div className="bw-field-grain" /></div>
+      <SlimHeader motion />
       <Sections {...props} />
       <Footer
         lang="en"

@@ -9,6 +9,7 @@ import { SourcesPage } from './sources/SourcesPage';
 import { STATUS } from './status';
 import { getStatusCopy } from './statusCopy';
 
+export { drawLightPictures } from './art/lightPictures';
 export { LETTER_URL };
 
 export interface StaticPage {

@@ -1,0 +1,166 @@
+import type { CSSProperties, ReactNode } from 'react';
+import { layPoints } from '../../art/points';
+import { Bar } from '../../components/Bar';
+import { Key } from '../../components/Emphasis';
+import { Fact, FactGroup } from '../../components/Fact';
+import { SOURCES } from '../../config';
+import { factValue, type FactId } from '../../facts';
+import { PER_ROW } from '../../motion/lights';
+
+const NOT_HERE = 'Not in this version';
+const HERE = 'In this version';
+
+/** The picture's one scale for amounts: both bars are measured against the second group's. */
+const LONGEST: FactId = 'F-027';
+
+/** Rows of lights at each width, so the page keeps the right room before anything is drawn. */
+function rows(count: number, hollow: number, perRow: number) {
+  const pitch = 4;
+  return Math.round(layPoints(count, { width: perRow * pitch, pitch, hollow }).height / pitch);
+}
+
+interface GroupProps {
+  id: 'bicam' | 'chambers';
+  label: string;
+  /** How many projects, and how many of them are drawn as rings. */
+  count: FactId;
+  hollow?: FactId;
+  /** The four gates, from top to bottom. */
+  gates: ReactNode;
+  /** Where in the window its scene plays, and the steps in it: motion/scroll.ts. */
+  scroll: string;
+  steps: string;
+  children: ReactNode;
+}
+
+function Group({ id, label, count, hollow, gates, scroll, steps, children }: GroupProps) {
+  const [all, rings] = [factValue(count), hollow ? factValue(hollow) : 0];
+  return (
+    <div
+      className={`bw-lights bw-lights-${id}`}
+      data-lights=""
+      data-arrive={id === 'bicam' ? 'together' : 'cloud'}
+      data-count={all}
+      data-hollow={rings}
+      data-scroll={scroll}
+      data-steps={steps}
+      style={{ '--rows-narrow': rows(all, rings, PER_ROW.narrow), '--rows-wide': rows(all, rings, PER_ROW.wide) } as CSSProperties}
+    >
+      <h4 className="bw-lights-label">{label}</h4>
+      <div className="bw-lights-picture">
+        <div className="bw-gates">{gates}</div>
+        <div className="bw-lights-field town-lights" aria-hidden="true">
+          <noscript>
+            <picture>
+              <source media="(min-width: 900px)" srcSet={`/budgetwatch/art/lights-${id}-wide.svg`} />
+              <img src={`/budgetwatch/art/lights-${id}-narrow.svg`} alt="" loading="lazy" />
+            </picture>
+          </noscript>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Gate({ stage, children }: { stage: string; children?: ReactNode }) {
+  return (
+    <p className="bw-gate" data-gate="">
+      <noscript><img src="/budgetwatch/art/gate.svg" alt="" loading="lazy" /></noscript>
+      <strong>{stage}</strong>{children && <> {children}</>}
+    </p>
+  );
+}
+
+/**
+ * Picture V2, lights on the road: one light is one project. The road runs down past the four stages of
+ * the budget. For the first group nothing lights up until the last of them. For the second, lights begin
+ * between the House and the Senate, travel on, and settle into the same rows.
+ *
+ * F-006, F-007 and F-536 sit in one FactGroup and are only ever shown or hidden together, by one
+ * rule on that group. Do not give any of them a style of its own that hides, delays or shrinks it.
+ */
+export function Lights() {
+  return (
+    <div className="bw-s3-lights" data-field="columns">
+      <div className="bw-wrap">
+        <h3 className="bw-finding">
+          On BetterGov.ph’s list, one group of projects <strong>first appears in the bicam</strong>. A <strong>larger group</strong> began in
+          the House or Senate.
+        </h3>
+        <p className="bw-s3-how bw-text">One light is one project. The amber bars show the amounts.</p>
+
+        <Group
+          id="bicam"
+          label="First seen in the bicam, on BetterGov.ph’s list"
+          count="F-006"
+          hollow="F-536"
+          scroll="0.74 0.2"
+          steps="0.7"
+          gates={
+            <>
+              <Gate stage="Proposal"><span>{NOT_HERE}</span></Gate>
+              <Gate stage="House"><span>{NOT_HERE}</span></Gate>
+              <Gate stage="Senate"><span>{NOT_HERE}</span></Gate>
+              <Gate stage="Bicam"><span className="bw-gate-here">{HERE}</span></Gate>
+            </>
+          }
+        >
+          <FactGroup includes={['F-536']} className="bw-lights-result">
+            <p className="bw-lights-count"><Fact id="F-006" /></p>
+            <p className="bw-lights-sentence">
+              But <strong className="bw-lights-count" data-rings=""><Fact id="F-536" /></strong> of these appeared in an earlier version of the budget.
+            </p>
+            <div className="bw-lights-amount">
+              <p><Fact id="F-007" /></p>
+              <div className="bw-track"><Bar fact="F-007" max={LONGEST} /></div>
+            </div>
+          </FactGroup>
+        </Group>
+
+        <Group
+          id="chambers"
+          label="Began in the House or the Senate"
+          count="F-026"
+          scroll="0.66 0.02"
+          steps="0.22 0.78"
+          gates={
+            <>
+              <Gate stage="Proposal"><span>{NOT_HERE}</span></Gate>
+              {/* One sentence for both names, because the list does not say in which of the two they began. */}
+              <div className="bw-gate-pair">
+                <Gate stage="House" /><Gate stage="Senate" />
+                <p className="bw-gate-both">Began in one of these two</p>
+              </div>
+              <Gate stage="Bicam"><span className="bw-gate-here">{HERE}</span></Gate>
+            </>
+          }
+        >
+          <div className="bw-lights-result">
+            <p className="bw-lights-count"><Fact id="F-026" /></p>
+            <p className="bw-lights-sentence">
+              The veto request covers <Key>only those with no papers and no review</Key>. This is the most it could come to:
+            </p>
+            <div className="bw-lights-amount">
+              <p><Fact id="F-027" /></p>
+              <div className="bw-track"><Bar fact="F-027" max={LONGEST} /></div>
+            </div>
+          </div>
+        </Group>
+
+        <div className="bw-notes-below bw-note">
+          <p>
+            Amounts are from the 2027 bill Congress passed. The list covers public works, health facilities, irrigation and farm-to-market
+            roads, which link farms to the places where crops are sold. The second group leaves out Senate irrigation and farm road projects that
+            the letter says were documented and reviewed.
+          </p>
+          <p>
+            Source: BetterGov.ph, list of 2027 insertions, file built 29 December 2026; the letter, page 4 (Table 1), page 6 (section 1.1) and
+            page 7 (section 2). The projects found in an earlier version are listed on the{' '}
+            <a className="bw-inline-link" href={SOURCES.earlierProjects.url}>sources page</a>, with volume and page numbers.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,335 +1,249 @@
-/* Section S3. Every class here starts with .bw-s3- and uses tokens from tokens.css only. */
-.bw-s3-before {
-  padding-top: 0;
-  padding-bottom: var(--bw-chart-gap);
+.bw-s3-text {
+  padding-top: 2rem;
 }
 
-.bw-s3-after {
-  padding-top: var(--bw-chart-gap);
+.bw-s3-lights {
+  padding-top: var(--bw-between);
 }
 
-/* ── The four columns, finished ── */
-.bw-s3-columns {
-  background: var(--bw-ground);
+.bw-s3-how {
+  margin-top: 1rem;
 }
 
-.bw-s3-row {
-  display: flex;
-  flex-direction: column;
-  padding: 10px 0 12px;
-  break-inside: avoid;
+.bw-lights {
+  margin-top: 2.75rem;
 }
 
-.bw-s3-second {
-  padding-top: 18px;
+.bw-lights-label {
+  font: var(--bw-text-group);
 }
 
-.bw-s3-label {
-  padding: 0 var(--bw-gutter);
-  font: var(--bw-text-row);
-  letter-spacing: var(--bw-track-row);
-}
-
-.bw-s3-picture {
-  margin-top: 8px;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
-
-.bw-s3-heads {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  font: var(--bw-text-column-head);
-  letter-spacing: var(--bw-track-column-head);
-}
-
-.bw-s3-row {
-  /* Where a column's name and words start, and how far the words stand above the line. */
-  --bw-s3-inset: 8px;
-  --bw-s3-lift: 14px;
-  --bw-s3-bracket-lift: 8px;
-  --bw-s3-after: 1;
-}
-
-.bw-s3-heads span,
-.bw-s3-empty,
-.bw-s3-word {
-  padding-left: var(--bw-s3-inset);
-}
-
-/* What a column says, standing on the line. */
-.bw-s3-empty,
-.bw-s3-word {
-  position: absolute;
-  bottom: calc(var(--bw-line) + var(--bw-s3-lift));
-  width: 25%;
-  padding-right: 4px;
-  font: var(--bw-text-column-empty);
-}
-
-.bw-s3-empty {
-  color: var(--bw-ink-quiet);
-}
-
-.bw-s3-empty:nth-child(2) {
-  left: 25%;
-}
-
-.bw-s3-empty:nth-child(3) {
-  left: 50%;
-}
-
-.bw-s3-zone {
+.bw-lights-picture {
   position: relative;
-  flex: 1;
-  min-height: 104px;
+  margin-top: 16px;
 }
 
-/* Rules between the columns. In the second row, House and Senate share one space. */
-.bw-s3-rules {
+.bw-lights-picture > canvas {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(var(--bw-graphic) 0 0) 25% 0 / var(--bw-column-rule) 100% no-repeat,
-    linear-gradient(var(--bw-graphic) 0 0) 50% 0 / var(--bw-column-rule) 100% no-repeat,
-    linear-gradient(var(--bw-graphic) 0 0) 75% 0 / var(--bw-column-rule) 100% no-repeat;
+  width: 100%;
+  height: 100%;
 }
 
-.bw-s3-second .bw-s3-rules {
-  background:
-    linear-gradient(var(--bw-graphic) 0 0) 25% 0 / var(--bw-column-rule) 100% no-repeat,
-    linear-gradient(var(--bw-graphic) 0 0) 75% 0 / var(--bw-column-rule) 100% no-repeat;
+/* The words of each stage stand beside its gate. The gates are drawn where the words are. */
+.bw-gates {
+  position: relative;
+  padding-left: 172px;
 }
 
-.bw-s3-stand {
+.bw-gate {
+  min-height: 68px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: var(--bw-leading-tight);
+}
+
+.bw-gate {
+  position: relative;
+}
+
+.bw-gate img {
   position: absolute;
-  inset: 0;
+  right: calc(100% + 18px);
+  width: 132px;
 }
 
-.bw-s3-base {
+.bw-gate-pair {
+  position: relative;
+}
+
+/* The bracket joins both names to one sentence. */
+.bw-gate-both {
   position: absolute;
-  inset: auto 0 0;
-  height: var(--bw-line);
-  background: var(--bw-ink);
-  transform-origin: left;
+  inset: 50% 0 auto 66px;
+  padding-left: 18px;
+  transform: translateY(-50%);
+  line-height: var(--bw-leading-tight);
 }
 
-/* The signs. Both rows have the same ones, in ink: only the bars show amounts, and only they are blue. */
-.bw-s3-here {
+.bw-gate-both::before {
+  content: '';
   position: absolute;
-  inset: 0 0 0 75%;
+  left: 0;
+  top: 50%;
+  width: 7px;
+  height: 76px;
+  transform: translateY(-50%);
+  border: solid var(--bw-icy);
+  border-width: 1.5px 1.5px 1.5px 0;
 }
 
-.bw-s3-here .bw-s3-word {
+/* The same rows for both groups: only the height differs. The numbers come from the count. */
+.bw-lights-field {
+  aspect-ratio: 80 / var(--rows-narrow);
+}
+
+.bw-lights-field img {
+  display: block;
   width: 100%;
 }
 
-.bw-s3-word {
-  font-weight: var(--bw-weight-strong);
+.bw-lights-result {
+  margin-top: 16px;
 }
 
-/* A dot on the line, half above it and half below. */
-.bw-s3-here::after {
-  content: '';
-  position: absolute;
-  bottom: calc((var(--bw-line) - var(--bw-mark)) / 2);
-  left: var(--bw-s3-inset);
-  width: var(--bw-mark);
-  height: var(--bw-mark);
-  border-radius: 50%;
-  background: var(--bw-ink);
+.bw-lights-count {
+  font: var(--bw-text-count);
+  letter-spacing: var(--bw-track-section);
+  color: var(--bw-ink-strong);
 }
 
-/* A thin bracket over both columns, clear of the line, with its words above it. */
-.bw-s3-began {
-  position: absolute;
-  bottom: calc(var(--bw-line) + var(--bw-s3-bracket-lift));
-  left: calc(25% + var(--bw-s3-inset));
-  width: calc(50% - 2 * var(--bw-s3-inset));
-  padding-bottom: calc(var(--bw-bracket) + 4px);
-  font: var(--bw-text-column-empty);
-  font-weight: var(--bw-weight-strong);
-  text-wrap: balance;
-}
-
-.bw-s3-began::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--bw-bracket);
-  border: solid var(--bw-ink);
-  border-width: var(--bw-outline) var(--bw-outline) 0;
-}
-
-.bw-s3-result {
-  padding: 8px var(--bw-gutter) 0;
-}
-
-.bw-s3-count {
-  font: var(--bw-text-row);
-  letter-spacing: var(--bw-track-row);
-}
-
-.bw-s3-sentence {
-  max-width: 44em;
-  font: var(--bw-text-body-tight);
-}
-
-.bw-main .bw-s3-sentence {
+.bw-lights-sentence {
+  max-width: var(--bw-column);
   margin-top: 4px;
 }
 
-.bw-s3-amount p {
-  font: var(--bw-text-body-strong);
+/* "at least 8" is as large and as bright as the count it limits. */
+.bw-lights-sentence .bw-lights-count {
+  font: var(--bw-text-count);
 }
 
-.bw-main .bw-s3-amount {
-  margin-top: 6px;
+[data-rings='lit'] {
+  text-shadow: var(--bw-key-glow);
 }
 
-.bw-s3-amount .bw-bar {
-  margin-top: 4px;
+.bw-lights-amount {
+  margin-top: 14px;
 }
 
-@media (min-width: 600px) {
-  .bw-s3-zone {
-    min-height: 160px;
-  }
-
-  .bw-s3-row {
-    --bw-s3-inset: 12px;
-    --bw-s3-lift: 18px;
-    --bw-s3-bracket-lift: 10px;
-  }
-
-  .bw-s3-heads span:first-child,
-  .bw-s3-empty:first-child {
-    padding-left: var(--bw-gutter);
-  }
+.bw-lights-amount p {
+  font: var(--bw-text-amount);
 }
 
-/* A phone with very large text: names and words read upwards, so they stay whole. */
-@media (max-width: 17em) {
-  .bw-s3-heads {
-    align-items: end;
-  }
-
-  /* Turned half round, so space on the right becomes space on the left. */
-  .bw-s3-heads span,
-  .bw-s3-empty,
-  .bw-s3-here .bw-s3-word {
-    width: auto;
-    padding: 0 8px 0 0;
-    justify-self: start;
-    writing-mode: vertical-rl;
-    transform: rotate(180deg);
-    white-space: nowrap;
-  }
-
-  .bw-s3-zone {
-    min-height: 9.5rem;
-  }
+/* A thin line from the rings to the words "at least 8". */
+.bw-lights-bicam .bw-lights-result {
+  position: relative;
+  padding-left: 22px;
 }
 
-@media (min-width: 1100px) and (min-width: 68.75em) {
-  .bw-s3-result {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-    column-gap: 1.5rem;
-  }
-
-  .bw-s3-amount {
-    grid-column: 1 / 3;
-  }
+.bw-lights-bicam .bw-lights-amount {
+  margin-left: -22px;
 }
 
-@media print {
-  .bw-s3-here::after,
-  .bw-s3-base,
-  .bw-s3-rules {
-    print-color-adjust: exact;
-  }
+.bw-lights-bicam .bw-lights-sentence::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: -34px;
+  width: 12px;
+  height: calc(34px + 3.35rem);
+  border: solid var(--bw-line-ground);
+  border-width: 0 0 1px 1px;
 }
 
-/* ── The same picture, pinned and in steps. The condition is the one in scenes.css. ──
-   Both frames stand still from the start. Step 1: the first row's line crosses three versions, and
-   each says that the projects are not in it. Step 2: it reaches the last, and the row's result
-   arrives. Step 3: the second row, in the same order. */
-@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-width: 20em) and (min-height: 35em) {
-  .bw-scene:not([data-flow]) > .bw-s3-columns {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-  }
-
-  .bw-scene:not([data-flow]) .bw-s3-zone {
-    flex: none;
-    height: var(--bw-p3-zone);
-    min-height: 0;
-  }
-
-  .bw-s3-columns[data-step]:not([data-reached~='1']) .bw-s3-first .bw-s3-empty,
-  .bw-s3-columns[data-step]:not([data-reached~='2']) .bw-s3-first :is(.bw-s3-here, .bw-s3-result),
-  .bw-s3-columns[data-step]:not([data-reached~='3']) .bw-s3-second :is(.bw-s3-empty, .bw-s3-began, .bw-s3-here, .bw-s3-result) {
+/* Everything the lights bring appears in one step, and goes again in one step on the way back. */
+@media screen {
+  .bw-lights-bicam[data-reached]:not([data-reached~='1']) :is(.bw-gate-here, .bw-lights-result),
+  .bw-lights-chambers[data-reached]:not([data-reached~='2']) :is(.bw-gate-here, .bw-lights-result) {
     opacity: 0;
   }
 
-  .bw-s3-columns[data-step]:not([data-reached~='2']) .bw-s3-first .bw-bar,
-  .bw-s3-columns[data-step]:not([data-reached~='3']) .bw-s3-second .bw-bar {
-    transform: scaleX(0);
+  .bw-lights[data-reached] :is(.bw-gate-here, .bw-lights-result) {
+    transition: opacity 0.3s;
   }
 
-  /* How far each line has come. Later rules win. */
-  .bw-s3-columns[data-step]:not([data-reached~='2']) .bw-s3-first .bw-s3-base {
-    transform: scaleX(0.75);
+  .bw-lights-bicam[data-reached]:not([data-reached~='1']) .bw-bar i,
+  .bw-lights-chambers[data-reached]:not([data-reached~='2']) .bw-bar i {
+    clip-path: inset(-16px 100% -16px 0);
   }
 
-  .bw-s3-columns[data-step]:not([data-reached~='1']) .bw-s3-first .bw-s3-base,
-  .bw-s3-columns[data-step]:not([data-reached~='3']) .bw-s3-second .bw-s3-base {
-    transform: scaleX(0);
+  .bw-lights[data-reached] .bw-bar i {
+    transition: clip-path 0.7s var(--bw-ease-bar);
+  }
+}
+
+@media (min-width: 900px) {
+  .bw-s3-text .bw-text {
+    margin-left: 50%;
   }
 
-  /* Movement, one step forward. Each rule names its step, so the next step ends it at once.
-     --bw-s3-after is how many columns the line has crossed before something appears. */
-  .bw-s3-columns[data-move='forward'][data-step='1'] .bw-s3-first .bw-s3-base {
-    transition: transform calc(3 * var(--bw-cross)) var(--bw-ease-bar);
+  /* The picture takes two thirds. The count stands beside the lights, on rows the picture shares. */
+  .bw-lights {
+    margin-top: 5rem;
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: auto auto auto auto;
+    column-gap: 48px;
   }
 
-  .bw-s3-columns[data-move='forward'][data-step='2'] .bw-s3-first .bw-s3-base {
-    transition: transform var(--bw-cross) var(--bw-ease-bar);
+  .bw-lights-label {
+    grid-column: 1 / -1;
   }
 
-  .bw-s3-columns[data-move='forward'][data-step='3'] .bw-s3-second .bw-s3-base {
-    transition: transform calc(4 * var(--bw-cross)) var(--bw-ease-bar);
+  .bw-lights-picture {
+    grid-row: 2;
   }
 
-  .bw-s3-columns[data-move='forward'][data-step='1'] .bw-s3-first .bw-s3-empty,
-  .bw-s3-columns[data-move='forward'][data-step='2'] .bw-s3-first :is(.bw-s3-here, .bw-s3-result),
-  .bw-s3-columns[data-move='forward'][data-step='3'] .bw-s3-second :is(.bw-s3-empty, .bw-s3-began, .bw-s3-here, .bw-s3-result) {
-    transition: opacity var(--bw-appear) linear calc(var(--bw-s3-after) * var(--bw-cross));
+  .bw-gates {
+    padding-left: 238px;
   }
 
-  .bw-s3-first .bw-s3-empty:nth-of-type(2) {
-    --bw-s3-after: 2;
+  .bw-gate {
+    min-height: 84px;
   }
 
-  .bw-s3-first .bw-s3-empty:nth-of-type(3),
-  .bw-s3-began {
-    --bw-s3-after: 3;
+  .bw-gate img {
+    right: calc(100% + 20px);
+    width: 176px;
   }
 
-  .bw-s3-second :is(.bw-s3-here, .bw-s3-result) {
-    --bw-s3-after: 4;
+  .bw-gate-both {
+    left: 84px;
   }
 
-  .bw-s3-columns[data-move='forward'][data-step='2'] .bw-s3-first .bw-bar,
-  .bw-s3-columns[data-move='forward'][data-step='3'] .bw-s3-second .bw-bar {
-    transition: transform calc(var(--bw-share) * var(--bw-bar-full-v2)) var(--bw-ease-bar) calc(var(--bw-s3-after) * var(--bw-cross));
+  .bw-gate-both::before {
+    height: 96px;
   }
 
-  .bw-s3-columns[data-move='back'] :is(.bw-s3-empty, .bw-s3-began, .bw-s3-here, .bw-s3-result) {
-    transition: opacity var(--bw-appear) linear;
+  .bw-lights-field {
+    aspect-ratio: 160 / var(--rows-wide);
+  }
+
+  .bw-lights .bw-lights-result {
+    grid-column: 2;
+    grid-row: 2 / 5;
+    display: grid;
+    grid-template-rows: subgrid;
+    margin: 0;
+    padding: 0;
+  }
+
+  .bw-lights-result > .bw-lights-count {
+    align-self: end;
+  }
+
+  .bw-lights .bw-lights-amount {
+    margin: 18px 0 0;
+  }
+
+  .bw-lights-sentence {
+    position: relative;
+    margin-top: 6px;
+  }
+
+  /* The larger group stands beside its field, and ends where the field ends. */
+  .bw-lights-chambers .bw-lights-result {
+    grid-row: 2;
+    align-self: end;
+    display: block;
+  }
+
+  /* From under the rings to the first line of the sentence beside the picture. */
+  .bw-lights-bicam .bw-lights-sentence::before {
+    left: calc(-200% - 42px);
+    top: -2px;
+    width: calc(200% + 34px);
+    height: 1.9rem;
   }
 }

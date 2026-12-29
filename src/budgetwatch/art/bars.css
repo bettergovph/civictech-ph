@@ -1,0 +1,63 @@
+/*
+ * The amber bars as lamp light in the night: deep amber where a bar begins, bright where it ends, with the
+ * same film grain as the sky and the large type. The end is a hard, light edge, because that is what gets read.
+ *
+ *   class lit-bar on the element whose width is the amount. It must begin exactly at zero.
+ *
+ * Tokens: --bar-deep, --bar, --bar-hot, --bar-glow, --type-grain
+ *
+ * The tone depends on the bar's own length only, so a short bar is as bright at its end as a long one.
+ * The glow stops at the end of the bar: nothing may make a bar look longer than it is.
+ */
+.lit-bar {
+  position: relative;
+  display: block;
+  box-sizing: border-box; /* the bright end is part of the length, not added to it */
+  border-right: 3px solid var(--bar-hot);
+  background:
+    linear-gradient(180deg, transparent 0 62%, var(--bar-shade) 100%),
+    var(--type-grain) 0 0 / 96px 96px,
+    linear-gradient(90deg, var(--bar-deep), var(--bar) 58%);
+}
+
+.lit-bar::after {
+  content: '';
+  position: absolute;
+  inset: -14px -3px -14px 0;
+  z-index: -1;
+  background: radial-gradient(80% 50% at 82% 50%, var(--bar-glow), transparent 100%);
+  pointer-events: none;
+}
+
+/*
+ * Wireframe bars: only the bill Congress passed is solid. Same rules: every line lies inside the width.
+ *
+ *   wire-bar               the President's proposal: lilac outline, empty
+ *   wire-bar is-hatched    the 2026 budget: the same outline with fine diagonal hatching and a trace of grain
+ *   wire-bar is-returned   the court-ordered part: dashed icy outline, empty. Its left edge is the solid line that
+ *                          the bars below are compared with
+ *
+ * Tokens: --wire-lilac, --wire-hatch, --wire-icy
+ */
+.wire-bar {
+  display: block;
+  box-sizing: border-box;
+  border: 1.4px solid var(--wire-lilac);
+  border-right-width: 2.4px;
+}
+
+.wire-bar.is-hatched {
+  background:
+    var(--type-grain) 0 0 / 96px 96px,
+    repeating-linear-gradient(118deg, transparent 0 4.4px, var(--wire-hatch) 4.4px 5.4px);
+}
+
+.wire-bar.is-returned {
+  border: 1.4px dashed var(--wire-icy);
+  border-left: 2px solid var(--wire-icy);
+}
+
+@media print, (forced-colors: active) {
+  .lit-bar { background: currentColor; border: 0; }
+  .lit-bar::after { content: none; }
+}
