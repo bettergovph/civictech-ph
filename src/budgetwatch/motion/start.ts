@@ -1,6 +1,7 @@
 import { startCharts } from './charts';
 import { startField, startGrain } from './field';
 import { startHorizon } from './horizon';
+import { startLand } from './land';
 import { startLights } from './lights';
 import { startLoop, type Loop } from './loop';
 import { startObjects } from './objects';
@@ -44,6 +45,7 @@ export function startMotion() {
   startWays(loop, palette);
   startObjects(loop, palette);
   startLights(loop, palette);
+  startLand(loop, palette);
   startHorizon(loop, palette);
   document.documentElement.dataset.motion = '';
   // The words and the still field come first.

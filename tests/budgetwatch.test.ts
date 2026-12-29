@@ -21,7 +21,7 @@ const strings = (value: unknown): string[] =>
 const fact = (over = {}) => ({
   id: 'F-1', value: 63898165000, unit: 'PHP', display: '₱63.9 billion', fiscal_year: 2026, budget_stage: 'GAA', status: 'verified', note: '', ...over,
 });
-const row = (over = {}) => ({ id: 'F-1', chart: false, text: '₱63.9 billion', stage: '2026 budget (GAA)', status: 'verified', ...over });
+const row = (over = {}) => ({ id: 'F-1', form: 'text' as const, text: '₱63.9 billion', stage: '2026 budget (GAA)', status: 'verified', ...over });
 
 test('the facts script writes only approved figures that match their source', () => {
   const written = trimFacts([fact({ note: 'internal note' }), fact({ id: 'F-2' })], [row()]);
@@ -34,7 +34,11 @@ test('the facts script writes only approved figures that match their source', ()
   assert.throws(() => trimFacts([fact()], [row({ text: '₱64.9 billion' })]), /facts\.json says "₱63\.9 billion"/);
   assert.throws(() => trimFacts([fact({ value: 1 })], [row()]), /does not match the value 1/);
   assert.throws(() => trimFacts([fact()], [row({ stage: "2027, President's proposal (NEP)" })]), /2026 GAA/);
-  assert.throws(() => trimFacts([fact()], [row({ chart: true })]), /not the approved "undefined"/);
+  assert.throws(() => trimFacts([fact()], [row({ form: 'chart' as const })]), /not the approved "undefined"/);
+  // At the start of a sentence only the capital letter may differ.
+  const least = { value: 8, unit: null, display: 'at least 8' };
+  assert.equal(trimFacts([fact(least)], [row({ form: 'start' as const, text: 'At least 8' })])['F-1'].start, 'At least 8');
+  assert.throws(() => trimFacts([fact(least)], [row({ form: 'start' as const, text: 'Only 8' })]), /facts\.json says "At least 8"/);
   assert.throws(() => trimFacts([fact(), fact()], [row()]), /duplicate/);
   // The two approved conflicts need the figure that qualifies them.
   const conflict = { id: 'F-006', status: 'conflict' };
@@ -50,17 +54,20 @@ test('figure text is compared with the exact amount at the precision it prints',
   assert.ok(!textMatchesValue('₱19.48 million', 19478253000));
 });
 
-test('the figure table is read with its chart forms', () => {
-  const table = '## Figures used\n\n| ID | Token |\n| --- | --- |\n| F-289 | `{{F-289\\|chart}}` | ₱74.4 billion | 2027 (NEP) | verified | S2 |\n\n## Next\n| F-1 | x |';
-  assert.deepEqual(readFigureTable(table), [{ id: 'F-289', chart: true, text: '₱74.4 billion', stage: '2027 (NEP)', status: 'verified' }]);
+test('the figure table is read with its chart and sentence-start forms', () => {
+  const table = '## Figures used\n\n| ID | Token |\n| --- | --- |\n| F-289 | `{{F-289\\|chart}}` | ₱74.4 billion | 2027 (NEP) | verified | S2 |\n| F-536 | `{{F-536\\|start}}` | At least 8 | 2027 (bicam) | verified | S3 |\n\n## Next\n| F-1 | x |';
+  assert.deepEqual(readFigureTable(table), [
+    { id: 'F-289', form: 'chart', text: '₱74.4 billion', stage: '2027 (NEP)', status: 'verified' },
+    { id: 'F-536', form: 'start', text: 'At least 8', stage: '2027 (bicam)', status: 'verified' },
+  ]);
 });
 
 test('typed figures are found, and dates and references are not', () => {
-  for (const text of ['₱5', '584 projects', '7,880', 'about 8', '12%', 'two billion pesos', 'P19.5', '2,027 roads', '2027 projects', '₱2027', 'PHP']) {
+  for (const text of ['₱5', '584 projects', '7,880', 'about 8', '12%', 'two billion pesos', 'billions of pesos', 'thousands of projects', 'Example 12', 'P19.5', '2,027 roads', '2027 projects', '₱2027', 'PHP']) {
     assert.notEqual(findStrayFigures(text).length, 0, text);
   }
   for (const text of ['29 December 2026', 'the 2027 budget', '4Ps', 'pages 11, 24, 26 and 27', 'page 4 (Table 1)', 'section 4.9', 'PDF page 1119', 'PDF, 1.7 MB',
-    'PSA OpenSTAT table 0191A6DTHP8', 'As of 4 January 2027: signed', 'budget assessment, 29 December 2026 (line-item table and section 4.9)', 'in 2027.', 'one question: who decides?']) {
+    'PSA OpenSTAT table 0191A6DTHP8', 'As of 4 January 2027: signed', 'budget assessment, 29 December 2026 (line-item table and section 4.9)', 'in 2027.', 'On 29 December, the', 'Example 1: a hospital bill', 'billions of pesos in aid and thousands of added projects', 'one question: who decides?']) {
     assert.deepEqual(findStrayFigures(text), [], text);
   }
 });
@@ -79,7 +86,7 @@ test('the bicam figures only render beside the figure that qualifies them', () =
   assert.throws(() => html(h(Fact, { id: 'F-006' })), /may only be shown with F-536/);
   assert.throws(() => html(h(Fact, { id: 'F-007' })), /may only be shown with F-536/);
   const group = (...ids: Array<'F-006' | 'F-007' | 'F-536'>) =>
-    html(h(FactGroup, { includes: ['F-536'], children: ids.map((id) => h('p', { key: id }, h(Fact, { id }))) }));
+    html(h(FactGroup, { includes: ['F-536'], children: ids.map((id) => h('p', { key: id }, id === 'F-536' ? h(Fact, { id, start: true }) : h(Fact, { id }))) }));
   assert.deepEqual(checkRenderedPage(group('F-006', 'F-007', 'F-536')), []);
   assert.match(checkRenderedPage(group('F-006'))[0], /F-536: missing from the group/);
 });
@@ -108,11 +115,11 @@ test('every budget status renders a complete page with no typed figure', () => {
 
 test('the status switch drives wording that follows the result', () => {
   const none = getStatusCopy(SAMPLE_STATUSES['results-none']);
-  assert.match(none.headline, /what is still open on aid$/);
+  assert.match(none.subhead, /None of the added projects were vetoed\. No new rule on referrals has been found\.$/);
   assert.equal(none.statusLine.veto, 'Veto: none of the added projects');
   assert.match(none.next.paragraphs[1], /^The added projects stay in the budget/);
   const all = getStatusCopy(SAMPLE_STATUSES['results-all']);
-  assert.match(all.headline, /and to the rules on aid$/);
+  assert.match(all.subhead, /The added projects the letter named were vetoed\. New rules on aid now cover referrals\.$/);
   assert.equal(all.statusLine.rules, 'Rules on aid: issued on 12 January 2027');
   assert.equal(getStatusCopy(SAMPLE_STATUSES.before).ask.happened, null);
   assert.match(getStatusCopy(SAMPLE_STATUSES['law-without-signature']).statusLine.date, /became law on 4 January 2027, without a signature$/);
@@ -123,6 +130,17 @@ test('the status switch drives wording that follows the result', () => {
   }
   assert.throws(() => formatDate('2027-02-30'), /not a YYYY-MM-DD date/);
   assert.ok(STATUS.asOf <= new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10), 'the "as of" date is in the future');
+});
+
+test('only the page before the signing says that the budget is waiting', () => {
+  for (const [name, status] of Object.entries(SAMPLE_STATUSES)) {
+    const { seo, ...copy } = getStatusCopy(status);
+    const everywhere = [html(h(Sections, { status })), ...strings(seo), ...strings(copy)].join('\n');
+    assert.equal(/waiting|Before signing/i.test(everywhere.replace(/data-answer="waiting"/g, '')), status.state === 'before', name);
+  }
+  // Social platforms keep old previews, so the share text never says it.
+  const { shareTitle, shareText } = getStatusCopy(SAMPLE_STATUSES.before).seo;
+  assert.doesNotMatch(shareTitle + shareText, /waiting/i);
 });
 
 test('section code has no typed figures and no raw colours or fonts', () => {

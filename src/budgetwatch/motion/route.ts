@@ -28,7 +28,7 @@ export interface Room {
   width: number;
   height: number;
   wide: boolean;
-  /** Where the way comes from and where it ends, if something on the page decides that. */
+  /** Where the way comes from and where it ends, if something on the page decides that. For a lead-in, the two ends of its straight line. */
   from?: Point;
   to?: Point;
   start?: Box;
@@ -56,17 +56,20 @@ export interface Plan {
 }
 
 /** Decides where the way goes. The two branches are the same points, mirrored. */
-export function planRoute({ kind, width: W, height: H, wide, from, to, start, sides, end }: Room): Plan {
+export function planRoute({ kind, width: W, wide, from, to, start, sides, end }: Room): Plan {
   if (kind === 'lead-in') {
-    if (wide && from) {
-      const [x, y] = from;
+    if (!from || !to || !start) throw new Error('budgetwatch: the lead-in needs its line and the room for its objects');
+    const at = (x: number, y: number): Point => [start.x + start.width * x, start.y + start.height * y];
+    const [x, y] = to;
+    if (wide) {
       return {
-        trunk: { soft: 34, points: [from, [x + 10, y + 50], [W * 0.43, y + 150], [W * 0.47, H * 0.5], [W * 0.4, H * 0.66], [W * 0.16, H * 0.78], [W * 0.24, H * 0.92], [W * 0.62, H * 0.985], [W * 1.1, H * 0.985]] },
+        trunk: { soft: 34, points: [from, to, [x + 130, y + 6], [at(0.43, 0)[0], y + 110], at(0.47, 0.5), at(0.4, 0.66), at(0.16, 0.78), at(0.24, 0.92), at(0.62, 0.985), at(1.1, 0.985)] },
         road: [22, 60],
       };
     }
+    // It leaves the window beside the words, and comes back below them.
     return {
-      trunk: { soft: 22, points: [[W * 0.86, -34], [W * 0.8, 50], [W * 0.5, H * 0.27], [W * 0.16, H * 0.45], [W * 0.25, H * 0.63], [W * 0.66, H * 0.75], [W * 1.1, H * 0.81]] },
+      trunk: { soft: 22, points: [from, to, [W + 50, y + 12], [W + 60, y + 90], [W + 60, start.y - 60], at(0.86, 0.02), at(0.72, 0.13), at(0.5, 0.27), at(0.16, 0.45), at(0.25, 0.63), at(0.66, 0.75), at(1.1, 0.81)] },
       road: [18, 36],
     };
   }
@@ -87,7 +90,7 @@ export function planRoute({ kind, width: W, height: H, wide, from, to, start, si
   let trunk: Bend;
   if (kind === 'line') {
     const [x, y] = from ?? [middle, below];
-    const swing = (wide ? 0.12 : 0.2) * page;
+    const swing = Math.min((wide ? 0.12 : 0.2) * page, (split - y) * 0.7);
     trunk = { soft: 40 * scale, points: [[x, y], [x, y + 30 * scale], [middle - swing, y + (split - y) * 0.46], [middle, split - 50 * scale], [middle, split]] };
   } else {
     // In from the right, a wide bend to the left round the start, a tight one to the right, and down to

@@ -18,5 +18,5 @@ export const REPORT_ERROR_URL = '/contact';
 
 export const SHARE_IMAGE = {
   url: '/budgetwatch/share.jpg',
-  alt: 'Who decides? A road at night splits in two. One branch passes a notice board, the other an office door.',
+  alt: 'The words “Who decides?” in glowing, grainy letters on a night-dark ground. A dashed line of light splits in two around a notice board and an office door, then joins again.',
 } as const;

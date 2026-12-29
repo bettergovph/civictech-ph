@@ -1,12 +1,8 @@
-.bw-s3-text {
-  padding-top: 2rem;
-}
-
-.bw-s3-lights {
+.bw-s3b-lights {
   padding-top: var(--bw-between);
 }
 
-.bw-s3-how {
+.bw-s3b-how {
   margin-top: 1rem;
 }
 
@@ -37,7 +33,7 @@
 }
 
 .bw-gate {
-  min-height: 68px;
+  min-height: 60px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -244,10 +240,6 @@
 }
 
 @media (min-width: 900px) {
-  .bw-s3-text .bw-text {
-    margin-left: 50%;
-  }
-
   .bw-lights {
     margin-top: 5rem;
     grid-template-columns: 2fr 1fr;

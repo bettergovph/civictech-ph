@@ -3,7 +3,7 @@ import { isWide } from './loop';
 import { channels, type Palette } from './palette';
 
 /** The parts of the page, in the order of the shader's `sky`. Each names its own in `data-field`. */
-const SKIES = ['letter', 'help', 'aid', 'road', 'columns', 'regions', 'black', 'next', 'notes'] as const;
+const SKIES = ['letter', 'help', 'aid', 'road', 'columns', 'regions', 'black', 'next', 'notes', 'wide'] as const;
 export type SkyName = (typeof SKIES)[number];
 
 /**
@@ -25,7 +25,8 @@ void sky(float s, out vec4 g, out vec4 h){
   else if(s<5.5){ g=vec4(-.05,.36,.44,.72); h=vec4(1.05,.80,.44,.72); }
   else if(s<6.5){ g=vec4(1.1,.5,.3,0.); h=vec4(-.1,.5,.3,0.); } // the letter speaks: no violet at all
   else if(s<7.5){ g=vec4(.50,-.06,.60,.90); h=vec4(1.04,.60,.36,.40); }
-  else          { g=vec4(.02,-.10,.40,.34); h=vec4(1.0,1.1,.36,.26); }
+  else if(s<8.5){ g=vec4(.02,-.10,.40,.34); h=vec4(1.0,1.1,.36,.26); }
+  else          { g=vec4(.5,1.0,.85,.34); h=vec4(.5,-.2,.5,.1); }  // far behind the wide land
 }
 float pool(vec2 p, vec4 g){ float d=length(p-g.xy)/g.z; return g.w*exp(-d*d*2.4); }
 void main(){

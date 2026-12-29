@@ -1,0 +1,77 @@
+/* The land stays in the window while the words scroll past in front of it. */
+.bw-bridge {
+  position: relative;
+  height: 118vh;
+  margin-top: 1rem;
+}
+
+.bw-bridge-land {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  mask-image: linear-gradient(transparent, var(--bw-night) 16%, var(--bw-night) 84%, transparent);
+}
+
+.bw-bridge-land :is(canvas, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bw-bridge-layout {
+  position: absolute;
+  inset: 0;
+}
+
+.bw-bridge-before {
+  position: absolute;
+  top: 30vh;
+  margin-left: -20px;
+  padding: 14px 20px;
+  background: radial-gradient(closest-side, var(--bw-night) 55%, transparent);
+  font: var(--bw-text-say);
+}
+
+.bw-bridge-words {
+  position: absolute;
+  top: 70vh;
+  width: min(100%, 44rem);
+  transform: translateY(-50%);
+}
+
+/* The outlines pass behind the words, never through them. */
+.bw-bridge-words::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -40px -20px;
+  background: radial-gradient(closest-side, var(--bw-night) 62%, transparent);
+}
+
+.bw-bridge-heading {
+  font: var(--bw-text-lead);
+  font-stretch: var(--bw-wide);
+  letter-spacing: var(--bw-track-poster);
+}
+
+.bw-bridge-say {
+  max-width: var(--bw-column);
+  margin-top: 1.5rem;
+  font: var(--bw-text-say);
+}
+
+@media print {
+  .bw-bridge,
+  .bw-bridge-layout,
+  .bw-bridge-layout > * {
+    position: static;
+    height: auto;
+    transform: none;
+  }
+
+  .bw-bridge-land {
+    display: none;
+  }
+}

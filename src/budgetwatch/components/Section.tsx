@@ -8,6 +8,8 @@ interface SectionProps {
   id: string;
   /** How the night behind it looks. */
   field: SkyName;
+  /** A line above the heading that says what this part is. */
+  label?: string;
   heading: ReactNode;
   /** Reading text beside or under the heading. */
   intro?: ReactNode;
@@ -17,11 +19,14 @@ interface SectionProps {
 }
 
 /** A section with its large heading. Everything after `intro` lays itself out over the whole window. */
-export function Section({ id, field, heading, intro, beside, children }: SectionProps) {
+export function Section({ id, field, label, heading, intro, beside, children }: SectionProps) {
   return (
     <section id={id} className="bw-section" data-field={field} aria-labelledby={`${id}-heading`}>
       <div className="bw-wrap bw-section-top">
-        <h2 className="bw-heading lit-type" id={`${id}-heading`}>{heading}</h2>
+        <div>
+          {label && <p className="bw-section-label">{label}</p>}
+          <h2 className="bw-heading lit-type" id={`${id}-heading`}>{heading}</h2>
+        </div>
         {intro && <div className="bw-text">{intro}</div>}
         {beside && <Model id={beside} className="bw-beside" />}
       </div>

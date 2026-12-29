@@ -85,7 +85,7 @@ export function checkRenderedPage(html: string): string[] {
     if (id) run += ' ';
     stack.push({
       tag,
-      fact: id ? { id, form: attributes.get('data-fact-form') === 'chart' ? 'chart' : 'text', text: '' } : undefined,
+      fact: id ? { id, form: (attributes.get('data-fact-form') ?? 'text') as FactForm, text: '' } : undefined,
       group: includes === undefined ? undefined : { includes: includes.split(' ').filter(Boolean), ids: new Set() },
     });
   }

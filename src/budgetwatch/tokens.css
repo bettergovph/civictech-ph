@@ -156,6 +156,7 @@
     radial-gradient(36% 30% at -8% 106%, #1d1147 0%, transparent 100%), #05030f;
 
   /* Type: weight size / line height family. Width and tracking are separate. */
+  --bw-text-lead: 850 min(12.4vw, 4.5rem) / 0.94 var(--font-sans);
   --bw-text-poster: 850 min(19vw, 5.6rem) / 0.86 var(--font-sans);
   --bw-text-headline: 620 1.4375rem / 1.18 var(--font-sans);
   --bw-text-section: 560 2.25rem / 1.04 var(--font-sans);
@@ -188,7 +189,7 @@
   --bw-margin: 20px;
   --bw-page: 1120px;
   --bw-column: 34rem;
-  --bw-between: 2.75rem;
+  --bw-between: 2.5rem;
   --bw-letter-before: 5vh;
   --bw-letter-after: 2vh;
   --bw-header: 60px;
@@ -201,7 +202,7 @@
   --bw-slide-label: 6px;
 
   /* How much scrolling the picture of a loop waits for. motion/road.ts reads it from the page. */
-  --bw-hold: 14vh;
+  --bw-hold: 10vh;
 
   --bw-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --bw-ease-bar: cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -209,6 +210,7 @@
 
 @media (min-width: 900px) {
   :root {
+    --bw-text-lead: 850 min(6.4vw, 5.75rem) / 0.92 var(--font-sans);
     --bw-text-poster: 850 8rem / 0.84 var(--font-sans);
     --bw-text-headline: 600 1.8125rem / 1.16 var(--font-sans);
     --bw-text-section: 560 3.25rem / 1.02 var(--font-sans);

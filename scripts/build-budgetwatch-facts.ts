@@ -34,7 +34,7 @@ interface SourceFact {
 
 interface Row {
   id: string;
-  chart: boolean;
+  form: 'text' | 'chart' | 'start';
   text: string;
   stage: string;
   status: string;
@@ -47,6 +47,7 @@ export interface TrimmedFact {
   stage: string;
   text?: string;
   chart?: string;
+  start?: string;
   shownWith?: string;
 }
 
@@ -60,9 +61,9 @@ export function readFigureTable(markdown: string): Row[] {
     .map((line) => {
       const cells = line.split(/(?<!\\)\|/).slice(1, -1).map((cell) => cell.trim());
       const [id, token, text, stage, status] = cells;
-      const match = token.match(/^`\{\{(F-\d+)(\\\|chart)?\}\}`$/);
+      const match = token.match(/^`\{\{(F-\d+)(?:\\\|(chart|start))?\}\}`$/);
       if (!match || match[1] !== id) throw new Error(`${id}: token ${token} does not match its row`);
-      return { id, chart: Boolean(match[2]), text, stage, status };
+      return { id, form: (match[2] ?? 'text') as Row['form'], text, stage, status };
     });
 }
 
@@ -101,11 +102,13 @@ export function trimFacts(facts: SourceFact[], rows: Row[]): Record<string, Trim
       problems.push(`${row.id}: the table says "${row.stage}", facts.json says ${fact.fiscal_year} ${fact.budget_stage}`);
     }
 
-    if (row.chart) {
+    if (row.form === 'chart') {
       const approved = fact.note.match(/Rounded form a chart may use: (₱[\d.,]+ (?:million|billion|trillion))/)?.[1];
       if (approved !== row.text) problems.push(`${row.id}: chart form "${row.text}" is not the approved "${approved}"`);
-    } else if (fact.display !== row.text) {
-      problems.push(`${row.id}: the table says "${row.text}", facts.json says "${fact.display}"`);
+    } else {
+      // At the start of a sentence only the first letter may differ.
+      const approved = row.form === 'start' ? fact.display[0].toUpperCase() + fact.display.slice(1) : fact.display;
+      if (approved !== row.text) problems.push(`${row.id}: the table says "${row.text}", facts.json says "${approved}"`);
     }
     if (!textMatchesValue(row.text, fact.value)) problems.push(`${row.id}: "${row.text}" does not match the value ${fact.value}`);
 
@@ -114,7 +117,7 @@ export function trimFacts(facts: SourceFact[], rows: Row[]): Record<string, Trim
       unit: fact.unit,
       fiscalYear: fact.fiscal_year,
       stage,
-      ...(row.chart ? { chart: row.text } : { text: row.text }),
+      [row.form]: row.text,
       ...(shownWith ? { shownWith } : {}),
     };
   }

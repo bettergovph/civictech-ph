@@ -216,4 +216,16 @@ function gate() {
   return p.done();
 }
 
-export const MODELS = { bill: bill(), sheet: sheet(), board: board(), door: door(), book: book(), counter: counter(), gate: gate() };
+/** An ordinary desk, seen from the front and a little above. Empty: nothing lies on it and nobody sits there. */
+function desk() {
+  const p = pen({ height: 118, anchors: { road: [0, 50, 0] } });
+  const { line, box } = p;
+  box('top', -100, -34, -38, 100, -26, 38);
+  for (const side of [-1, 1]) box('legs', side * 74 - 18, -26, -30, side * 74 + 18, 50, 30);
+  line('edge', 'legs', [[-56, 12, -30], [56, 12, -30]]);
+  // Two plain drawers on each side.
+  for (const side of [-1, 1]) for (const y of [0, 25]) line('detail', 'legs', [[side * 74 - 18, y, 30], [side * 74 + 18, y, 30]]);
+  return p.done();
+}
+
+export const MODELS = { bill: bill(), sheet: sheet(), board: board(), door: door(), book: book(), counter: counter(), gate: gate(), desk: desk() };

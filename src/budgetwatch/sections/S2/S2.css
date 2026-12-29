@@ -1,9 +1,0 @@
-.bw-s2-text {
-  padding-top: 2.25rem;
-}
-
-@media (min-width: 900px) {
-  .bw-s2-text .bw-text {
-    margin-left: 50%;
-  }
-}

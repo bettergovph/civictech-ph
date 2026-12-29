@@ -14,17 +14,10 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
       <div className="bw-wrap bw-notes">
         <h2 className="bw-finding" id="about-heading">About this page</h2>
 
-        <Note title="The letter">
-          <p>
-            The letter is dated 29 December 2026. It comes from the Roundtable for Inclusive Development, the People’s Budget Coalition and
-            BetterGov.ph, and is addressed to the President and the budget secretary.
-          </p>
-        </Note>
-
         <Note title="Who made it">
           <p>
-            CivicTech Journal is a project of BetterGov.ph, one of the three groups that wrote the letter. This page explains what the letter
-            asks. It is <strong>not an independent review</strong> of the letter, and it is not a government page.
+            CivicTech Journal is a project of BetterGov.ph, one of the three groups that wrote the letter. The letter is addressed to the
+            President and the budget secretary. This page explains what the letter asks. It is <strong>not an independent review</strong> of the letter, and it is not a government page.
           </p>
         </Note>
 

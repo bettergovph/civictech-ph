@@ -58,20 +58,22 @@ function measure(figure: HTMLElement, kind: Kind) {
     const rect = element.getBoundingClientRect();
     return [rect.left - origin.left + x, rect.top - origin.top + y];
   };
-  let from: Point | undefined;
-  if (kind === 'line') from = touching('start', 'out');
+  let from = kind === 'line' ? touching('start', 'out') : undefined;
+  let to = touching('end', 'in');
   if (kind === 'lead-in') {
-    const mark = document.querySelector('[data-question]')?.getBoundingClientRect();
-    if (mark) from = [mark.left - origin.left + mark.width * 0.42, mark.bottom - origin.top - mark.height * 0.1];
+    const line = document.querySelector('[data-sign-here]')!.getBoundingClientRect();
+    const y = line.top - origin.top + line.height / 2;
+    from = [line.left - origin.left, y];
+    to = [line.right - origin.left, y];
   }
   return {
-    kind, width: figure.clientWidth, height: figure.clientHeight, wide: isWide(), from, to: touching('end', 'in'),
+    kind, width: figure.clientWidth, height: figure.clientHeight, wide: isWide(), from, to,
     start: box('start'), sides: box('sides'), end: box('end'),
   };
 }
 
 /**
- * Draws the ways: large dashes that lead out of the question, the plain dashed line of a hospital bill, and
+ * Draws the ways: large dashes that lead from the line under the headline into the page, the plain dashed line of a hospital bill, and
  * the road of a project. Two lights travel each one, always side by side. Where they are depends on
  * the scroll position only, so scrolling back sends them back.
  *
@@ -101,6 +103,8 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
     let tiles: Tile[] = [];
     let top = 0;
     let width = 0;
+    /** How long the empty line under the headline is. The two lights wait at its end until the reader sets off. */
+    let line = 0;
     /** The loop's middle, and how much scrolling the figure waits for when that is centred. */
     let centre = 0;
     let hold = 0;
@@ -125,6 +129,7 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
       planned = key;
       width = room.width;
       route = buildRoute(plan);
+      line = kind === 'lead-in' ? room.to![0] - room.from![0] : 0;
       if (kind !== 'lead-in') {
         const [split, join] = [route.parts[1].spots[0].y, route.parts[3].spots[0].y];
         const fits = join - split < now.height * 0.96;
@@ -183,7 +188,7 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
 
       // The wireframe ground stays away from words.
       const origin = figure.getBoundingClientRect();
-      const words = [...figure.querySelectorAll('.bw-stop-label')].map((label) => label.getBoundingClientRect());
+      const words = [...figure.parentElement!.querySelectorAll('.bw-stop-label, .bw-headline, .bw-s1-text')].map((label) => label.getBoundingClientRect());
       const onWords = ({ x, y }: { x: number; y: number }) => words.some((r) =>
         x + origin.left > r.left - 10 && x + origin.left < r.right + 10 && y + origin.top > r.top - 8 && y + origin.top < r.bottom + 8);
       for (const road of ribbons) {
@@ -460,9 +465,12 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
     onLayout(layout);
     let waited = 0;
     each((seconds) => {
-      const target = now.still ? route.length : route.reach(level());
+      const target = now.still ? route.length : line ? Math.min(route.reach(level()), line + now.y * 4) : route.reach(level());
       const before = head;
-      head = head < 0 || now.still ? target : head + (target - head) * (1 - Math.exp(-seconds * 11));
+      if (head < 0) head = line && now.y < now.height ? 0 : target;
+      // The first line is drawn at the pace of a pen.
+      const pace = line && head < line * 0.98 && now.y < 4 ? 2.4 : 11;
+      head = now.still ? target : head + (target - head) * (1 - Math.exp(-seconds * pace));
       if (Math.abs(target - head) < 0.4) head = target;
       if (head !== before) touch(Math.min(before, head) - 60, Math.max(before, head) + 60, 180);
 

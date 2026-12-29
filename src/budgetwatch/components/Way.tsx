@@ -27,8 +27,8 @@ interface WayProps {
  * the figure's height. Only for the still picture; the script measures the real page.
  */
 const TYPICAL = {
-  line: { narrow: { height: 1325, start: [0, 263], sides: [533, 301], end: [1104, 221] }, wide: { height: 1915, start: [0, 365], sides: [745, 422], end: [1517, 399] } },
-  road: { narrow: { height: 1507, start: [0, 266], sides: [696, 300], end: [1286, 221] }, wide: { height: 2114, start: [0, 477], sides: [947, 398], end: [1715, 399] } },
+  line: { narrow: { height: 1107, start: [0, 209], sides: [397, 301], end: [904, 203] }, wide: { height: 1911, start: [0, 361], sides: [741, 422], end: [1513, 399] } },
+  road: { narrow: { height: 1295, start: [0, 258], sides: [584, 300], end: [1092, 203] }, wide: { height: 2114, start: [0, 477], sides: [947, 398], end: [1715, 399] } },
 } as const;
 
 /** The finished way for a reader without scripts, stretched over the figure. */
@@ -86,7 +86,10 @@ export function Way({ kind, description, start, left, right, end, tap }: WayProp
   );
 }
 
-/** Large dashes that lead out of the question, past a few objects and on into the page. */
+/**
+ * Large dashes: first the empty line under the headline, one to sign on, then a curve past a few objects
+ * and on into the page. It covers the whole top of the page, and the objects keep to their own part of it.
+ */
 export function LeadIn({ children }: { children: ReactNode }) {
-  return <div className="bw-lead-in" data-way="lead-in">{children}</div>;
+  return <div className="bw-lead-in" data-way="lead-in"><div className="bw-lead-in-room" data-stop="start">{children}</div></div>;
 }

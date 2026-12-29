@@ -82,13 +82,13 @@ function Gate({ stage, children }: { stage: string; children?: ReactNode }) {
  */
 export function Lights() {
   return (
-    <div className="bw-s3-lights" data-field="columns">
+    <div className="bw-s3b-lights" data-field="columns">
       <div className="bw-wrap">
         <h3 className="bw-finding">
           On BetterGov.ph’s list, one group of projects <strong>first appears in the bicam</strong>. A <strong>larger group</strong> began in
           the House or Senate.
         </h3>
-        <p className="bw-s3-how bw-text">One light is one project. The amber bars show the amounts.</p>
+        <p className="bw-s3b-how bw-text">One light is one project. The amber bars show the amounts.</p>
 
         <Group
           id="bicam"
@@ -109,7 +109,7 @@ export function Lights() {
           <FactGroup includes={['F-536']} className="bw-lights-result">
             <p className="bw-lights-count"><Fact id="F-006" /></p>
             <p className="bw-lights-sentence">
-              But <span data-marks=""><Key><Fact id="F-536" /></Key></span> of these appeared in an earlier version of the budget.
+              <span data-marks=""><Key><Fact id="F-536" start /></Key></span> were in an earlier version of the budget.
             </p>
             <div className="bw-lights-amount">
               <p><Fact id="F-007" /></p>

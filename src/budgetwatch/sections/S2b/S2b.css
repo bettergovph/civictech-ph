@@ -1,47 +1,47 @@
-.bw-s2c {
-  padding-top: var(--bw-between);
+.bw-s2b {
+  padding-top: 1rem;
 }
 
-.bw-s2c .bw-finding-row {
+.bw-s2b .bw-finding-row {
   margin-top: 1.5rem;
 }
 
-.bw-s2c-group {
+.bw-s2b-group {
   margin-top: 2.25rem;
 }
 
-.bw-s2c-label {
+.bw-s2b-label {
   font: var(--bw-text-group);
 }
 
-.bw-s2c-program {
+.bw-s2b-program {
   margin-top: 1.25rem;
 }
 
-.bw-s2c-program + .bw-s2c-program {
+.bw-s2b-program + .bw-s2b-program {
   margin-top: 2.25rem;
 }
 
-.bw-s2c-name {
+.bw-s2b-name {
   width: fit-content;
   font: var(--bw-text-name);
   font-stretch: var(--bw-broad);
   letter-spacing: var(--bw-track-section);
 }
 
-.bw-s2c-head p {
+.bw-s2b-head p {
   max-width: var(--bw-column);
   margin-top: 6px;
 }
 
-.bw-s2c-rows {
+.bw-s2b-rows {
   margin-top: 16px;
   display: grid;
   gap: 6px;
 }
 
 /* The name of the stage and its amount on one line. If they do not fit, the amount goes below. */
-.bw-s2c-figure {
+.bw-s2b-figure {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -49,34 +49,34 @@
   gap: 0 8px;
 }
 
-.bw-s2c-figure strong {
+.bw-s2b-figure strong {
   font: var(--bw-text-amount);
   white-space: nowrap;
 }
 
-.bw-s2c-parts {
+.bw-s2b-parts {
   margin-right: var(--bw-bar-room);
   display: grid;
   grid-template-columns: calc(var(--bw-from) * 100%) minmax(0, 1fr);
   line-height: var(--bw-leading-tight);
 }
 
-.bw-s2c-parts p {
+.bw-s2b-parts p {
   padding-right: 8px;
 }
 
-.bw-s2c-parts strong {
+.bw-s2b-parts strong {
   display: block;
 }
 
-.bw-s2c-parts .bw-s2c-returned {
+.bw-s2b-parts .bw-s2b-returned {
   margin-right: calc(var(--bw-bar-room) * -1);
   padding-right: 0;
 }
 
 /* The court-ordered return slides off, so the rest of 2026 can be compared with the bars below. */
 .bw-bar[data-returned],
-.bw-s2c-returned {
+.bw-s2b-returned {
   transition: transform 0.5s var(--bw-ease);
 }
 
@@ -84,42 +84,42 @@
   transform: translateX(var(--bw-slide));
 }
 
-[data-apart] .bw-s2c-returned {
+[data-apart] .bw-s2b-returned {
   transform: translateX(var(--bw-slide-label));
 }
 
-.bw-s2c-beside {
+.bw-s2b-beside {
   max-width: var(--bw-column);
   margin-top: 10px;
 }
 
-.bw-s2c-after {
+.bw-s2b-after {
   margin-top: 1.75rem;
 }
 
 @media (min-width: 900px) {
-  .bw-s2c-group {
+  .bw-s2b-group {
     margin-top: 4.5rem;
   }
 
-  .bw-s2c-program {
+  .bw-s2b-program {
     display: grid;
     grid-template-columns: 300px 1fr;
     column-gap: 48px;
   }
 
-  .bw-s2c-program + .bw-s2c-program {
+  .bw-s2b-program + .bw-s2b-program {
     margin-top: 4rem;
   }
 
-  .bw-s2c-rows {
+  .bw-s2b-rows {
     margin-top: 0;
   }
 }
 
 /* On a phone the bill has just been on screen. */
 @media (max-width: 899px) {
-  .bw-s2c .bw-beside {
+  .bw-s2b .bw-beside {
     display: none;
   }
 }

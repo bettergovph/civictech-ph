@@ -1,0 +1,30 @@
+/* The page's question, alone in a dark window. */
+.bw-question {
+  display: grid;
+  align-content: center;
+  min-height: 48vh;
+  margin-top: 1.5rem;
+}
+
+.bw-poster {
+  width: fit-content;
+  font: var(--bw-text-poster);
+  font-stretch: var(--bw-wide);
+  letter-spacing: var(--bw-track-poster);
+}
+
+.bw-question-say {
+  max-width: var(--bw-column);
+  margin-top: 1.25rem;
+  font: var(--bw-text-say);
+}
+
+@media (min-width: 900px) {
+  .bw-question {
+    min-height: 88vh;
+  }
+
+  .bw-question-say {
+    margin-top: 2.25rem;
+  }
+}

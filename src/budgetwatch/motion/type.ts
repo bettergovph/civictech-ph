@@ -10,7 +10,6 @@ export function startType({ now, each, onLayout }: Loop) {
     body.className = 'bw-deep';
     body.setAttribute('aria-hidden', 'true');
     body.innerHTML = element.innerHTML;
-    body.querySelectorAll('[data-question]').forEach((mark) => mark.removeAttribute('data-question'));
     body.querySelectorAll('.lit-type').forEach((word) => word.classList.remove('lit-type'));
     element.append(body);
   }

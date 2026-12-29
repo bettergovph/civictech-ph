@@ -2,8 +2,8 @@ import { FACTS } from './facts.generated';
 
 export type FactId = keyof typeof FACTS;
 
-/** `text` is the approved wording for sentences; `chart` is the rounded form approved for charts. */
-export type FactForm = 'text' | 'chart';
+/** `text` is the approved wording for sentences, and `start` the same with a capital letter. `chart` is the rounded form approved for charts. */
+export type FactForm = 'text' | 'start' | 'chart';
 
 /** IDs that have an approved text in the given form. */
 export type FactIdWith<Form extends FactForm> = {
@@ -16,6 +16,7 @@ export interface FactRecord {
   fiscalYear: number;
   stage: 'gaa' | 'proposal' | 'bill';
   text?: string;
+  start?: string;
   chart?: string;
   /** This figure may only appear beside this other one. */
   shownWith?: FactId;

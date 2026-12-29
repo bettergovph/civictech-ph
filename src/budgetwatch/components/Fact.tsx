@@ -1,23 +1,27 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import { factText, getFact, type FactId, type FactIdWith } from '../facts';
+import { factText, getFact, type FactForm, type FactId, type FactIdWith } from '../facts';
 
 const FactGroupContext = createContext<readonly FactId[]>([]);
 
-type FactProps = { id: FactIdWith<'text'>; chart?: false } | { id: FactIdWith<'chart'>; chart: true };
+type FactProps =
+  | { id: FactIdWith<'text'>; chart?: false; start?: false }
+  | { id: FactIdWith<'chart'>; chart: true; start?: false }
+  | { id: FactIdWith<'start'>; start: true; chart?: false };
 
 /**
  * Prints one approved figure. This is the only way a budget figure reaches the page:
- * `<Fact id="F-554" />` in text, `<Fact id="F-289" chart />` for a form approved for charts.
+ * `<Fact id="F-554" />` in text, `<Fact id="F-536" start />` at the start of a sentence, `<Fact id="F-289" chart />` for a form approved for charts.
  */
-export function Fact({ id, chart }: FactProps) {
+export function Fact({ id, chart, start }: FactProps) {
+  const form: FactForm = chart ? 'chart' : start ? 'start' : 'text';
   const group = useContext(FactGroupContext);
   const fact = getFact(id);
   if (fact.shownWith && !group.includes(fact.shownWith)) {
     throw new Error(`budgetwatch: ${id} may only be shown with ${fact.shownWith}. Put both in <FactGroup includes={['${fact.shownWith}']}>.`);
   }
   return (
-    <data value={fact.value ?? undefined} data-fact={id} data-fact-form={chart ? 'chart' : undefined}>
-      {factText(id, chart ? 'chart' : 'text')}
+    <data value={fact.value ?? undefined} data-fact={id} data-fact-form={form === 'text' ? undefined : form}>
+      {factText(id, form)}
     </data>
   );
 }

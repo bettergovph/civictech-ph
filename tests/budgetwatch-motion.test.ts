@@ -19,7 +19,7 @@ import { Sections } from '../src/budgetwatch/Sections';
 function layOut(kind: Exclude<Kind, 'lead-in'>, width: number, tall: number) {
   const wide = width >= 900;
   const middle = width / 2;
-  const [start, before, after] = kind === 'road' ? (wide ? [477, 470, 370] : [266, 372, 246]) : wide ? [365, 380, 350] : [247, 222, 232];
+  const [start, before, after] = kind === 'road' ? (wide ? [477, 470, 370] : [258, 326, 208]) : wide ? [361, 380, 350] : [209, 188, 206];
   const across = wide ? Math.min(width - 340, 820) : Math.min(width - (kind === 'road' ? 100 : 96), 432);
   const box = (x: number, y: number, w: number, h: number) => ({ x, y, width: w, height: h });
   const sides = box(middle - across / 2, start + before, across, tall);
@@ -27,7 +27,7 @@ function layOut(kind: Exclude<Kind, 'lead-in'>, width: number, tall: number) {
   const first = wide ? box(0, 0, width, start) : kind === 'road' ? box(middle - 49, 0, Math.min(width * 0.6, 225), start) : box(middle - 120, 0, 240, start);
   const room = { kind, width, height: end.y + end.height, wide, from: [middle, start - 4] as const, to: [middle, end.y + 60] as const, start: first, sides, end };
   // The words of the start stand under its object. Those of a hospital bill stand above it.
-  const label = kind === 'road' ? box(wide ? middle - 100 : first.x + first.width / 2 - 65, start - 30, wide ? 200 : 130, 28) : box(middle - 80, 24, 160, 24);
+  const label = kind === 'road' ? box(wide ? middle - 100 : first.x + first.width / 2 - 65, start - 30, wide ? 200 : 130, 28) : box(middle - 80, wide ? 24 : 12, 160, 24);
   // The board and the door are drawn inside their boxes; the words fill the whole width below them.
   const [air, art] = wide ? [40, tall - 80] : [14, 130];
   const objects = box(sides.x + air, sides.y + 12, across - 2 * air, art - 12);
@@ -116,7 +116,7 @@ test('the HTML is the finished page: nothing in it is hidden, waiting or half op
 });
 
 test('one rule shows and hides the bicam count, what limits it, and the amount', () => {
-  const css = fs.readFileSync('src/budgetwatch/sections/S3/S3.css', 'utf8').replace(/@media[^{]*\{/g, '');
+  const css = fs.readFileSync('src/budgetwatch/sections/S3b/S3b.css', 'utf8').replace(/@media[^{]*\{/g, '');
   const hiding = [...css.matchAll(/([^{}]+)\{[^}]*(?:opacity: 0|display: none|visibility)[^}]*\}/g)].map((match) => match[1]);
   assert.deepEqual(hiding.filter((selector) => /count|sentence|amount|marks/.test(selector)), []);
   assert.equal(hiding.filter((selector) => /bw-lights-bicam[^\n]*bw-lights-result/.test(selector)).length, 1);

@@ -1,0 +1,93 @@
+/* The five stops. Their line crosses the whole window, and two lights pass along it with the scroll. */
+.bw-s1b-stops {
+  position: relative;
+  margin-block: 1.75rem 0;
+}
+
+.bw-s1b-stops ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--bw-text-note);
+  font-weight: var(--bw-weight-strong);
+  color: var(--bw-ink-strong);
+  text-align: center;
+}
+
+.bw-s1b-stops img {
+  display: block;
+  width: 60px;
+  height: 46px;
+  margin: 0 auto -1px;
+}
+
+.bw-s1b-line {
+  position: absolute;
+  top: 28px;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  height: 3px;
+}
+
+.bw-s1b-line::before,
+.bw-s1b-line i {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, var(--bw-line-dim) 0 12px, transparent 12px 25px);
+}
+
+.bw-s1b-line i {
+  background-image: repeating-linear-gradient(90deg, var(--bw-icy) 0 12px, transparent 12px 25px);
+  clip-path: inset(0 calc((1 - var(--bw-done)) * 100%) 0 0);
+}
+
+.bw-s1b-line b {
+  position: absolute;
+  top: -23px;
+  left: calc(var(--bw-done) * 106% - 24px);
+  width: 48px;
+  height: 48px;
+  background:
+    radial-gradient(circle at 50% 33%, var(--bw-money-hot) 3px, transparent 4px),
+    radial-gradient(circle at 50% 67%, var(--bw-money-hot) 3px, transparent 4px),
+    radial-gradient(closest-side, var(--bar-glow), transparent);
+}
+
+.bw-s1b-text {
+  padding-top: 1.5rem;
+}
+
+@media (min-width: 900px) {
+  .bw-s1b-stops {
+    margin-block: 4.5rem 0;
+  }
+
+  .bw-s1b-stops ol {
+    grid-template-columns: repeat(5, 1fr);
+    font: var(--bw-text-stop);
+  }
+
+  .bw-s1b-stops img {
+    width: 150px;
+    height: 115px;
+    margin-bottom: -8px;
+  }
+
+  .bw-s1b-line {
+    top: 70px;
+    height: 4px;
+  }
+
+  .bw-s1b-text {
+    padding-top: 3.5rem;
+  }
+
+  .bw-s1b-text .bw-text {
+    margin-left: 50%;
+  }
+}

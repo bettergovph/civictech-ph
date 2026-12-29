@@ -2,7 +2,7 @@ import type { ComponentProps, CSSProperties } from 'react';
 import { Bar } from '../../components/Bar';
 import { Fact, FactGroup } from '../../components/Fact';
 import { Key } from '../../components/Emphasis';
-import { Finding, TextBlock } from '../../components/Section';
+import { Finding } from '../../components/Section';
 import { factValue, type FactId } from '../../facts';
 
 type Amount = ComponentProps<typeof Fact>;
@@ -75,16 +75,16 @@ if (factValue('F-569') + factValue('F-568') !== factValue('F-557')) {
 function SplitRow({ id }: { id: string }) {
   return (
     <FactGroup includes={['F-568', 'F-569']}>
-      <p className="bw-s2c-figure">
+      <p className="bw-s2b-figure">
         <span id={`${id}-0`}>{STAGES[0]}</span> <span><strong><Fact id="F-557" /></strong>, in two parts</span>
       </p>
       <div className="bw-track">
         <Bar fact="F-569" max={LONGEST} tone="thisYear" labelledBy={`${id}-0 ${id}-rest`} />
         <Bar fact="F-568" max={LONGEST} tone="returned" order={1} after="F-569" labelledBy={`${id}-0 ${id}-returned`} />
       </div>
-      <div className="bw-s2c-parts" style={{ '--bw-from': (factValue('F-569') / factValue(LONGEST)).toFixed(6) } as CSSProperties}>
+      <div className="bw-s2b-parts" style={{ '--bw-from': (factValue('F-569') / factValue(LONGEST)).toFixed(6) } as CSSProperties}>
         <p id={`${id}-rest`}><strong><Fact id="F-569" /></strong> <span>Everything else</span></p>
-        <p id={`${id}-returned`} className="bw-s2c-returned"><strong><Fact id="F-568" /></strong> <span>Court-ordered return</span></p>
+        <p id={`${id}-returned`} className="bw-s2b-returned"><strong><Fact id="F-568" /></strong> <span>Court-ordered return</span></p>
       </div>
     </FactGroup>
   );
@@ -92,15 +92,15 @@ function SplitRow({ id }: { id: string }) {
 
 function ProgramBars({ id, name, explanation, amounts, split }: Program) {
   return (
-    <div className="bw-s2c-program" data-compare="" data-play="">
-      <div className="bw-s2c-head">
-        <h5 className="bw-s2c-name lit-type">{name}</h5>
+    <div className="bw-s2b-program" data-compare="" data-play="">
+      <div className="bw-s2b-head">
+        <h5 className="bw-s2b-name lit-type">{name}</h5>
         <p>{explanation}</p>
       </div>
-      <div className="bw-s2c-rows">
+      <div className="bw-s2b-rows">
         {STAGES.map((stage, i) => (split && i === 0 ? <SplitRow key={stage} id={id} /> : (
           <div key={stage}>
-            <p className="bw-s2c-figure">
+            <p className="bw-s2b-figure">
               <span id={`${id}-${i}`}>{stage}</span> <strong id={`${id}-${i}-amount`}><Fact {...amounts[i]} /></strong>
             </p>
             <div className="bw-track">
@@ -109,7 +109,7 @@ function ProgramBars({ id, name, explanation, amounts, split }: Program) {
           </div>
         )))}
         {split && (
-          <p className="bw-s2c-beside">
+          <p className="bw-s2b-beside">
             The 2026 amount includes <Fact id="F-568" /> returned to PhilHealth under a Supreme Court decision.{' '}
             <Key>Without it, both the proposal and the 2027 bill are above 2026.</Key>
           </p>
@@ -126,15 +126,9 @@ function ProgramBars({ id, name, explanation, amounts, split }: Program) {
  * It is all or nothing: if one amount stops being verified, remove the whole chart (see Sections.tsx),
  * never one bar. The proposal and the bill are not to be shown without 2026.
  */
-export function S2Chart() {
+export function Programs() {
   return (
-    <div className="bw-s2c" data-field="aid">
-      <TextBlock>
-        <p>
-          Each year the President sends Congress a spending plan, the National Expenditure Program or NEP. Congress changes it and passes
-          a bill. The chart compares both with the 2026 budget.
-        </p>
-      </TextBlock>
+    <div className="bw-s2b" data-field="aid">
       <div className="bw-wrap">
         <Finding beside="bill">
           Crisis aid (AICS) and hospital bill aid (Medical Assistance) are <strong>above the President’s proposal</strong>. Against 2026,
@@ -142,12 +136,12 @@ export function S2Chart() {
           lower <Key>only because 2026 included a court-ordered return</Key>.
         </Finding>
         {GROUPS.map(({ label, programs }) => (
-          <div className="bw-s2c-group" key={label}>
-            <h4 className="bw-s2c-label">{label}</h4>
+          <div className="bw-s2b-group" key={label}>
+            <h4 className="bw-s2b-label">{label}</h4>
             {programs.map((program) => <ProgramBars key={program.id} {...program} />)}
           </div>
         ))}
-        <p className="bw-s2c-after bw-text">In the bill, the PhilHealth subsidy is slightly above the proposal, and 4Ps is equal to it.</p>
+        <p className="bw-s2b-after bw-text">In the bill, the PhilHealth subsidy is slightly above the proposal, and 4Ps is equal to it.</p>
         <div className="bw-notes-below bw-note">
           <p>The subsidy is only part of PhilHealth’s money.</p>
           <p>

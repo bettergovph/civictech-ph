@@ -11,6 +11,18 @@
   --bw-hold-at: -100000px;
 }
 
+/* What a section is, above its heading. */
+.bw-section-label {
+  margin-bottom: 0.75rem;
+  font: var(--bw-text-group);
+  color: var(--bw-ink-strong);
+}
+
+/* The words after a way, under its end. */
+.bw-way-after {
+  padding-top: 1.25rem;
+}
+
 /* Status, button */
 .bw-status {
   font-weight: var(--bw-weight-status);
@@ -34,6 +46,11 @@
 
 .bw-action .letter-button {
   font: var(--bw-text-button);
+}
+
+/* The site's own links change colour when touched. */
+.letter-button:is(:hover, :focus, :active, :visited) {
+  color: var(--plate-ink);
 }
 
 /* Inside the words, only the first level is the button's label: art/button.css. */
@@ -160,7 +177,7 @@
 .bw-stop-start {
   width: min(60%, 225px);
   margin: 0 0 0 calc(50% - 49px);
-  padding-top: 92px;
+  padding-top: 84px;
 }
 
 .bw-stop-start .bw-object {
@@ -172,7 +189,7 @@
 .bw-stop-sides {
   position: relative;
   width: min(100% - 100px, 27rem);
-  margin: 372px auto 0;
+  margin: 326px auto 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 12px;
@@ -184,12 +201,12 @@
 }
 
 .bw-stop-end {
-  width: 300px;
-  margin: 246px auto 0;
+  width: 280px;
+  margin: 208px auto 0;
 }
 
 .bw-stop-end .bw-object {
-  height: 190px;
+  height: 172px;
   margin-bottom: 10px;
 }
 
@@ -197,24 +214,24 @@
 .bw-way-line .bw-stop-start {
   width: 240px;
   margin: 0 auto;
-  padding-top: 24px;
+  padding-top: 12px;
   display: flex;
   flex-direction: column-reverse;
 }
 
 .bw-way-line .bw-stop-start .bw-object {
-  width: 170px;
-  height: 190px;
-  margin: 12px auto 0;
+  width: 150px;
+  height: 168px;
+  margin: 8px auto 0;
 }
 
 .bw-way-line .bw-stop-sides {
   width: min(100% - 96px, 27rem);
-  margin-top: 222px;
+  margin-top: 188px;
 }
 
 .bw-way-line .bw-stop-end {
-  margin-top: 232px;
+  margin-top: 206px;
 }
 
 /* When the loop with both answers stands in the middle of the window, the picture waits there for a
@@ -431,6 +448,10 @@ button.bw-bar:hover i {
 
   .bw-way-surface {
     stroke-width: 74px;
+  }
+
+  .bw-way-after .bw-text {
+    margin-left: 50%;
   }
 
   .bw-way-hold {

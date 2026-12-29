@@ -1,12 +1,12 @@
 /*
  * The main button, built like the large letters: the same light, falling from icy to lilac, and the same
- * film grain on a solid plate, which stands in front of a thin wireframe body. It is the only solid plate on the page, so it stays the clearest thing to press.
+ * film grain on a solid plate, in front of a thin wireframe sheet. It is the only solid plate on the page, so it stays the clearest thing to press.
  *
  *   <a class="letter-button"><span>Read the full letter</span></a>
  *
- *   hover     the plate comes a little further out of its body, and a light passes over it once, taking the grain along
- *   pressed   the plate is pushed flat into its body
- *   focus     a second frame round the whole button, clear of both the plate and the body
+ *   hover, focus, touch   the sheet behind slides into line with the plate, and a light passes over it once
+ *   pressed               the plate gives way by one pixel and loses its shine
+ *   focus                 also a ring round the whole button, clear of plate and sheet
  *
  * The element itself never moves, only what is painted: the area to press stays where it is.
  *
@@ -14,8 +14,7 @@
  *         --plate-calm (a tone between high and low, at about 70%), --wire, --focus, --type-grain
  */
 .letter-button {
-  --shift: 0px;
-  --out: 5px; /* how far the plate stands in front of its body */
+  --out: 5px; /* how far the plate stands in front of the sheet */
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -23,11 +22,10 @@
   justify-content: center;
   min-height: 54px;
   padding: 0 28px;
-  /* Room for the body, so that nothing beside the button touches it. */
+  /* Room for the sheet, so that nothing beside the button touches it. */
   margin: 0 8px 8px 0;
   color: var(--plate-ink);
   text-decoration: none;
-  translate: 0 0;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -44,47 +42,38 @@
   transition: background-position 0s;
 }
 
-/* The body: a frame further back, with the short lines that join it to three corners of the plate. */
+/* The sheet: a frame further back, with the short lines that join it to three corners of the plate. */
 .letter-button::after {
   content: '';
   position: absolute;
   inset: 0 calc(var(--out) * -1) calc(var(--out) * -1) 0;
   z-index: -2;
   --line: 1.4px;
-  --deep: var(--out);
   background:
-    linear-gradient(45deg, transparent calc(50% - 0.8px), var(--wire) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)) 100% 0 / var(--deep) var(--deep),
-    linear-gradient(45deg, transparent calc(50% - 0.8px), var(--wire) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)) 0 100% / var(--deep) var(--deep),
-    linear-gradient(var(--wire) 0 0) 100% 100% / var(--line) calc(100% - var(--deep)),
-    linear-gradient(var(--wire) 0 0) 100% 100% / calc(100% - var(--deep)) var(--line),
-    linear-gradient(45deg, transparent calc(50% - 0.8px), var(--wire) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)) 100% 100% / var(--deep) var(--deep);
+    linear-gradient(45deg, transparent calc(50% - 0.8px), var(--wire) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)) 100% 0 / var(--out) var(--out),
+    linear-gradient(45deg, transparent calc(50% - 0.8px), var(--wire) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)) 0 100% / var(--out) var(--out),
+    linear-gradient(var(--wire) 0 0) 100% 100% / var(--line) calc(100% - var(--out)),
+    linear-gradient(var(--wire) 0 0) 100% 100% / calc(100% - var(--out)) var(--line),
+    linear-gradient(45deg, transparent calc(50% - 0.8px), var(--wire) calc(50% - 0.8px) calc(50% + 0.8px), transparent calc(50% + 0.8px)) 100% 100% / var(--out) var(--out);
   background-repeat: no-repeat;
 }
 
 /* The words lie on a calm patch: the grain stays, but much weaker behind them. */
+.letter-button > span { position: relative; }
 .letter-button > span::before {
   content: '';
   position: absolute;
-  inset: 6px 10px;
+  inset: -12px -20px;
   z-index: -1;
   background: radial-gradient(50% 60% at 50% 50%, var(--plate-calm) 50%, transparent 100%);
 }
 
-/* The words and the plate move together; the body stays. */
-.letter-button > span,
-.letter-button::before {
-  translate: var(--shift) var(--shift);
-}
+.letter-button:is(:hover, :focus-visible, :active)::after { translate: calc(var(--out) * -1) calc(var(--out) * -1); opacity: 0; }
+.letter-button:is(:hover, :focus-visible)::before { background-position: -15% 0, 0 0, 0 0; }
 
-@media (hover: hover) {
-  .letter-button:hover { --shift: -2px; }
-  .letter-button:hover::after { inset: -2px calc(var(--out) * -1) calc(var(--out) * -1) -2px; --deep: calc(var(--out) + 2px); }
-  .letter-button:hover::before { background-position: -15% 0, 0 0, 0 0; }
-}
-
-.letter-button:active { --shift: 5px; }
-.letter-button:active::after { opacity: 0; }
-.letter-button:active::before { background-position: 115% 0, 0 0, 0 0; }
+.letter-button:active > span,
+.letter-button:active::before { translate: 1px 1px; }
+.letter-button:active::before { filter: brightness(0.88); }
 
 .letter-button:focus-visible {
   outline: 3px solid var(--focus);
@@ -92,11 +81,8 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .letter-button > span,
-  .letter-button::before { transition: translate 0.18s cubic-bezier(0.16, 1, 0.3, 1); }
-  .letter-button:hover::before { transition: translate 0.18s cubic-bezier(0.16, 1, 0.3, 1), background-position 0.9s ease-out; }
-  .letter-button:active > span,
-  .letter-button:active::before { transition-duration: 0.06s; }
+  .letter-button::after { transition: translate 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.1s 0.1s; }
+  .letter-button:is(:hover, :focus-visible)::before { transition: background-position 0.9s ease-out; }
 }
 
 @media (forced-colors: active) {

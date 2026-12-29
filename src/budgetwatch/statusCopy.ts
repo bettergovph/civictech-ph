@@ -16,42 +16,53 @@ export function formatDate(iso: string): string {
   return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
-const VETO_RESULT: Record<VetoResult, { line: string; happened: string }> = {
+const VETO_RESULT: Record<VetoResult, { line: string; short: string; happened: string }> = {
   none: {
     line: 'none of the added projects',
+    short: 'None of the added projects were vetoed.',
     happened: 'The President did not veto any of the added projects on BetterGov.ph’s list.',
   },
   bicam: {
     line: 'only projects added in the bicam',
+    short: 'Some of the added projects were vetoed.',
     happened: 'The President vetoed the projects first seen in the bicam, but not the House and Senate additions.',
   },
   'house-senate': {
     line: 'only House and Senate additions',
+    short: 'Some of the added projects were vetoed.',
     happened: 'The President vetoed House and Senate additions, but not the projects first seen in the bicam.',
   },
   some: {
     line: 'some of the added projects',
+    short: 'Some of the added projects were vetoed.',
     happened:
       'The President vetoed some of the added projects. The letter lists what was asked, and the veto message lists what was decided.',
   },
   all: {
     line: 'the added projects the letter named',
+    short: 'The added projects the letter named were vetoed.',
     happened: 'The President vetoed both groups of added projects the letter named.',
   },
 };
 
-function rulesResultCopy(rules: RulesResult): { line: string; happened: string } {
+function rulesResultCopy(rules: RulesResult): { line: string; short: string; happened: string } {
   if (rules.kind === 'none') {
     return {
       line: 'none announced. They can still be issued',
+      short: 'No new rule on referrals has been found.',
       happened: 'We have found no new rule on referrals. One can still be issued.',
     };
   }
   const on = formatDate(rules.on);
   return rules.referrals
-    ? { line: `issued on ${on}`, happened: `New rules on aid were issued on ${on}, and they cover referrals.` }
+    ? {
+        line: `issued on ${on}`,
+        short: 'New rules on aid now cover referrals.',
+        happened: `New rules on aid were issued on ${on}, and they cover referrals.`,
+      }
     : {
         line: `issued on ${on}, without mention of referrals`,
+        short: 'New rules on aid do not mention referrals.',
         happened: `New rules on aid were issued on ${on}. They do not mention referrals.`,
       };
 }
@@ -66,6 +77,8 @@ export interface StatusSeo {
 export interface StatusCopy {
   seo: StatusSeo;
   headline: string;
+  subhead: string;
+  /** What a veto is, and what the letter does not ask for. */
   intro: string;
   statusLine: { date: string; veto: string; rules: string };
   ask: {
@@ -79,8 +92,9 @@ export interface StatusCopy {
   uncertainAmounts: string;
 }
 
-const ASKED_INTRO =
-  'A letter from three groups asked the President to veto many projects Congress added, and to keep politicians out of aid. A veto is the President’s power to reject items in the budget bill. The letter did not ask for a veto of medical or cash aid.';
+const ASKED =
+  'Three groups asked for a veto of many projects Congress added, and for rules that keep politicians out of aid.';
+const ASKED_INTRO = 'A veto rejects items in the budget bill. The letter did not ask for a veto of medical or cash aid.';
 const CHECKING = 'we are checking the official documents.';
 const CHECKING_SHARE_TEXT =
   'A letter asked for vetoes on added projects and clear rules on aid. We are checking the official documents.';
@@ -114,17 +128,18 @@ export function getStatusCopy(status: Status): StatusCopy {
     case 'before':
       return {
         seo: {
-          title: 'Who decides? A letter on the 2027 budget — CivicTech Journal',
+          title: 'The 2027 budget is waiting for a signature — CivicTech Journal',
           description:
-            'Three groups ask the President to veto many projects Congress added to the 2027 budget, and to keep politicians out of aid. Here is what they mean.',
-          shareTitle: 'Who decides? A letter on the 2027 budget',
+            'Before signing the 2027 budget, the President can still veto items in it. Three groups ask for vetoes on many added projects, and for clear rules on aid.',
+          // Not "waiting": social platforms keep old previews after the signing.
+          shareTitle: 'Who decides? Three groups write to the President about the 2027 budget',
           shareText:
             'A letter asks the President to veto many added projects and set clear rules on aid. It does not ask for a veto of medical or cash aid.',
         },
-        headline:
-          'Three groups ask the President to veto many projects Congress added to the 2027 budget, and to keep politicians out of aid',
-        intro:
-          'A veto is the President’s power to reject items in the budget bill. The letter does not ask for a veto of medical or cash aid. It asks for clear rules on who gets it. Both requests raise one question: who decides?',
+        headline: 'The 2027 budget is waiting for a signature',
+        subhead:
+          'Before signing, the President can still reject items in it. Three groups ask for a veto of many projects Congress added, and for rules that keep politicians out of aid.',
+        intro: 'A veto rejects items in the budget bill. The letter does not ask for a veto of medical or cash aid.',
         statusLine: {
           date: `As of ${asOf}: not signed`,
           veto: 'Veto: requested',
@@ -135,7 +150,7 @@ export function getStatusCopy(status: Status): StatusCopy {
         next: {
           heading: 'The veto is decided when the President acts on the bill. Rules on aid can come later.',
           paragraphs: [
-            'The President can reject items when signing the budget. Rules on aid can be set at the same time, or later through an executive order, which is an instruction from the President to government agencies. So even if nothing is vetoed, the request for rules stays open.',
+            'Rules on aid can be set when the budget is signed, or later through an executive order, which is an instruction from the President to government agencies. So even if nothing is vetoed, the request for rules stays open.',
             'We will update this page when the budget is signed.',
           ],
         },
@@ -152,8 +167,8 @@ export function getStatusCopy(status: Status): StatusCopy {
           shareTitle: 'The 2027 budget is signed. We are checking the vetoes',
           shareText: CHECKING_SHARE_TEXT,
         },
-        headline:
-          'The 2027 budget is signed. We are checking what happened to the added projects and to the rules on aid',
+        headline: 'The 2027 budget is signed. We are checking the result',
+        subhead: `${ASKED} We are comparing the official documents with what they asked.`,
         intro: ASKED_INTRO,
         statusLine: {
           date: `As of ${asOf}: signed on ${formatDate(status.signedOn)}`,
@@ -180,8 +195,8 @@ export function getStatusCopy(status: Status): StatusCopy {
           shareTitle: 'The 2027 budget is law without a signature',
           shareText: CHECKING_SHARE_TEXT,
         },
-        headline:
-          'The 2027 budget is now law without the President’s signature. We are checking what this means for the added projects and the rules on aid',
+        headline: 'The 2027 budget is law without a signature',
+        subhead: `${ASKED} We are checking what that means for both requests.`,
         intro: ASKED_INTRO,
         statusLine: {
           date: `As of ${asOf}: became law on ${formatDate(status.signedOn)}, without a signature`,
@@ -211,9 +226,8 @@ export function getStatusCopy(status: Status): StatusCopy {
           shareTitle: 'The 2027 budget is law without a signature. What happened to the added projects',
           shareText: RESULT_SHARE_TEXT,
         },
-        headline: rulesIssued
-          ? 'The 2027 budget became law without the President’s signature. Here is what happened to the added projects and to the rules on aid'
-          : 'The 2027 budget became law without the President’s signature. Here is what happened to the added projects, and what is still open on aid',
+        headline: 'The 2027 budget is law without a signature',
+        subhead: `${ASKED} We found no veto of the added projects. ${rules.short}`,
         intro: ASKED_INTRO,
         statusLine: {
           date: `As of ${asOf}: became law on ${formatDate(status.signedOn)}, without a signature`,
@@ -246,9 +260,8 @@ export function getStatusCopy(status: Status): StatusCopy {
           shareTitle: 'What happened to the projects added to the 2027 budget',
           shareText: RESULT_SHARE_TEXT,
         },
-        headline: rulesIssued
-          ? 'The 2027 budget is law. Here is what happened to the added projects and to the rules on aid'
-          : 'The 2027 budget is law. Here is what happened to the added projects, and what is still open on aid',
+        headline: 'The 2027 budget is law. Here is what happened',
+        subhead: `${ASKED} ${veto.short} ${rules.short}`,
         intro: ASKED_INTRO,
         statusLine: {
           date: `As of ${asOf}: signed on ${formatDate(status.signedOn)}`,

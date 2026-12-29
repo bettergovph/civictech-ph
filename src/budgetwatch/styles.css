@@ -8,9 +8,11 @@
 @import './art/points.css';
 @import './components/components.css';
 @import './sections/S1/S1.css';
-@import './sections/S2/S2.css';
-@import './sections/S2Chart/S2Chart.css';
-@import './sections/S3/S3.css';
+@import './sections/S1b/S1b.css';
+@import './sections/S2a/S2a.css';
+@import './sections/SB/SB.css';
+@import './sections/S2b/S2b.css';
+@import './sections/S3b/S3b.css';
 @import './sections/S4/S4.css';
 @import './sections/S5/S5.css';
 @import './sections/S6/S6.css';

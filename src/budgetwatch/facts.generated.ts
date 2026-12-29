@@ -21,7 +21,7 @@ export const FACTS = {
   'F-341': {"value":99075498000,"unit":"PHP","fiscalYear":2027,"stage":"bill","text":"₱99.1 billion"},
   'F-006': {"value":584,"unit":"count","fiscalYear":2027,"stage":"bill","text":"584 projects","shownWith":"F-536"},
   'F-007': {"value":19478253000,"unit":"PHP","fiscalYear":2027,"stage":"bill","text":"₱19.48 billion","shownWith":"F-536"},
-  'F-536': {"value":8,"unit":"count","fiscalYear":2027,"stage":"bill","text":"at least 8"},
+  'F-536': {"value":8,"unit":"count","fiscalYear":2027,"stage":"bill","start":"At least 8"},
   'F-026': {"value":7880,"unit":"count","fiscalYear":2027,"stage":"bill","text":"7,880 projects"},
   'F-027': {"value":237785185000,"unit":"PHP","fiscalYear":2027,"stage":"bill","text":"₱237.8 billion"},
   'F-470': {"value":4703,"unit":"PHP per person","fiscalYear":2027,"stage":"bill","text":"₱4,703"},
