@@ -129,6 +129,8 @@ test('the source scan catches typed figures and raw styles', () => {
   assert.equal(figures('const a = <p>{584}</p>;'), 1);
   assert.equal(figures("const label = '7,880 projects';"), 1);
   assert.equal(figures('const a = <img alt="8 roads" />;'), 1);
+  assert.equal(figures("root.querySelectorAll('main :is(h1, h2)');"), 0);
+  assert.equal(figures("show('8 roads');"), 1);
   assert.equal(figures('const a = <svg viewBox="0 0 343 530"><Fact id="F-554" /></svg>;'), 0);
 
   const styles = (source: string) => scanTypeScript(source).styles.length;

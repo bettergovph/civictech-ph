@@ -112,6 +112,12 @@ export function scanTypeScript(source: string, fileName = 'file.tsx'): { figures
     // new Error('...') is for engineers, and never printed.
     if (ts.isNewExpression(node)) return;
     if (ts.isCallExpression(node) && /^console\./.test(node.expression.getText(file))) return;
+    // 'h1, h2' given to querySelector and its relatives is a selector, never words on the page.
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && /^(?:querySelector(?:All)?|closest|matches)$/.test(node.expression.name.text)) {
+      node.arguments.forEach((argument) => visit(argument, true));
+      visit(node.expression.expression, inCode);
+      return;
+    }
     ts.forEachChild(node, (child) => visit(child, inCode));
   };
   visit(file, false);
