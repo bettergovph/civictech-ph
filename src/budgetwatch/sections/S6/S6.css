@@ -38,7 +38,9 @@
   margin-left: 8px;
 }
 
+/* Its own distance from the button, so that it speaks of the page and not of the letter. */
 .bw-byline {
+  margin-block: 18px 32px;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -47,18 +49,19 @@
 
 .bw-byline-by {
   display: block;
+  margin-bottom: 4px;
   font: var(--bw-text-by);
   color: var(--bw-ink-quiet);
 }
 
-/* The wide letters of the headings, but smaller and lighter than the button above. */
+/* The slightly wide letters of the subheads, smaller and lighter than the button above. */
 .bw-byline a {
   display: inline-block;
   /* A tall place to press, without room between the two lines. */
   margin: -12px -9px;
   padding: 12px 9px;
   font: var(--bw-text-maker);
-  font-stretch: var(--bw-maker);
+  font-stretch: var(--bw-broad);
   color: var(--bw-ink);
   text-decoration: underline;
   text-decoration-color: var(--bw-line-ground);
@@ -92,6 +95,7 @@
 
   .bw-byline {
     gap: 16px;
+    margin-bottom: 0;
   }
 
   .bw-byline img {

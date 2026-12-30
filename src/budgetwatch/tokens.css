@@ -179,7 +179,7 @@
   --bw-text-body: 420 1.0625rem / 1.5 var(--font-sans);
   --bw-text-step: 420 0.9375rem / 1.34 var(--font-sans);
   --bw-text-by: 420 0.875rem / 1.3 var(--font-sans);
-  --bw-text-maker: 620 1rem / 1.3 var(--font-sans);
+  --bw-text-maker: 640 1rem / 1.3 var(--font-sans);
   --bw-text-author: 600 0.875rem / 1.3 var(--font-sans);
   --bw-text-tag: 700 1rem / 1.25 var(--font-sans);
   --bw-text-amount: 800 1.125rem / 1.3 var(--font-sans);
@@ -197,7 +197,6 @@
   --bw-track-stop: -0.01em;
   --bw-wide: 104%;
   --bw-broad: 108%;
-  --bw-maker: 118%;
 
   /* Space */
   --bw-margin: 20px;
