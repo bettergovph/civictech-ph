@@ -29,11 +29,12 @@
 /* The words of each stage stand beside its gate. The gates are drawn where the words are. */
 .bw-gates {
   position: relative;
-  padding-left: 158px;
+  padding-left: 142px;
 }
 
 .bw-gate {
   min-height: 60px;
+  padding-block: 4px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -48,8 +49,8 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  right: calc(100% + 16px);
-  width: 132px;
+  right: calc(100% + 14px);
+  width: 120px;
 }
 
 /* All rows are as tall as the tallest, so the gates keep their distance however the words wrap. */

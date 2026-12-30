@@ -22,7 +22,7 @@ const WIDEST = 1120;
 
 /** How tall a group's pool is, so that the page keeps the right room for it and nothing moves later. */
 function room(count: number): Record<string, string> {
-  const pool = (width: number) => layPoints(count, { width, pitch: spacing(width), road: { x: 0.23, width: 0.31 } }).height;
+  const pool = (width: number) => layPoints(count, { width, pitch: spacing(width), road: { x: 0.2, width: 0.285 } }).height;
   return {
     ...Object.fromEntries([...PHONES, TABLET].map((phone) => [`--bw-pool-${phone}`, `${Math.ceil(pool(phone - MARGINS))}px`])),
     '--bw-pool-wide': [WIDEST, Math.ceil(pool(WIDEST))].join(' / '),
