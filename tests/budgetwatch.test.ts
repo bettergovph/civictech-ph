@@ -159,7 +159,9 @@ test('every state says when it was checked, and reports results once, only when 
     assert.equal(statusLine === null, status.state === 'before', name);
     assert.equal(page.match(/class="bw-status"/g)?.length ?? 0, statusLine ? 1 : 0, name);
     for (const text of statusLine ? [statusLine.date, statusLine.veto, statusLine.rules] : []) assert.equal(page.split(text).length - 1, 1, `${name}: ${text}`);
-    assert.equal(page.match(/class="bw-byline"/g)?.length, 1, name);
+    const byline = page.match(/<p class="bw-byline">.*?<\/p>/g) ?? [];
+    assert.equal(byline.length, 1, name);
+    assert.equal(byline[0].replace(/<[^>]+>/g, ''), 'Page made by Sean Denzel Robenta (LinkedIn, opens in a new tab)', name);
   }
 });
 
