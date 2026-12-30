@@ -79,14 +79,14 @@
 }
 
 /* Phone: the name over its poverty line, and the amount over its bar. */
-.bw-s4-table tr:not(.bw-s4-sum) {
+.bw-s4-table tr:not(.bw-s4-sum, .bw-s4-remark) {
   position: relative;
   display: grid;
   grid-template-columns: 42% 1fr;
   column-gap: 14px;
 }
 
-.bw-s4-table tbody tr:not(.bw-s4-sum) {
+.bw-s4-table tbody tr:not(.bw-s4-sum, .bw-s4-remark) {
   grid-template-rows: 25px 18px;
   align-items: center;
 }
@@ -203,6 +203,18 @@
   filter: brightness(1.15);
 }
 
+/* A remark on the rate of one region, under its number. */
+.bw-s4-remark {
+  display: block;
+  padding: 2px 0 8px;
+}
+
+.bw-s4-table .bw-s4-remark td {
+  display: block;
+  font: var(--bw-text-by);
+  color: var(--bw-ink-quiet);
+}
+
 .bw-s4-sum {
   display: block;
   padding: 6px 0 10px;
@@ -242,12 +254,12 @@
     gap: 0 40px;
   }
 
-  .bw-s4-table tr:not(.bw-s4-sum) {
+  .bw-s4-table tr:not(.bw-s4-sum, .bw-s4-remark) {
     grid-template-columns: minmax(220px, 2fr) minmax(230px, 3fr) 5fr 72px;
     column-gap: 28px;
   }
 
-  .bw-s4-table tbody tr:not(.bw-s4-sum) {
+  .bw-s4-table tbody tr:not(.bw-s4-sum, .bw-s4-remark) {
     grid-template-rows: 40px;
   }
 
@@ -277,6 +289,19 @@
     --bw-bar-inset: 6px;
     grid-column: 3;
     grid-row: 1;
+  }
+
+  /* The same columns as the rows, so the remark stands under the rate. */
+  .bw-s4-remark {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) minmax(230px, 3fr) 5fr 72px;
+    column-gap: 28px;
+    padding: 0 0 8px;
+  }
+
+  .bw-s4-remark td {
+    grid-column: 2 / 4;
+    margin-top: -4px;
   }
 
   .bw-s4-sum {

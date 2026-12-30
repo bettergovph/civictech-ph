@@ -14,7 +14,7 @@ export interface FactRecord {
   value: number | null;
   unit: string | null;
   fiscalYear: number | null;
-  stage: 'gaa' | 'proposal' | 'bill' | 'house' | 'survey' | 'census' | 'report';
+  stage: 'gaa' | 'proposal' | 'bill' | 'house' | 'survey' | 'census' | 'report' | 'outside';
   text?: string;
   start?: string;
   chart?: string;

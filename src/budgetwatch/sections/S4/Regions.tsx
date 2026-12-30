@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Bar } from '../../components/Bar';
 import { Key } from '../../components/Emphasis';
 import { Fact } from '../../components/Fact';
@@ -13,11 +13,16 @@ interface Region {
   each: Id;
   total: Id;
   people: Id;
+  /** About its poverty rate. Always visible, and part of the row, so it moves with it. */
+  remark?: ReactNode;
 }
 
 /** From the most poverty to the least; a test keeps this order. Bangsamoro is not here: its amount cannot be compared. */
 export const REGIONS: readonly Region[] = [
-  { name: 'Zamboanga Peninsula', poverty: 'F-527', each: 'F-566', total: 'F-525', people: 'F-526' },
+  {
+    name: 'Zamboanga Peninsula', poverty: 'F-527', each: 'F-566', total: 'F-525', people: 'F-526',
+    remark: <>Our estimate, with Sulu included. The letter uses <Fact id="F-093" />.</>,
+  },
   { name: 'Negros Island Region', poverty: 'F-092', each: 'F-567', total: 'F-528', people: 'F-529' },
   { name: 'Bicol', poverty: 'F-483', each: 'F-482', total: 'F-480', people: 'F-481' },
   { name: 'Eastern Visayas', poverty: 'F-493', each: 'F-492', total: 'F-490', people: 'F-491' },
@@ -73,7 +78,7 @@ export function Regions() {
             <th role="columnheader" scope="col">Added projects per person, in the 2027 bill</th>
           </tr>
         </thead>
-        {REGIONS.map(({ name, poverty, each, total, people }, i) => (
+        {REGIONS.map(({ name, poverty, each, total, people, remark }, i) => (
           <tbody role="rowgroup" key={each} data-money={factValue(each)} data-region="">
             <tr role="row">
               <th role="rowheader" scope="row">
@@ -85,6 +90,7 @@ export function Regions() {
                 <Fact id={each} />
               </td>
             </tr>
+            {remark && <tr role="row" className="bw-s4-remark"><td role="cell" colSpan={3}>{remark}</td></tr>}
             <tr role="row" className="bw-s4-sum" id={`sum-${each}`} data-closed={each === EXAMPLE ? undefined : ''}>
               <td role="cell" colSpan={3}>
                 <Fact id={total} /> in added projects ÷ <Fact id={people} /> people = about <Fact id={each} /> per person
@@ -95,8 +101,9 @@ export function Regions() {
       </table>
 
       <p className="bw-s4-apart bw-text">
-        Each amount is <Key>an average for comparison, not money given to people</Key>. It covers all added projects on BetterGov.ph’s list,
-        including some outside the veto request.
+        Each amount is <Key>an average for comparison, not money given to people</Key>. The regions’ total on BetterGov.ph’s list is{' '}
+        <Fact id="F-061" /> because it includes both groups above and <Fact id="F-050" /> from the Senate (<Fact id="F-051" />) outside the
+        veto request.
       </p>
       <p className="bw-text">
         <strong>Bangsamoro (BARMM)</strong> cannot be compared. The list shows <Fact id="F-532" /> per person there, but most of its
@@ -105,8 +112,8 @@ export function Regions() {
       <div className="bw-notes-below bw-note">
         <p>
           Amounts per person are worked out from exact totals, not the rounded ones shown. We do not show a whole budget per region, because we
-          found no such breakdown for the bill Congress passed. Poverty rates are survey estimates for 2023 and count people, not families. The
-          rate for Zamboanga Peninsula is our estimate with Sulu included, because its added projects and population include Sulu too. Some
+          found no such breakdown for the bill Congress passed. Poverty rates are survey estimates for 2023 and count people, not families.
+          Zamboanga Peninsula’s rate includes Sulu because its added projects and population do; the official rate leaves Sulu out. Some
           projects listed under Northern Mindanao, Zamboanga Peninsula and Soccsksargen are in Bangsamoro provinces.
         </p>
         <p>

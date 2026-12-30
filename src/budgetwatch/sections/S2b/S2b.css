@@ -46,7 +46,7 @@
     margin-top: 3rem;
   }
 
-  .bw-cases-bill {
+  .bw-cases-sources {
     grid-column: 1 / -1;
   }
 
@@ -161,6 +161,10 @@
 .bw-s2b-beside {
   max-width: var(--bw-column);
   margin-top: 10px;
+}
+
+.bw-s2b-beside p + p {
+  margin-top: 0.7em;
 }
 
 @media (min-width: 900px) {

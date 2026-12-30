@@ -7,8 +7,8 @@ import { SOURCES } from '../../config';
 import { factValue, type FactId } from '../../facts';
 import { spacing } from '../../motion/lights';
 
-/** What BetterGov.ph found, not what is so: some of these projects are printed in an earlier version (F-536). */
-const NONE_FOUND = 'BetterGov.ph found none';
+/** What the first match found, not what is so: a later check found some of these projects in an earlier version (F-536). */
+const NONE_FOUND = 'Not found in our first match';
 const HERE = 'In this version';
 
 /** The picture's one scale for amounts: both bars are measured against the second group's. */
@@ -118,7 +118,7 @@ export function Lights() {
           <FactGroup includes={['F-536']} className="bw-lights-result">
             <p className="bw-lights-count"><Fact id="F-006" /></p>
             <p className="bw-lights-sentence">
-              <span data-marks=""><Key><Fact id="F-536" start /></Key></span> were in an earlier version of the budget.
+              A later check found <span data-marks=""><Key><Fact id="F-536" /></Key></span> of the <Fact id="F-006" /> in an earlier version.
             </p>
             <div className="bw-lights-amount">
               <p><Fact id="F-007" /></p>

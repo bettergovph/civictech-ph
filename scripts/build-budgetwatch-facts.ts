@@ -30,6 +30,9 @@ const STATISTICS: Record<string, { stage: string; unit: string }> = {
   census: { stage: 'census', unit: 'count' },
 };
 
+/** An amount that a budget does not contain, such as money from the state lottery. */
+const OUTSIDE = 'outside the budget';
+
 /** A statement from a news report. It has no amount, unit or year. */
 const REPORT = 'none (a news report)';
 
@@ -119,6 +122,7 @@ export function trimFacts(facts: SourceFact[], rows: Row[]): Record<string, Trim
       const statistic = STATISTICS[kind];
       if (statistic?.unit === fact.unit && year === String(fact.fiscal_year)) stage = statistic.stage;
       if (row.stage === REPORT && fact.value === null && fact.unit === null && fact.fiscal_year === null) stage = 'report';
+      if (row.stage === OUTSIDE && fact.unit === 'PHP' && fact.value !== null) stage = 'outside';
     } else {
       const name = STAGE_NAMES[fact.budget_stage] ?? `(${fact.budget_stage})`;
       if (row.stage.includes(name) && row.stage.startsWith(String(fact.fiscal_year))) stage = STAGES[fact.budget_stage];

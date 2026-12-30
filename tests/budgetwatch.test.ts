@@ -41,6 +41,10 @@ test('the facts script writes only approved figures that match their source', ()
   const reported = row({ text: 'reported on 13 November 2026', stage: 'none (a news report)' });
   assert.equal(trimFacts([fact(report)], [reported])['F-1'].stage, 'report');
   assert.throws(() => trimFacts([fact({ ...report, fiscal_year: 2026 })], [reported]), /a news report/);
+  // Money outside the budget has no budget stage, and the table says so.
+  const outside = fact({ budget_stage: null, fiscal_year: 2027 });
+  assert.equal(trimFacts([outside], [row({ stage: 'outside the budget' })])['F-1'].stage, 'outside');
+  assert.throws(() => trimFacts([fact()], [row({ stage: 'outside the budget' })]), /outside the budget/);
   // At the start of a sentence only the capital letter may differ.
   const least = { value: 8, unit: null, display: 'at least 8' };
   assert.equal(trimFacts([fact(least)], [row({ form: 'start' as const, text: 'At least 8' })])['F-1'].start, 'At least 8');
@@ -96,7 +100,7 @@ test('the bicam figures only render beside the figure that qualifies them', () =
   assert.throws(() => html(h(Fact, { id: 'F-006' })), /may only be shown with F-536/);
   assert.throws(() => html(h(Fact, { id: 'F-007' })), /may only be shown with F-536/);
   const group = (...ids: Array<'F-006' | 'F-007' | 'F-536'>) =>
-    html(h(FactGroup, { includes: ['F-536'], children: ids.map((id) => h('p', { key: id }, id === 'F-536' ? h(Fact, { id, start: true }) : h(Fact, { id }))) }));
+    html(h(FactGroup, { includes: ['F-536'], children: ids.map((id) => h('p', { key: id }, h(Fact, { id }))) }));
   assert.deepEqual(checkRenderedPage(group('F-006', 'F-007', 'F-536')), []);
   assert.match(checkRenderedPage(group('F-006'))[0], /F-536: missing from the group/);
 });
@@ -199,9 +203,12 @@ test('approved wording that must not slip back', () => {
     // Only one office is known to list an endorsement letter.
     assert.doesNotMatch(text, /some (?:DOH )?regional offices/i, name);
     assert.doesNotMatch(text, /no papers (?:and|or) no/i, name);
-    // Some projects are printed in an earlier version, so the page only reports what BetterGov.ph found.
+    // A later check found some projects in an earlier version, so the gates only report the first match.
     assert.doesNotMatch(text, /Not in this version|Began in one of these two/i, name);
-    assert.equal(text.match(/BetterGov\.ph found none/g)?.length, 4, name);
+    assert.doesNotMatch(text, /BetterGov\.ph found none/, name);
+    assert.equal(text.match(/Not found in our first match/g)?.length, 4, name);
+    assert.match(text, /A later check found at least 8 of the 584 projects in an earlier version\./, name);
+    assert.equal(text.match(/We found no ban on guarantee letters/g)?.length, 1, name);
     assert.equal(text.match(/In one or both of these/g)?.length, 1, name);
   }
 });
@@ -210,13 +217,15 @@ test('the page speaks plainly: outside the notes, no line says who said it', () 
   const attribution = /as the groups tell it|the letter (?:says|argues|objects|asks|also)|the groups (?:say|call|object)\b|(?:letter|groups)[’']s? concern|not part of the letter|in the letter/i;
   for (const [name, status] of Object.entries(SAMPLE_STATUSES)) {
     const { seo } = getStatusCopy(status);
-    const page = html(h(Sections, { status })).replace(/<section id="about"[\s\S]*?<\/section>/, '');
+    const page = html(h(Sections, { status })).replace(/<section id="about"[\s\S]*?<\/section>/, '')
+      // One approved exception: what the law requires here is the letter's reading of it, and not checked by this page.
+      .replace('The letter says the law already requires this share', '');
     assert.doesNotMatch(page, /About this page/, name);
     // With the attributes, so that alt texts and names for screen readers are read too, and once as running text.
     for (const text of [page, page.replace(/<[^>]+>/g, ''), ...strings(seo)]) assert.equal(text.match(attribution)?.[0], undefined, name);
     // What must stay.
     const text = page.replace(/<[^>]+>/g, '');
-    for (const words of ['one of the letter’s authors also runs this site', 'on BetterGov.ph’s list', 'At least 8', 'Being added is not proof of wrongdoing']) assert.ok(text.includes(words), `${name}: ${words}`);
+    for (const words of ['one of the letter’s authors also runs this site', 'on BetterGov.ph’s list', 'at least 8', 'Being added is not proof of wrongdoing']) assert.ok(text.includes(words), `${name}: ${words}`);
   }
 });
 

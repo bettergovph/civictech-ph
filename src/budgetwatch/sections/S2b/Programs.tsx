@@ -112,10 +112,17 @@ function ProgramBars({ id, name, explanation, amounts, split }: Program) {
           </div>
         )))}
         {split && (
-          <p className="bw-s2b-beside">
-            The 2026 amount includes <Fact id="F-568" /> returned to PhilHealth under a Supreme Court decision.{' '}
-            <Key>Without it, both the proposal and the 2027 bill are above 2026.</Key>
-          </p>
+          <div className="bw-s2b-beside">
+            <p>
+              The 2026 amount includes <Fact id="F-568" /> returned to PhilHealth under a Supreme Court decision.{' '}
+              <Key>Without it, both the proposal and the 2027 bill are above 2026.</Key>
+            </p>
+            <p>
+              The Senate finance chair says PhilHealth will also get <Fact id="F-291" /> from PCSO and Pagcor, the state lottery and gaming
+              agencies. The letter says the law already requires this share, so it should add to the subsidy, not replace it. This money is not
+              in the bars.
+            </p>
+          </div>
         )}
       </div>
     </div>
@@ -146,7 +153,7 @@ export function Programs() {
           <p>The subsidy is only part of PhilHealth’s money.</p>
           <p>
             Source: People’s Budget Coalition, budget assessment, 29 December 2026 (sections 4.4 and 9); BetterGov.ph, 2026 budget data;
-            the letter, pages 11, 24, 26 and 27. Full reference in the notes.
+            Philippine Star, 23 December 2026 (PCSO and Pagcor); the letter, pages 11, 24, 26 and 27. Full reference in the notes.
           </p>
         </div>
       </div>
