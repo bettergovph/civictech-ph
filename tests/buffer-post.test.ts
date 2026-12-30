@@ -13,59 +13,105 @@ test('postArticleToBuffer no-ops cleanly when credentials or channel IDs are mis
   assert.deepEqual(res2, { attempted: false, postedCount: 0, errors: [] });
 });
 
-test('postArticleToBuffer sends createPost mutations and counts successes vs errors', async () => {
+test('postArticleToBuffer uploads cover image via tus and retries Instagram with metadata.instagram.type', async () => {
   const originalFetch = globalThis.fetch;
-  const requests: Array<{ url: string; text: string; channelId: string; mode: string }> = [];
+  const createRequests: Array<{ channelId: string; hasAsset: boolean; igType?: string; text: string }> = [];
 
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+
+    if (url === 'https://civictech.ph/media/images/cover.webp') {
+      return new Response(new Uint8Array([1, 2, 3, 4]), {
+        status: 200,
+        headers: { 'Content-Type': 'image/webp' },
+      });
+    }
+
+    if (url === 'https://uploads.buffer.com/uploads' && init?.method === 'POST') {
+      return new Response('', {
+        status: 201,
+        headers: {
+          Location: 'https://uploads.buffer.com/uploads/abc',
+          'asset-id': 'asset_999',
+        },
+      });
+    }
+
+    if (url === 'https://uploads.buffer.com/uploads/abc' && init?.method === 'PATCH') {
+      return new Response('', { status: 200, headers: { 'Upload-Offset': '4' } });
+    }
+
     const body = JSON.parse(String(init?.body || '{}')) as {
-      variables?: { input?: { text?: string; channelId?: string; mode?: string } };
+      query?: string;
+      variables?: {
+        input?: {
+          text?: string;
+          channelId?: string;
+          assets?: Array<{ image?: { id?: string } }>;
+          metadata?: { instagram?: { type?: string } };
+        };
+      };
     };
+
+    if (body.query?.includes('GetOrganization')) {
+      return new Response(
+        JSON.stringify({ data: { account: { organizations: [{ id: 'org_1' }] } } }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
     const vars = body.variables?.input ?? {};
-    requests.push({
-      url: String(input),
-      text: vars.text || '',
+    const igType = vars.metadata?.instagram?.type;
+    createRequests.push({
       channelId: vars.channelId || '',
-      mode: vars.mode || '',
+      hasAsset: Boolean(vars.assets?.[0]?.image?.id === 'asset_999'),
+      igType,
+      text: vars.text || '',
     });
 
-    if (vars.channelId === 'ch_fail') {
+    if (vars.channelId === 'ch_ig' && !igType) {
       return new Response(
-        JSON.stringify({ data: { createPost: { message: 'Channel requires media' } } }),
+        JSON.stringify({
+          data: {
+            createPost: {
+              message: 'Invalid post: Instagram posts require a type (post, story, or reel).',
+            },
+          },
+        }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
     return new Response(
-      JSON.stringify({ data: { createPost: { post: { id: 'post_123', text: vars.text } } } }),
+      JSON.stringify({ data: { createPost: { post: { id: `post_${vars.channelId}` } } } }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
   }) as typeof fetch;
 
   try {
-    const longDeck = 'A'.repeat(300);
     const result = await postArticleToBuffer(
       {
         BUFFER_API_KEY: 'buf_test_key',
-        BUFFER_CHANNEL_IDS: 'ch_fb, ch_fail',
+        BUFFER_CHANNEL_IDS: 'ch_x, ch_ig, ch_fb',
         SITE_URL: 'https://civictech.ph/',
       },
       {
         slug: 'budget-2027-audit',
         title: '2027 Budget Audit Released',
-        deck: longDeck,
+        deck: 'A'.repeat(300),
+        photoUrl: '/media/images/cover.webp',
+        category: 'budget',
       }
     );
 
     assert.equal(result.attempted, true);
-    assert.equal(result.postedCount, 1);
-    assert.equal(result.errors.length, 1);
-    assert.match(result.errors[0], /Channel requires media/);
-    assert.equal(requests.length, 2);
-    assert.equal(requests[0].url, 'https://api.buffer.com');
-    assert.equal(requests[0].mode, 'addToQueue');
-    assert.ok(requests[0].text.length <= 275);
-    assert.ok(requests[0].text.includes('https://civictech.ph/article/budget-2027-audit'));
+    assert.equal(result.postedCount, 3);
+    assert.deepEqual(result.errors, []);
+    assert.equal(createRequests.length, 4); // ch_x + ch_ig (initial) + ch_ig (retry) + ch_fb
+    assert.ok(createRequests.every((r) => r.hasAsset));
+    assert.ok(createRequests.every((r) => r.text.length <= 275));
+    const igRetry = createRequests.find((r) => r.channelId === 'ch_ig' && r.igType === 'post');
+    assert.ok(igRetry);
   } finally {
     globalThis.fetch = originalFetch;
   }
