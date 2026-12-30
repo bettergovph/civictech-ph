@@ -113,12 +113,21 @@ async function uploadImageToBuffer(
 ): Promise<string | null> {
   try {
     const imgRes = await fetch(imageUrl, { signal: AbortSignal.timeout(8000) });
-    if (!imgRes.ok) return null;
+    if (!imgRes.ok) {
+      console.error(`[bufferPost] Cover image fetch failed (${imgRes.status}): ${imageUrl}`);
+      return null;
+    }
     const contentType = (imgRes.headers.get('content-type') || 'image/webp').split(';')[0].trim();
-    if (!contentType.startsWith('image/')) return null;
+    if (!contentType.startsWith('image/')) {
+      console.error(`[bufferPost] Non-image content-type (${contentType}): ${imageUrl}`);
+      return null;
+    }
 
     const bytes = new Uint8Array(await imgRes.arrayBuffer());
-    if (bytes.byteLength === 0) return null;
+    if (bytes.byteLength === 0) {
+      console.error(`[bufferPost] Empty cover image body: ${imageUrl}`);
+      return null;
+    }
 
     const ext = contentType.includes('png')
       ? 'png'
@@ -141,11 +150,17 @@ async function uploadImageToBuffer(
       },
       signal: AbortSignal.timeout(8000),
     });
-    if (!createRes.ok) return null;
+    if (!createRes.ok) {
+      console.error(`[bufferPost] tus upload create failed (${createRes.status})`);
+      return null;
+    }
 
     const uploadUrl = createRes.headers.get('location') || createRes.headers.get('Location');
     const assetId = createRes.headers.get('asset-id') || createRes.headers.get('Asset-Id');
-    if (!uploadUrl || !assetId) return null;
+    if (!uploadUrl || !assetId) {
+      console.error('[bufferPost] tus upload create missing Location or Asset-Id header');
+      return null;
+    }
 
     const patchRes = await fetch(uploadUrl, {
       method: 'PATCH',
@@ -158,10 +173,14 @@ async function uploadImageToBuffer(
       body: bytes,
       signal: AbortSignal.timeout(10000),
     });
-    if (!patchRes.ok) return null;
+    if (!patchRes.ok) {
+      console.error(`[bufferPost] tus upload patch failed (${patchRes.status})`);
+      return null;
+    }
 
     return assetId;
-  } catch {
+  } catch (err) {
+    console.error('[bufferPost] uploadImageToBuffer error:', err);
     return null;
   }
 }
@@ -260,7 +279,7 @@ export async function postArticleToBuffer(
         if (
           !outcome.postId &&
           outcome.errorMessage &&
-          /instagram posts require a type/i.test(outcome.errorMessage)
+          /instagram.*require.*type/i.test(outcome.errorMessage)
         ) {
           outcome = await sendCreatePost(apiKey, {
             ...baseInput,
@@ -268,6 +287,19 @@ export async function postArticleToBuffer(
               instagram: {
                 type: 'post',
                 shouldShareToFeed: true,
+              },
+            },
+          });
+        } else if (
+          !outcome.postId &&
+          outcome.errorMessage &&
+          /facebook.*require.*type/i.test(outcome.errorMessage)
+        ) {
+          outcome = await sendCreatePost(apiKey, {
+            ...baseInput,
+            metadata: {
+              facebook: {
+                type: 'post',
               },
             },
           });
@@ -285,6 +317,10 @@ export async function postArticleToBuffer(
       }
     })
   );
+
+  if (errors.length > 0) {
+    console.error('[bufferPost] Channel errors:', errors);
+  }
 
   return { attempted: true, postedCount, errors };
 }

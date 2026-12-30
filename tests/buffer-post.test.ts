@@ -13,9 +13,9 @@ test('postArticleToBuffer no-ops cleanly when credentials or channel IDs are mis
   assert.deepEqual(res2, { attempted: false, postedCount: 0, errors: [] });
 });
 
-test('postArticleToBuffer uploads cover image via tus and retries Instagram with metadata.instagram.type', async () => {
+test('postArticleToBuffer uploads cover image via tus and retries Instagram and Facebook with type metadata', async () => {
   const originalFetch = globalThis.fetch;
-  const createRequests: Array<{ channelId: string; hasAsset: boolean; igType?: string; text: string }> = [];
+  const createRequests: Array<{ channelId: string; hasAsset: boolean; igType?: string; fbType?: string; text: string }> = [];
 
   globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
@@ -48,7 +48,7 @@ test('postArticleToBuffer uploads cover image via tus and retries Instagram with
           text?: string;
           channelId?: string;
           assets?: Array<{ image?: { id?: string } }>;
-          metadata?: { instagram?: { type?: string } };
+          metadata?: { instagram?: { type?: string }; facebook?: { type?: string } };
         };
       };
     };
@@ -62,10 +62,12 @@ test('postArticleToBuffer uploads cover image via tus and retries Instagram with
 
     const vars = body.variables?.input ?? {};
     const igType = vars.metadata?.instagram?.type;
+    const fbType = vars.metadata?.facebook?.type;
     createRequests.push({
       channelId: vars.channelId || '',
       hasAsset: Boolean(vars.assets?.[0]?.image?.id === 'asset_999'),
       igType,
+      fbType,
       text: vars.text || '',
     });
 
@@ -75,6 +77,19 @@ test('postArticleToBuffer uploads cover image via tus and retries Instagram with
           data: {
             createPost: {
               message: 'Invalid post: Instagram posts require a type (post, story, or reel).',
+            },
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (vars.channelId === 'ch_fb' && !fbType) {
+      return new Response(
+        JSON.stringify({
+          data: {
+            createPost: {
+              message: 'Invalid post: Facebook posts require a type (post, reel, or story).',
             },
           },
         }),
@@ -107,11 +122,13 @@ test('postArticleToBuffer uploads cover image via tus and retries Instagram with
     assert.equal(result.attempted, true);
     assert.equal(result.postedCount, 3);
     assert.deepEqual(result.errors, []);
-    assert.equal(createRequests.length, 4); // ch_x + ch_ig (initial) + ch_ig (retry) + ch_fb
+    assert.equal(createRequests.length, 5); // ch_x + ch_ig (initial+retry) + ch_fb (initial+retry)
     assert.ok(createRequests.every((r) => r.hasAsset));
     assert.ok(createRequests.every((r) => r.text.length <= 275));
     const igRetry = createRequests.find((r) => r.channelId === 'ch_ig' && r.igType === 'post');
+    const fbRetry = createRequests.find((r) => r.channelId === 'ch_fb' && r.fbType === 'post');
     assert.ok(igRetry);
+    assert.ok(fbRetry);
   } finally {
     globalThis.fetch = originalFetch;
   }
