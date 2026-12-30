@@ -252,7 +252,9 @@ export async function postArticleToBuffer(
   }
 
   const siteUrl = (env.SITE_URL || 'https://civictech.ph').trim();
-  const mode = env.BUFFER_POST_MODE === 'shareNow' ? 'shareNow' : 'addToQueue';
+  const postMode = (env.BUFFER_POST_MODE || '').trim();
+  const isDraft = postMode === 'draft';
+  const mode = postMode === 'shareNow' ? 'shareNow' : 'addToQueue';
   const text = buildSocialText(article, siteUrl);
 
   let assetId: string | null = null;
@@ -275,6 +277,7 @@ export async function postArticleToBuffer(
           channelId,
           schedulingType: 'automatic',
           mode,
+          ...(isDraft ? { saveToDraft: true } : {}),
           ...(assetId ? { assets: [{ image: { id: assetId } }] } : {}),
         };
 
