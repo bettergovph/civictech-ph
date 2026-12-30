@@ -122,7 +122,7 @@
   /* The letter's concern, dark blood red. The first is for lines: the second side of each example and its mark in
      the aid chart. The second is the same hue for words, light enough to read: its tag and step numbers. */
   --bw-concern: #d23a4c;
-  --bw-concern-text: #de5e6d;
+  --bw-concern-text: #e36a78;
   /* The few lights of a group that the words speak about. Not amber, which is money. */
   --bw-mark: #ff6a2b;
   --bw-mark-core: #ffd8c2;
