@@ -9,6 +9,9 @@ export interface BufferPublishInput {
   slug: string;
   title: string;
   deck: string;
+  photoUrl?: string;
+  videoPoster?: string;
+  category?: string;
 }
 
 export interface BufferPublishResult {
@@ -18,6 +21,17 @@ export interface BufferPublishResult {
 }
 
 const BUFFER_GRAPHQL_URL = 'https://api.buffer.com';
+const BUFFER_UPLOADS_URL = 'https://uploads.buffer.com/uploads';
+
+const ACCOUNT_ORG_QUERY = `
+  query GetOrganization {
+    account {
+      organizations {
+        id
+      }
+    }
+  }
+`;
 
 const CREATE_POST_MUTATION = `
   mutation CreatePost($input: CreatePostInput!) {
@@ -49,8 +63,155 @@ function buildSocialText(input: BufferPublishInput, siteUrl: string): string {
   return `${title.slice(0, maxTitle).trimEnd()}…\n\n${articleUrl}`;
 }
 
+function resolveCoverImageUrl(input: BufferPublishInput, siteUrl: string): string | null {
+  const base = siteUrl.replace(/\/+$/, '');
+  const candidate =
+    input.category === 'videos' && input.videoPoster?.trim()
+      ? input.videoPoster.trim()
+      : input.photoUrl?.trim() || '';
+  if (!candidate) return null;
+  if (/\.(mp4|webm|mov)(\?|$)/i.test(candidate)) return null;
+  if (/^https?:\/\//i.test(candidate)) return candidate;
+  if (candidate.startsWith('/')) return `${base}${candidate}`;
+  return null;
+}
+
+function toBase64Utf8(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = '';
+  for (const b of bytes) {
+    binary += String.fromCharCode(b);
+  }
+  return btoa(binary);
+}
+
+async function fetchOrganizationId(apiKey: string): Promise<string | null> {
+  try {
+    const res = await fetch(BUFFER_GRAPHQL_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({ query: ACCOUNT_ORG_QUERY }),
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      data?: { account?: { organizations?: Array<{ id?: string }> } };
+    };
+    return data.data?.account?.organizations?.[0]?.id?.trim() || null;
+  } catch {
+    return null;
+  }
+}
+
+async function uploadImageToBuffer(
+  apiKey: string,
+  organizationId: string,
+  imageUrl: string
+): Promise<string | null> {
+  try {
+    const imgRes = await fetch(imageUrl, { signal: AbortSignal.timeout(8000) });
+    if (!imgRes.ok) return null;
+    const contentType = (imgRes.headers.get('content-type') || 'image/webp').split(';')[0].trim();
+    if (!contentType.startsWith('image/')) return null;
+
+    const bytes = new Uint8Array(await imgRes.arrayBuffer());
+    if (bytes.byteLength === 0) return null;
+
+    const ext = contentType.includes('png')
+      ? 'png'
+      : contentType.includes('jpeg') || contentType.includes('jpg')
+        ? 'jpg'
+        : 'webp';
+    const meta = [
+      `filename ${toBase64Utf8(`cover.${ext}`)}`,
+      `filetype ${toBase64Utf8(contentType)}`,
+      `organizationId ${toBase64Utf8(organizationId)}`,
+    ].join(',');
+
+    const createRes = await fetch(BUFFER_UPLOADS_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Tus-Resumable': '1.0.0',
+        'Upload-Length': String(bytes.byteLength),
+        'Upload-Metadata': meta,
+      },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!createRes.ok) return null;
+
+    const uploadUrl = createRes.headers.get('location') || createRes.headers.get('Location');
+    const assetId = createRes.headers.get('asset-id') || createRes.headers.get('Asset-Id');
+    if (!uploadUrl || !assetId) return null;
+
+    const patchRes = await fetch(uploadUrl, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Tus-Resumable': '1.0.0',
+        'Upload-Offset': '0',
+        'Content-Type': 'application/offset+octet-stream',
+      },
+      body: bytes,
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!patchRes.ok) return null;
+
+    return assetId;
+  } catch {
+    return null;
+  }
+}
+
+async function sendCreatePost(
+  apiKey: string,
+  input: Record<string, unknown>
+): Promise<{ postId?: string; errorMessage?: string }> {
+  const res = await fetch(BUFFER_GRAPHQL_URL, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      query: CREATE_POST_MUTATION,
+      variables: { input },
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+
+  if (!res.ok) {
+    return { errorMessage: `HTTP ${res.status}` };
+  }
+
+  const payload = (await res.json()) as {
+    errors?: Array<{ message?: string }>;
+    data?: {
+      createPost?: {
+        post?: { id?: string };
+        message?: string;
+      };
+    };
+  };
+
+  if (payload.errors?.length) {
+    return { errorMessage: payload.errors[0]?.message || 'GraphQL error' };
+  }
+
+  const result = payload.data?.createPost;
+  if (result?.post?.id) {
+    return { postId: result.post.id };
+  }
+  return { errorMessage: result?.message || 'Unknown Buffer error' };
+}
+
 /**
- * Posts a newly published article to all configured Buffer channels.
+ * Posts a newly published article to all configured Buffer channels,
+ * uploading its cover image via Buffer's tus endpoint when available
+ * so X, Facebook, and Instagram Business channels all receive the post.
  * Never throws so Buffer outages never block article publishing.
  */
 export async function postArticleToBuffer(
@@ -71,57 +232,51 @@ export async function postArticleToBuffer(
   const mode = env.BUFFER_POST_MODE === 'shareNow' ? 'shareNow' : 'addToQueue';
   const text = buildSocialText(article, siteUrl);
 
+  let assetId: string | null = null;
+  const coverImageUrl = resolveCoverImageUrl(article, siteUrl);
+  if (coverImageUrl) {
+    const orgId = await fetchOrganizationId(apiKey);
+    if (orgId) {
+      assetId = await uploadImageToBuffer(apiKey, orgId, coverImageUrl);
+    }
+  }
+
   let postedCount = 0;
   const errors: string[] = [];
 
   await Promise.all(
     channelIds.map(async (channelId) => {
       try {
-        const res = await fetch(BUFFER_GRAPHQL_URL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${apiKey}`,
-          },
-          body: JSON.stringify({
-            query: CREATE_POST_MUTATION,
-            variables: {
-              input: {
-                text,
-                channelId,
-                schedulingType: 'automatic',
-                mode,
-              },
-            },
-          }),
-          signal: AbortSignal.timeout(8000),
-        });
-
-        if (!res.ok) {
-          errors.push(`Channel ${channelId}: HTTP ${res.status}`);
-          return;
-        }
-
-        const payload = (await res.json()) as {
-          errors?: Array<{ message?: string }>;
-          data?: {
-            createPost?: {
-              post?: { id?: string };
-              message?: string;
-            };
-          };
+        const baseInput: Record<string, unknown> = {
+          text,
+          channelId,
+          schedulingType: 'automatic',
+          mode,
+          ...(assetId ? { assets: [{ image: { id: assetId } }] } : {}),
         };
 
-        if (payload.errors?.length) {
-          errors.push(`Channel ${channelId}: ${payload.errors[0]?.message || 'GraphQL error'}`);
-          return;
+        let outcome = await sendCreatePost(apiKey, baseInput);
+
+        if (
+          !outcome.postId &&
+          outcome.errorMessage &&
+          /instagram posts require a type/i.test(outcome.errorMessage)
+        ) {
+          outcome = await sendCreatePost(apiKey, {
+            ...baseInput,
+            metadata: {
+              instagram: {
+                type: 'post',
+                shouldShareToFeed: true,
+              },
+            },
+          });
         }
 
-        const result = payload.data?.createPost;
-        if (result?.post?.id) {
+        if (outcome.postId) {
           postedCount += 1;
         } else {
-          errors.push(`Channel ${channelId}: ${result?.message || 'Unknown Buffer error'}`);
+          errors.push(`Channel ${channelId}: ${outcome.errorMessage || 'Unknown Buffer error'}`);
         }
       } catch (err) {
         errors.push(

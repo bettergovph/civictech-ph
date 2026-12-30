@@ -135,15 +135,27 @@ export async function triggerSocialAutopostIfNeeded(
   deck?: string
 ) {
   const row = await db
-    .prepare('SELECT title_en, deck_en, social_posted_at FROM articles WHERE slug = ?')
+    .prepare(
+      'SELECT title_en, deck_en, photo_url, video_poster, category, social_posted_at FROM articles WHERE slug = ?'
+    )
     .bind(slug)
-    .first<{ title_en?: string; deck_en?: string; social_posted_at?: string }>();
+    .first<{
+      title_en?: string;
+      deck_en?: string;
+      photo_url?: string;
+      video_poster?: string;
+      category?: string;
+      social_posted_at?: string;
+    }>();
   if (!row || (row.social_posted_at || '').trim()) return null;
 
   const result = await postArticleToBuffer(env, {
     slug,
     title: title || row.title_en || slug,
     deck: deck ?? row.deck_en ?? '',
+    photoUrl: row.photo_url,
+    videoPoster: row.video_poster,
+    category: row.category,
   });
   if (result.postedCount > 0) {
     await db
