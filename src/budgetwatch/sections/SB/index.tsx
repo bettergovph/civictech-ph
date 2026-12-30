@@ -15,7 +15,7 @@ export function SB() {
         </noscript>
       </div>
       <div className="bw-wrap bw-bridge-layout">
-        <p className="bw-bridge-before" data-land-words="">Those were two examples.</p>
+        <p className="bw-bridge-before" data-land-words="">Those were the two tales.</p>
         <div className="bw-bridge-words" data-land-words="">
           <h2 className="bw-bridge-heading lit-type" id="whole-budget-heading">Now the whole budget.</h2>
           <p className="bw-bridge-say">

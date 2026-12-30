@@ -8,12 +8,15 @@ import type { SectionProps } from '../types';
 import { Programs } from './Programs';
 
 /** What the rules of one program say about referrals. The verdict describes the rules, so it is white and not in the concern's colour. */
-function Case({ program, verdict, children }: { program: string; verdict: string; children: ReactNode }) {
+function Case({ program, verdict, basis, children }: { program: string; verdict: string; basis?: string; children: ReactNode }) {
   return (
     <div>
       <h3 className="bw-case-name">{program}</h3>
       <p className="bw-case-verdict">{verdict}</p>
-      <ul>{children}</ul>
+      <div className="bw-case-rules">
+        {basis && <p>{basis}</p>}
+        <ul>{children}</ul>
+      </div>
     </div>
   );
 }
@@ -44,7 +47,7 @@ export function S2b({ copy }: SectionProps) {
           <li>Participating hospitals allow patients to apply directly through their medical social workers.</li>
           <li>Requirements should be verified with the specific hospital or DOH office.</li>
         </Case>
-        <Case program="Assistance to Individuals in Crisis Situations (AICS)" verdict="Not required, but may be accepted">
+        <Case program="Assistance to Individuals in Crisis Situations (AICS)" verdict="Not required, but may be accepted" basis="Based on DSWD statements:">
           <li>Applicants can apply directly to the social welfare department (DSWD).</li>
           <li>
             Referral letters from politicians, barangay officials, civil society organizations or other organizations may be accepted as

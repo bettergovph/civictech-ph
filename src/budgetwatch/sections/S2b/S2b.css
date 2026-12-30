@@ -23,8 +23,15 @@
   text-wrap: balance;
 }
 
-.bw-cases ul {
+.bw-case-rules {
   margin-top: 1rem;
+}
+
+.bw-case-rules p {
+  margin-bottom: 0.7em;
+}
+
+.bw-cases ul {
   padding-left: 1.2em;
 }
 

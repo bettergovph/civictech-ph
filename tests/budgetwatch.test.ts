@@ -254,10 +254,11 @@ test('photos can be switched off one by one, and leave nothing behind', () => {
     for (const photo of Object.values(PHOTOS)) photo.show = true;
     PHOTOS.river.show = false;
     assert.match(page(), /data-photo="bridge"/);
+    assert.match(page(), /This photo shows what people face when a bridge falls\. It is not evidence about any project/);
     assert.doesNotMatch(page(), /data-photo="river"|class="photo-pair"/);
     assert.deepEqual(hiddenPhotoFiles(), photoFiles(PHOTOS.river));
     PHOTOS.bridge.show = false;
-    assert.doesNotMatch(page(), /These photos show|Piggatan/);
+    assert.doesNotMatch(page(), /These photos show|This photo shows|Piggatan/);
     for (const photo of Object.values(PHOTOS)) photo.show = false;
     assert.doesNotMatch(page(), /photo/i);
   } finally {
