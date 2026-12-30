@@ -172,7 +172,7 @@
   --bw-text-request: 850 min(16.5vw, 4.5rem) / 0.92 var(--font-sans);
   --bw-text-title: 850 min(12vw, 3rem) / 0.96 var(--font-sans);
   --bw-text-finding: 560 1.4375rem / 1.18 var(--font-sans);
-  --bw-text-name: 850 1.75rem / 1.05 var(--font-sans);
+  --bw-text-name: 850 min(1.75rem, 13vw) / 1.05 var(--font-sans);
   --bw-text-count: 850 1.75rem / 1.1 var(--font-sans);
   --bw-text-stop: 800 1.1875rem / 1.12 var(--font-sans);
   --bw-text-group: 700 1.1875rem / 1.25 var(--font-sans);

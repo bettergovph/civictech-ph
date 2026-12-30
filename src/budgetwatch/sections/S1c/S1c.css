@@ -34,7 +34,8 @@
   margin-top: 1.5rem;
 }
 
-@media (min-width: 768px) {
+/* This width counts in rem, so that large text gets one column. */
+@media (min-width: 48rem) {
   .bw-s1c-lists {
     grid-template-columns: 1fr 1fr;
     gap: 3rem;
