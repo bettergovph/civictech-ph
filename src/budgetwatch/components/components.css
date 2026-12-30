@@ -244,7 +244,7 @@
 .bw-side-tag {
   margin-top: 6px;
   font: var(--bw-text-tag);
-  color: var(--bw-concern);
+  color: var(--bw-concern-text);
 }
 
 .bw-steps {
@@ -275,7 +275,7 @@
 }
 
 .is-other .bw-steps li::before {
-  color: var(--bw-concern);
+  color: var(--bw-concern-text);
 }
 
 /* The step beside the two lights is lit. The others stay easy to read. */

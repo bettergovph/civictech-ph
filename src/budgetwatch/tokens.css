@@ -119,8 +119,10 @@
   /* Amber is public money: bars for the bill Congress passed, and the two travelling lights. */
   --bw-money: #ffc25c;
   --bw-money-hot: #ffe2ad;
-  /* The letter's concern: the second side of each example, its tag, and its group in the aid chart. */
-  --bw-concern: #d98ce6;
+  /* The letter's concern, dark blood red. The first is for lines: the second side of each example and its mark in
+     the aid chart. The second is the same hue for words, light enough to read: its tag and step numbers. */
+  --bw-concern: #d23a4c;
+  --bw-concern-text: #de5e6d;
   /* The few lights of a group that the words speak about. Not amber, which is money. */
   --bw-mark: #ff6a2b;
   --bw-mark-core: #ffd8c2;

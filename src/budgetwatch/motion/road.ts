@@ -318,7 +318,7 @@ export function startWays({ now, each, onLayout, wake }: Loop, colours: Palette)
           const look = { width: thick, night: colours.night };
           g.setLineDash([]);
           if (here < last) drawHandedOn(g, handed, { ...look, from: Math.max(first, here), to: last, color: colours.dim, glow: false });
-          if (here > first) drawHandedOn(g, handed, { ...look, from: first, to: Math.min(last, here), color: colours.concern });
+          if (here > first) drawHandedOn(g, handed, { ...look, from: first, to: Math.min(last, here), color: colours.concern, glow: false });
           g.setLineDash([on, off]);
           continue;
         }
