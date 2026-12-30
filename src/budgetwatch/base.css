@@ -1,0 +1,383 @@
+/* The page frame, and what every section uses. */
+html {
+  background: var(--bw-night);
+}
+
+/* The site's white would hide the night, which lies behind the page. The build also puts this
+   ground in the page's head, so no white shows before this file has loaded. */
+html body {
+  background: none;
+}
+
+.bw {
+  position: relative;
+  color: var(--bw-ink);
+  font: var(--bw-text-body);
+  color-scheme: dark;
+}
+
+.bw-header,
+.bw-header *,
+.bw-main,
+.bw-main *,
+.bw-main *::before,
+.bw-main *::after {
+  box-sizing: border-box;
+}
+
+:where(.bw-main) :where(h1, h2, h3, h4, h5, p, ul, figure) {
+  margin: 0;
+}
+
+.bw :focus-visible {
+  outline: 3px solid var(--bw-ink-strong);
+  outline-offset: 3px;
+}
+
+.bw ::selection {
+  background: var(--bw-icy);
+  color: var(--bw-night);
+}
+
+/* The night, behind everything. The still picture is there before any script. */
+.bw-field {
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--bw-field-still);
+  print-color-adjust: economy;
+}
+
+.bw-field canvas,
+.bw-field-grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bw-field canvas {
+  opacity: 0;
+  transition: opacity 1.2s;
+}
+
+.bw-field canvas[data-live] {
+  opacity: 1;
+}
+
+.bw-field-grain {
+  image-rendering: pixelated;
+}
+
+.bw-header-inner {
+  width: min(100% - 2 * var(--bw-margin), var(--bw-page));
+  min-height: var(--bw-header);
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.bw-header .site-brand-link {
+  --brand-logo-h: 34px;
+  margin-right: auto;
+}
+
+.bw-header-links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+.bw-header-links a,
+.bw-pause {
+  min-width: var(--bw-touch);
+  min-height: var(--bw-touch);
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--bw-ink);
+  font: var(--bw-text-link);
+  text-decoration: none;
+}
+
+.bw-header-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.bw-pause {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.bw-pause[hidden] {
+  display: none;
+}
+
+.bw-pause svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+
+.bw-pause-play,
+[data-paused] .bw-pause-pause {
+  display: none;
+}
+
+[data-paused] .bw-pause-play {
+  display: block;
+}
+
+.bw-pause span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bw-main {
+  overflow-wrap: break-word;
+  overflow-x: clip;
+}
+
+/* Content keeps to a column; what is behind it uses the whole window. */
+.bw-wrap {
+  position: relative;
+  width: min(100% - 2 * var(--bw-margin), var(--bw-page));
+  margin-inline: auto;
+}
+
+.bw-section {
+  position: relative;
+  padding-top: var(--bw-between);
+}
+
+.bw-heading {
+  max-width: 21ch;
+  font: var(--bw-text-section);
+  font-stretch: var(--bw-broad);
+  letter-spacing: var(--bw-track-section);
+  text-wrap: balance;
+}
+
+.bw-finding {
+  max-width: 32ch;
+  font: var(--bw-text-finding);
+  font-stretch: var(--bw-broad);
+  letter-spacing: var(--bw-track-headline);
+  text-wrap: pretty;
+}
+
+/* An object in the free space beside a heading or a finding. */
+.bw-beside {
+  display: none;
+}
+
+.bw-text {
+  max-width: var(--bw-column);
+  text-wrap: pretty;
+}
+
+.bw-text > * + * {
+  margin-top: 1em;
+}
+
+.bw-text ul {
+  padding-left: 1.2em;
+}
+
+.bw-text li + li {
+  margin-top: 0.7em;
+}
+
+.bw-note {
+  font: var(--bw-text-note);
+  color: var(--bw-ink-quiet);
+}
+
+.bw-notes-below {
+  max-width: 44rem;
+  margin-top: 1.75rem;
+}
+
+.bw-notes-below > * + * {
+  margin-top: 0.9em;
+}
+
+.bw-inline-link,
+.bw-link {
+  color: var(--bw-ink-strong);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.bw-link {
+  min-height: var(--bw-touch);
+  display: inline-flex;
+  align-items: center;
+  font: var(--bw-text-link);
+}
+
+/* What the reader should see first. Strong is weight only; the key words are lit as well. */
+.bw-main :is(strong, mark) {
+  color: var(--bw-ink-strong);
+}
+
+.bw-main strong {
+  font-weight: var(--bw-weight-strong);
+}
+
+.bw-main :is(h1, h2, h3) strong {
+  font-weight: var(--bw-weight-key);
+}
+
+.bw-main mark {
+  margin: 0 -0.2em;
+  padding: 0.12em 0.2em;
+  border-radius: 0.5em;
+  background: var(--bw-key-light) no-repeat;
+  font-weight: var(--bw-weight-key);
+  text-shadow: var(--bw-key-glow);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.bw-main mark[data-play='ready'] {
+  background-size: 0 100%;
+}
+
+.bw-main mark[data-play='on'] {
+  background-size: 100% 100%;
+  transition: background-size 0.9s var(--bw-ease) 0.15s;
+}
+
+/* The wireframe body of the largest words: their outline, a few pixels behind them. */
+[data-deep] {
+  --light: 0.3;
+  position: relative;
+  isolation: isolate;
+}
+
+.bw-deep {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform: translate(calc(5px - var(--light) * 3px), calc(4px + var(--light) * 3px));
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1px var(--bw-line-dim);
+  user-select: none;
+}
+
+.bw-deep::before {
+  content: attr(data-words);
+}
+
+@media (min-width: 900px) {
+  .bw-header .site-brand-link {
+    --brand-logo-h: 42px;
+  }
+
+  .bw-pause span {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+
+  .bw-section-top {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    align-items: start;
+  }
+
+  /* Both columns begin level: the text at the height of the heading's first line. */
+  .bw-section-top > .bw-text {
+    margin-top: 0.7rem;
+  }
+
+  .bw-section-label + .bw-heading {
+    margin-top: 0;
+  }
+
+  .bw-section-top:has(.bw-section-label) > .bw-text {
+    margin-top: 3rem;
+  }
+
+  .bw-finding-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+  .bw-beside {
+    display: block;
+    width: 400px;
+    height: 300px;
+    margin: -40px 0 -20px auto;
+  }
+
+  .bw-deep {
+    transform: translate(calc(9px - var(--light) * 5px), calc(7px + var(--light) * 4px));
+  }
+}
+
+@media (max-width: 899px) {
+  .bw-section-top > * + * {
+    margin-top: 1.125rem;
+  }
+}
+
+@media (max-width: 359px) {
+  .bw-header-links a,
+  .bw-pause {
+    min-width: 0;
+    padding: 0 5px;
+  }
+
+  .bw-header .site-brand-link {
+    --brand-logo-h: 28px;
+  }
+}
+
+/* The site's footer, in the colours of this page. */
+.bw .site-footer {
+  position: relative;
+  margin-top: 0;
+  --footer-bg-deep: var(--bw-night);
+  background: var(--bw-night);
+  border-top: 1px solid var(--bw-rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bw *,
+  .bw *::before,
+  .bw *::after {
+    transition: none !important;
+  }
+}
+
+[data-paused] .town-lights::after {
+  animation-play-state: paused;
+}
+
+@media print {
+  .bw-field,
+  .bw-header,
+  .bw-deep,
+  .bw .site-footer {
+    display: none;
+  }
+}

@@ -1,0 +1,165 @@
+/* The headline, a line to sign on, who asks for what, and the way into the page. */
+.bw-s1 {
+  padding-top: 18px;
+  overflow-x: clip;
+}
+
+.bw-s1-layout {
+  display: grid;
+  grid-template: auto 44px auto 492px / minmax(0, 1fr);
+}
+
+.bw-s1-layout > * {
+  grid-column: 1;
+}
+
+.bw-headline {
+  grid-row: 1;
+  z-index: 1;
+  width: fit-content;
+  font: var(--bw-text-lead);
+  font-stretch: var(--bw-wide);
+  letter-spacing: var(--bw-track-poster);
+}
+
+/* On a phone the letters are enough: their wireframe body would run into the next line. */
+@media (max-width: 599px) {
+  .bw-headline .bw-deep {
+    display: none;
+  }
+}
+
+/* The script draws the line, so that the same dashes can leave it. Without it the line stands alone. */
+@media (scripting: none) {
+  .bw-s1-line {
+    align-self: center;
+    border-top: 5px dashed var(--bw-icy);
+  }
+}
+
+.bw-s1-line {
+  grid-row: 2;
+}
+
+.bw-s1-text {
+  grid-row: 3;
+  z-index: 1;
+}
+
+.bw-s1-text > * + * {
+  margin-top: 14px;
+}
+
+.bw-s1-text > p {
+  max-width: var(--bw-column);
+}
+
+.bw-s1-subhead {
+  font: var(--bw-text-headline);
+  font-stretch: var(--bw-broad);
+  letter-spacing: var(--bw-track-headline);
+}
+
+.bw-lead-in {
+  grid-row: 1 / -1;
+  margin: 0 calc(var(--bw-margin) * -1);
+}
+
+.bw-lead-in-room {
+  position: absolute;
+  inset: auto 0 0;
+  height: 490px;
+}
+
+.bw-lead-in .bw-object {
+  position: absolute;
+}
+
+.bw-lead-in [data-object='board'] {
+  width: 160px;
+  height: 168px;
+  left: 6px;
+  top: 8px;
+}
+
+.bw-lead-in [data-object='door'] {
+  width: 176px;
+  height: 186px;
+  right: 0;
+  top: 116px;
+}
+
+.bw-lead-in [data-object='bill'] {
+  width: 104px;
+  height: 118px;
+  left: 88px;
+  top: 196px;
+}
+
+.bw-lead-in [data-object='book'] {
+  width: 250px;
+  height: 156px;
+  left: 0;
+  top: 338px;
+}
+
+@media (min-width: 900px) {
+  .bw-s1 {
+    padding-top: 28px;
+  }
+
+  .bw-s1-layout {
+    grid-template: auto 64px 1fr / 35rem 1fr;
+    column-gap: 24px;
+  }
+
+  .bw-headline {
+    grid-column: 1 / -1;
+    max-width: 10.8em;
+    text-wrap: balance;
+  }
+
+  .bw-s1-text > * + * {
+    margin-top: 18px;
+  }
+
+  .bw-lead-in {
+    grid-column: 1 / -1;
+    min-height: 1080px;
+    margin: 0 calc((min(100vw - 2 * var(--bw-margin), var(--bw-page)) - 100vw) / 2) 0 0;
+  }
+
+  .bw-lead-in-room {
+    inset: 0 0 0 calc(35rem + 24px);
+    height: auto;
+  }
+
+  .bw-lead-in [data-object='board'] {
+    width: 280px;
+    height: 300px;
+    left: 0;
+    top: 480px;
+  }
+
+  .bw-lead-in [data-object='door'] {
+    width: 330px;
+    height: 350px;
+    left: 50%;
+    right: auto;
+    top: 0;
+  }
+
+  .bw-lead-in [data-object='bill'] {
+    width: 260px;
+    height: 300px;
+    left: 60%;
+    top: 430px;
+  }
+
+  .bw-lead-in [data-object='book'] {
+    width: 400px;
+    height: 270px;
+    left: 40%;
+    top: 750px;
+  }
+}

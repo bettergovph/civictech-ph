@@ -1,0 +1,371 @@
+.bw-s3b-lights {
+  padding-top: var(--bw-between);
+}
+
+.bw-s3b-how {
+  margin-top: 1rem;
+}
+
+.bw-lights {
+  margin-top: 1.75rem;
+}
+
+.bw-lights-label {
+  font: var(--bw-text-group);
+}
+
+.bw-lights-picture {
+  position: relative;
+  margin-top: 16px;
+}
+
+.bw-lights-picture > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* The words of each stage stand beside its gate. The gates are drawn where the words are. */
+.bw-gates {
+  position: relative;
+  padding-left: 158px;
+}
+
+.bw-gate {
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: var(--bw-leading-tight);
+}
+
+.bw-gate {
+  position: relative;
+}
+
+.bw-gate img {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: calc(100% + 16px);
+  width: 132px;
+}
+
+/* All rows are as tall as the tallest, so the gates keep their distance however the words wrap. */
+.bw-gates {
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+
+.bw-gate > span {
+  font: var(--bw-text-step);
+  text-wrap: balance;
+}
+
+.bw-gate-pair {
+  position: relative;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: 1fr 1fr;
+}
+
+/* The bracket joins both names to one sentence. */
+.bw-gate-both {
+  text-wrap: balance;
+  position: absolute;
+  inset: 25% 0 25% 4.125rem;
+  display: flex;
+  align-items: center;
+  padding-left: 18px;
+  font: var(--bw-text-step);
+}
+
+.bw-gate-both::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  inset-block: -8px;
+  width: 7px;
+  border: solid var(--bw-icy);
+  border-width: 1.5px 1.5px 1.5px 0;
+}
+
+/* On the narrowest phones, and with very large text, there is no room beside the two names. The shared words stand
+   below them instead. */
+@media (max-width: 21.9rem) {
+  .bw-gate-pair {
+    grid-row: auto;
+    grid-template-rows: auto;
+  }
+
+  .bw-gates {
+    grid-auto-rows: auto;
+  }
+
+  .bw-gate-both {
+    position: static;
+    padding: 0 0 0.5rem;
+  }
+
+  .bw-gate-both::before {
+    content: none;
+  }
+}
+
+/* The same spacing for both groups, so only the size of the pool differs. Its shape comes from the
+   count; the script sets the exact height for this width. */
+.bw-lights-field {
+  height: var(--bw-pool-430);
+}
+
+@media (min-width: 600px) {
+  .bw-lights-field {
+    height: var(--bw-pool-768);
+  }
+}
+
+@media (max-width: 421px) {
+  .bw-lights-field {
+    height: var(--bw-pool-412);
+  }
+}
+
+@media (max-width: 401px) {
+  .bw-lights-field {
+    height: var(--bw-pool-390);
+  }
+}
+
+@media (max-width: 382px) {
+  .bw-lights-field {
+    height: var(--bw-pool-375);
+  }
+}
+
+@media (max-width: 367px) {
+  .bw-lights-field {
+    height: var(--bw-pool-360);
+  }
+}
+
+@media (max-width: 339px) {
+  .bw-lights-field {
+    height: var(--bw-pool-320);
+  }
+}
+
+.bw-lights-field img {
+  display: block;
+  width: 100%;
+}
+
+.bw-lights-count {
+  font: var(--bw-text-count);
+  letter-spacing: var(--bw-track-section);
+  color: var(--bw-ink-strong);
+}
+
+.bw-lights-sentence {
+  max-width: var(--bw-column);
+  margin-top: 4px;
+}
+
+[data-marks] {
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* The same colour as the lights it speaks about. */
+[data-marks]::before {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: var(--bw-mark);
+}
+
+[data-marks='lit'] mark {
+  text-shadow: var(--bw-key-pressed);
+}
+
+.bw-lights-amount {
+  margin-top: 14px;
+}
+
+.bw-lights-amount p {
+  font: var(--bw-text-amount);
+}
+
+/* One thin line ties a group together: from its lights, down beside the count and what limits it, and
+   under the amount. Both groups have it, so they read alike. */
+.bw-lights-result {
+  --bw-to-lights: 0px;
+  --bw-across: 0px;
+  position: relative;
+  margin-top: 0;
+  padding: 18px 0 20px 22px;
+}
+
+.bw-lights-result::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 5px;
+  border: solid var(--bw-line-ground);
+  border-width: 0 0 1.5px 1.5px;
+}
+
+.bw-lights-result::after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 5px;
+  width: var(--bw-across);
+  height: var(--bw-to-lights);
+  border: solid var(--bw-line-ground);
+  border-width: 0 1.5px 1.5px 0;
+}
+
+/* Its branch to the words "at least 8". */
+.bw-lights-bicam .bw-lights-sentence {
+  position: relative;
+}
+
+.bw-lights-bicam .bw-lights-sentence::before {
+  content: '';
+  position: absolute;
+  left: -17px;
+  top: 0.75em;
+  width: 11px;
+  border-top: 1.5px solid var(--bw-line-ground);
+}
+
+/* Everything the lights bring appears in one step, and goes again in one step on the way back. */
+@media screen {
+  .bw-lights-bicam[data-reached]:not([data-reached~='1']) :is(.bw-gate-here, .bw-lights-result),
+  .bw-lights-chambers[data-reached]:not([data-reached~='2']) :is(.bw-gate-here, .bw-lights-result) {
+    opacity: 0;
+  }
+
+  .bw-lights[data-reached] :is(.bw-gate-here, .bw-lights-result) {
+    transition: opacity 0.3s;
+  }
+
+  .bw-lights-bicam[data-reached]:not([data-reached~='1']) .bw-bar i,
+  .bw-lights-chambers[data-reached]:not([data-reached~='2']) .bw-bar i {
+    clip-path: inset(-16px 100% -16px 0);
+  }
+
+  .bw-lights[data-reached] .bw-bar i {
+    transition: clip-path 0.7s var(--bw-ease-bar);
+  }
+}
+
+/* From here there is room for the numbers beside the gates, straight above their lights. These widths count in rem,
+   so that large text gets the narrower layout. motion/lights.ts uses the same two. */
+@media (min-width: 40rem) {
+  .bw-lights {
+    display: grid;
+    grid-template-columns: 11fr 9fr;
+    column-gap: 40px;
+  }
+
+  .bw-lights-label,
+  .bw-lights-picture {
+    grid-column: 1 / -1;
+  }
+
+  /* The gates and the numbers share a row, so the lights begin below both, however large the text is. */
+  .bw-lights-picture {
+    display: grid;
+    grid-row: 2 / span 2;
+    grid-template-rows: subgrid;
+  }
+
+  .bw-gate-both {
+    right: auto;
+    max-width: 8rem;
+  }
+
+  .bw-lights-result {
+    z-index: 1;
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin-top: 20px;
+    padding: 0;
+  }
+
+  /* Here the line runs from the count down into the lights. motion/lights.ts says how far they are. */
+  .bw-lights-result::before {
+    inset: 4px auto auto -20px;
+    height: calc(100% + var(--bw-to-lights) - 4px);
+    border-width: 0 0 0 1.5px;
+  }
+
+  .bw-lights-result::after {
+    inset: calc(100% + var(--bw-to-lights)) auto auto calc(-20px - var(--bw-across));
+    height: 0;
+    border-width: 0 0 1.5px;
+  }
+
+  .bw-lights-bicam .bw-lights-sentence::before {
+    left: -20px;
+    width: 14px;
+  }
+}
+
+@media (min-width: 56.25rem) {
+  .bw-lights {
+    margin-top: 5rem;
+    grid-template-columns: 2fr 1fr;
+    column-gap: 48px;
+  }
+
+  .bw-gates {
+    padding-left: 384px;
+  }
+
+  .bw-gate {
+    min-height: 116px;
+    font: var(--bw-text-say);
+  }
+
+  .bw-gate strong {
+    font: var(--bw-text-stop);
+  }
+
+  .bw-gate img {
+    right: calc(100% + 34px);
+    width: 320px;
+  }
+
+  .bw-gate > span,
+  .bw-gate-both {
+    font: var(--bw-text-say);
+  }
+
+  .bw-gate-both {
+    left: 6.75rem;
+    max-width: 12.5rem;
+  }
+
+  .bw-lights-field {
+    height: auto;
+    aspect-ratio: var(--bw-pool-wide);
+  }
+
+  .bw-lights-result {
+    margin-top: 26px;
+  }
+
+  .bw-lights-sentence {
+    margin-top: 10px;
+  }
+
+  .bw-lights-amount {
+    margin-top: 20px;
+  }
+}

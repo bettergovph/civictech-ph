@@ -9,11 +9,15 @@
  * Articles are handled at request time by the Worker: `/article/:slug`
  * (functions/article/[slug].ts), `/sitemap-articles.xml`, and `/feed.xml`
  * (functions/feeds.ts).
+ *
+ * `/budgetwatch` and its source page are finished pages rather than copies of the shell:
+ * build-budgetwatch.mjs supplies their HTML, and this script adds the metadata as for other routes.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
+import { buildBudgetwatch } from './build-budgetwatch.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -141,7 +145,7 @@ function pageStructuredData(route) {
     inLanguage: 'en',
     isPartOf: { '@id': `${SITE_URL}/#website` },
     publisher: { '@id': `${SITE_URL}/#organization` },
-    primaryImageOfPage: { '@type': 'ImageObject', url: OG_IMAGE, width: 1200, height: 630 },
+    primaryImageOfPage: { '@type': 'ImageObject', url: route.image ? `${SITE_URL}${route.image}` : OG_IMAGE, width: 1200, height: 630 },
     ...(route.about ? { about: { '@type': 'Thing', name: route.about } } : {}),
     ...(route.path === '/' ? { about: { '@id': `${SITE_URL}/#organization` } } : {}),
   };
@@ -171,6 +175,9 @@ function injectRouteSeo(html, route) {
   const fullUrl = `${SITE_URL}${route.path}`;
   const title = escapeHtml(route.title);
   const desc = escapeHtml(route.description);
+  const shareTitle = escapeHtml(route.shareTitle ?? route.title);
+  const shareText = escapeHtml(route.shareText ?? route.description);
+  const image = route.image ? `${SITE_URL}${route.image}` : OG_IMAGE;
 
   let out = replaceTag(html, /<title>[\s\S]*?<\/title>/i, `<title>${title}</title>`);
   out = replaceTag(out, /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i, `<meta name="description" content="${desc}" />`);
@@ -182,12 +189,17 @@ function injectRouteSeo(html, route) {
   out = replaceTag(out, /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/i, `<link rel="canonical" href="${fullUrl}" />`);
   out = replaceTag(out, /<meta\s+property="og:type"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:type" content="website" />`);
   out = replaceTag(out, /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${fullUrl}" />`);
-  out = replaceTag(out, /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${title}" />`);
-  out = replaceTag(out, /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${desc}" />`);
-  out = replaceTag(out, /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${OG_IMAGE}" />`);
-  out = replaceTag(out, /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${title}" />`);
-  out = replaceTag(out, /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${desc}" />`);
-  out = replaceTag(out, /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${OG_IMAGE}" />`);
+  out = replaceTag(out, /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:title" content="${shareTitle}" />`);
+  out = replaceTag(out, /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:description" content="${shareText}" />`);
+  out = replaceTag(out, /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image" content="${image}" />`);
+  out = replaceTag(out, /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:title" content="${shareTitle}" />`);
+  out = replaceTag(out, /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:description" content="${shareText}" />`);
+  out = replaceTag(out, /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image" content="${image}" />`);
+  if (route.imageAlt) {
+    const alt = escapeHtml(route.imageAlt);
+    out = replaceTag(out, /<meta\s+property="og:image:alt"\s+content="[^"]*"\s*\/?>/i, `<meta property="og:image:alt" content="${alt}" />`);
+    out = replaceTag(out, /<meta\s+name="twitter:image:alt"\s+content="[^"]*"\s*\/?>/i, `<meta name="twitter:image:alt" content="${alt}" />`);
+  }
   // Per-page structured data. The Worker swaps this block on article pages, and the app
   // drops it after client-side navigation to a different path (see applyDocumentSeo).
   out = out.replace(
@@ -198,11 +210,15 @@ function injectRouteSeo(html, route) {
 }
 
 const baseHtml = fs.readFileSync(baseHtmlPath, 'utf8');
+ROUTES.push(...(await buildBudgetwatch(distDir, baseHtml)));
 
 for (const route of ROUTES) {
-  const html = injectRouteSeo(baseHtml, route);
+  const html = injectRouteSeo(route.html ?? baseHtml, route);
   if (route.path === '/') {
     fs.writeFileSync(baseHtmlPath, html, 'utf8');
+  } else if (route.file) {
+    fs.mkdirSync(path.dirname(path.join(distDir, route.file)), { recursive: true });
+    fs.writeFileSync(path.join(distDir, route.file), html, 'utf8');
   } else {
     const routeDir = path.join(distDir, route.path.replace(/^\//, ''));
     fs.mkdirSync(routeDir, { recursive: true });

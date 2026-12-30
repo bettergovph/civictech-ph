@@ -1,0 +1,43 @@
+/*
+ * Large type as part of the night: film grain inside the letters, and one light that crosses them.
+ * For real text: "Who decides?", section headings, request words, program names. Not for body text.
+ *
+ *   <h2 class="lit-type">…</h2>      --light: 0..1, where the light stands (0 = left of the text, 1 = right of it).
+ *                                    Without a script it rests at 0.3, which is a finished picture.
+ *
+ * Tokens it needs:  --type-high   the lightest tone, top of the letters and the passing light
+ *                   --type-low    the darkest tone, foot of the letters. Contrast is set by this one
+ *                   --type-grain  url() of type-grain.png
+ *
+ * Plain text stays plain text: it can be selected, found, zoomed and read aloud.
+ */
+.lit-type {
+  --light: 0.3;
+  color: var(--type-high);
+}
+
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .lit-type {
+    /* Room for the parts of letters that stand outside the line, or their paint would be cut off. */
+    padding: 0.06em 0.05em 0.14em;
+    margin: -0.06em -0.05em -0.14em;
+    /* From front to back: the passing light, which washes the grain out; the grain; the letters' own tone. */
+    background-image:
+      linear-gradient(104deg, transparent 39%, var(--type-high) 48%, var(--type-high) 52%, transparent 61%),
+      var(--type-grain),
+      linear-gradient(176deg, var(--type-high) 0%, var(--type-low) 78%);
+    background-size: 300% 100%, 128px 128px, 100% 100%;
+    background-position: calc(100% - var(--light) * 100%) 0, 0 0, 0 0;
+    background-repeat: no-repeat, repeat, no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .lit-type::selection,
+  .lit-type ::selection { -webkit-text-fill-color: currentColor; }
+}
+
+/* High contrast mode and print: the plain colour, no paint. */
+@media (forced-colors: active), print {
+  .lit-type { background: none; -webkit-text-fill-color: currentColor; }
+}

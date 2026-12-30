@@ -1,0 +1,285 @@
+/* The two texts lie in one place. The one that does not fit the order is there for its room only. */
+.bw-s4-order {
+  display: grid;
+}
+
+.bw-s4-order > p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.bw-s4-order > p[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
+/* Two columns with a scale each: poverty is thin and icy, money is thick and amber. */
+.bw-s4-chart {
+  padding-top: 1.5rem;
+}
+
+.bw-s4-sort:not([hidden]) {
+  display: flex;
+  gap: 8px 20px;
+  margin-top: 0.5rem;
+}
+
+.bw-s4-sort button {
+  min-height: var(--bw-touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--bw-text-link);
+  color: var(--bw-ink-quiet);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 2px;
+  cursor: pointer;
+}
+
+.bw-s4-sort button:hover {
+  color: var(--bw-ink-strong);
+}
+
+.bw-s4-sort button[aria-pressed='true'] {
+  color: var(--bw-ink-strong);
+  text-decoration-color: currentColor;
+}
+
+/* A phone is tapped. */
+.bw-s4-select {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .bw-s4-tap {
+    display: none;
+  }
+
+  .bw-s4-select {
+    display: inline;
+  }
+}
+
+.bw-s4-table {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.bw-s4-table :is(thead, tbody) {
+  display: block;
+}
+
+.bw-s4-table :is(th, td) {
+  padding: 0;
+  text-align: left;
+  font: var(--bw-text-body);
+}
+
+/* Phone: the name over its poverty line, and the amount over its bar. */
+.bw-s4-table tr:not(.bw-s4-sum) {
+  position: relative;
+  display: grid;
+  grid-template-columns: 42% 1fr;
+  column-gap: 14px;
+}
+
+.bw-s4-table tbody tr:not(.bw-s4-sum) {
+  grid-template-rows: 25px 18px;
+  align-items: center;
+}
+
+.bw-s4-table thead th {
+  align-self: end;
+  padding-bottom: 6px;
+  font: var(--bw-text-note);
+  color: var(--bw-ink-quiet);
+}
+
+.bw-s4-table thead th:first-child {
+  display: none;
+}
+
+.bw-s4-table tbody th {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
+.bw-s4-table tbody th button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--bw-text-body);
+  color: var(--bw-ink-strong);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The whole row can be pressed. */
+.bw-s4-table tbody th button::after {
+  content: '';
+  position: absolute;
+  inset: 0 -8px;
+}
+
+.bw-s4-table tbody th button:focus-visible {
+  outline: none;
+}
+
+.bw-s4-table tbody th button:focus-visible::after {
+  outline: 3px solid var(--bw-ink-strong);
+}
+
+/* A small angle after the name points down when the row is open. */
+.bw-s4-table tbody th button::before {
+  content: '';
+  float: right;
+  width: 7px;
+  height: 7px;
+  margin: 8px 0 0 9px;
+  border: solid var(--bw-line-ground);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+  transition: transform 0.25s var(--bw-ease);
+}
+
+.bw-s4-table tbody th button[aria-expanded='true']::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.bw-s4-table tbody td:nth-child(2) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  grid-row: 2;
+  font: var(--bw-text-note);
+}
+
+/* As wide as the longest number, so that every line starts at the same zero. */
+.bw-s4-table tbody td:nth-child(2) > data {
+  flex: none;
+  width: 5.7em;
+  white-space: nowrap;
+}
+
+.bw-measure {
+  position: relative;
+  flex: 1;
+  height: 9px;
+}
+
+.bw-measure::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--bw-share) * 100%);
+  border-right: 2px solid var(--bw-icy);
+  background: linear-gradient(var(--bw-icy), var(--bw-icy)) 0 50% / 100% 1.5px no-repeat;
+}
+
+.bw-s4-table tbody td:nth-child(3) {
+  display: contents;
+}
+
+.bw-s4-table tbody td:nth-child(3) > data {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  font: var(--bw-text-amount);
+}
+
+.bw-s4-table .bw-track {
+  --bw-bar: 17px;
+  --bw-bar-inset: 1px;
+  display: block;
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+}
+
+.bw-s4-table tr:hover .lit-bar {
+  filter: brightness(1.15);
+}
+
+.bw-s4-sum {
+  display: block;
+  padding: 6px 0 10px;
+}
+
+.bw-s4-sum td {
+  display: block;
+  font: var(--bw-text-body);
+  color: var(--bw-ink-strong);
+}
+
+/* Without a script every sum stands open. */
+@media (scripting: enabled) {
+  .bw-s4-sum[data-closed] {
+    display: none;
+  }
+}
+
+.bw-s4-apart {
+  margin-top: 1.75rem;
+}
+
+.bw-s4-apart + .bw-text {
+  margin-top: 1rem;
+}
+
+@media (min-width: 700px) {
+  .bw-s4-chart {
+    padding-top: 3.5rem;
+  }
+
+  .bw-s4-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 40px;
+  }
+
+  .bw-s4-table tr:not(.bw-s4-sum) {
+    grid-template-columns: minmax(220px, 2fr) minmax(230px, 3fr) 5fr 72px;
+    column-gap: 28px;
+  }
+
+  .bw-s4-table tbody tr:not(.bw-s4-sum) {
+    grid-template-rows: 40px;
+  }
+
+  .bw-s4-table thead th:first-child {
+    display: block;
+  }
+
+  .bw-s4-table tbody th {
+    grid-column: 1;
+  }
+
+  .bw-s4-table tbody td:nth-child(2) {
+    grid-row: 1;
+    font: var(--bw-text-body);
+  }
+
+  .bw-measure {
+    height: 12px;
+  }
+
+  .bw-s4-table tbody td:nth-child(3) > data {
+    grid-column: 4;
+  }
+
+  .bw-s4-table .bw-track {
+    --bw-bar: 34px;
+    --bw-bar-inset: 6px;
+    grid-column: 3;
+    grid-row: 1;
+  }
+
+  .bw-s4-sum {
+    padding: 2px 0 14px;
+  }
+}

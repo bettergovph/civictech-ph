@@ -1,0 +1,38 @@
+/*
+ * The letter: one sheet of paper, close up, in lamplight. The middle panel stays flat and carries the words;
+ * only the two flaps turn. Nothing is redrawn: the flaps and the light are moved.
+ *
+ *   --open  0 folded, 1 open           --lit  0..1 lamplight on this panel
+ *   --lamp  0..1 where the light is    --paper-*  colours, from the page's tokens
+ *
+ * The paper is finished pictures: the flaps (public/budgetwatch/art/letter-*.webp) with their typed lines and edges, and the panels.
+ * A browser that draws them from gradients on every frame, while they turn, falls to half speed.
+ */
+.letter { --lean: -1.6deg; --open: 1; --lamp: 1; --lit: 1; overflow: clip; padding-block: 3rem; }
+.letter-sheet {
+  position: relative; width: min(100% - 3rem, 77rem); margin-inline: auto; perspective: 1100px; perspective-origin: 50% 50%;
+  transform: translateY(calc((1 - var(--open)) * 5rem)) rotate(var(--lean)) scale(calc(0.9 + var(--open) * 0.1));
+}
+.letter-panel { position: relative; isolation: isolate; background: var(--paper-low); }
+.letter-panel { overflow: hidden; padding: clamp(1.6rem, 4.5vw, 4rem) clamp(1.5rem, 6vw, 5.5rem); }
+.letter-flap { position: relative; display: block; height: clamp(9rem, 17vw, 14rem); }
+.letter-flap picture img { display: block; width: 100%; height: 100%; }
+.letter-flap.is-top { transform-origin: 50% 100%; transform: rotateX(calc((1 - var(--open)) * -84deg - 7deg)); }
+.letter-flap.is-foot { transform-origin: 50% 0; transform: rotateX(calc((1 - var(--open)) * 84deg + 7deg)); }
+/* Fibres, and the long soft bends every handled sheet has. Also a picture. Every other panel shows it upside down. */
+.letter-panel::before { content: ''; position: absolute; inset: 0; z-index: -1; background: url('./paper-panel.webp') 0 0 / 100% 100%; }
+.letter-panel:nth-child(even)::before { transform: scaleY(-1); }
+/* A crease: worn bright along its top, with a shadow under it. */
+.letter-panel::after {
+  content: ''; position: absolute; inset: 0 0 auto; height: 2.6rem; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--paper-crease) 9% 24%, transparent 41%, var(--paper-crease) 58% 66%, transparent 83%, var(--paper-crease)) 0 0 / 100% 1.5px no-repeat, linear-gradient(var(--paper-shade), transparent);
+}
+/* The sheet and the flaps are painted once and then only moved. Not the lamps: as layers of their own, large and
+   tilted, they cost a wide screen more than painting them does. For the same reason they are only as tall as a panel. */
+.letter-sheet, .letter-flap { will-change: transform; }
+.letter-lamp {
+  position: absolute; z-index: -1; inset: 0 -10%; opacity: var(--lit); transform: translateX(calc((var(--lamp) - 1) * 70%));
+  background: radial-gradient(48% 97% at 40% 50%, var(--paper-lamp), var(--paper-lamp-far) 42%, transparent);
+}
+@media (max-width: 47.99rem) { .letter-sheet { width: calc(100% + 1rem); margin-inline: -0.5rem; } }
+@media (prefers-reduced-motion: reduce) { .letter-sheet, .letter-flap, .letter-lamp { --open: 1; --lamp: 1; } }

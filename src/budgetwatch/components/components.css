@@ -1,0 +1,577 @@
+/* Finished, until the script says otherwise: motion/scroll.ts and motion/charts.ts. */
+[data-scroll] {
+  --bw-done: 1;
+}
+
+[data-compare] {
+  --bw-guide: 0;
+}
+
+.bw-way-hold {
+  --bw-hold-at: -100000px;
+}
+
+/* What a section is, above its heading. */
+.bw-section-label {
+  margin-bottom: 0.75rem;
+  font: var(--bw-text-group);
+  color: var(--bw-ink-strong);
+}
+
+/* The words after a way, under its end. */
+.bw-way-after {
+  padding-top: 1.25rem;
+}
+
+/* Status, button */
+.bw-status {
+  font-weight: var(--bw-weight-status);
+}
+
+.bw-status span {
+  display: block;
+}
+
+.bw-status-date {
+  color: var(--bw-ink-strong);
+}
+
+.bw-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  padding: 4px 0;
+}
+
+.bw-action .letter-button {
+  font: var(--bw-text-button);
+}
+
+/* The site's own links change colour when touched. */
+.letter-button:is(:hover, :focus, :active, :visited) {
+  color: var(--plate-ink);
+}
+
+/* Inside the words, only the first level is the button's label: art/button.css. */
+.letter-button .sr-only::before {
+  content: none;
+}
+
+/* Objects */
+.bw-object {
+  position: relative;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bw-object:active {
+  cursor: grabbing;
+}
+
+.bw-object :is(canvas, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* A way that splits and joins. The space between the stops is where the line has its bends. */
+.bw-way,
+.bw-lead-in {
+  position: relative;
+  isolation: isolate;
+}
+
+.bw-way {
+  overflow-x: clip;
+}
+
+.bw-way-tiles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.bw-way-tiles canvas {
+  position: absolute;
+}
+
+.bw-way-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  will-change: transform;
+}
+
+.bw-way-light .glow {
+  top: -74px;
+  left: -74px;
+  width: 148px;
+  height: 148px;
+  opacity: 0.8;
+}
+
+.bw-way-light .beam {
+  top: -42px;
+  left: 0;
+  width: 176px;
+  height: 84px;
+  opacity: var(--beam);
+}
+
+.bw-way-light::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bw-money-hot);
+}
+
+.bw-way-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.bw-way-still path {
+  vector-effect: non-scaling-stroke;
+}
+
+.bw-way-edge {
+  stroke: var(--bw-icy);
+  stroke-width: 26px;
+}
+
+.bw-way-surface {
+  stroke: var(--bw-road);
+  stroke-width: 23px;
+}
+
+.bw-way-edge.is-other,
+.bw-way-dash.is-other {
+  stroke: var(--bw-concern);
+}
+
+.bw-way-dash {
+  stroke: var(--bw-icy);
+  stroke-width: 3px;
+  stroke-dasharray: 14 14;
+}
+
+.bw-way-line .bw-way-dash.is-other {
+  stroke-dasharray: 18 13 7 13 22 13 10 13;
+}
+
+.bw-way-wide {
+  display: none;
+}
+
+.bw-way-tap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bw-way-tap:focus-visible {
+  outline-offset: -8px;
+}
+
+.bw-stop {
+  position: relative;
+  text-align: center;
+  pointer-events: none;
+}
+
+.bw-stop .bw-object {
+  pointer-events: auto;
+}
+
+.bw-stop-label {
+  position: relative;
+  line-height: var(--bw-leading-tight);
+}
+
+.bw-stop-label strong {
+  display: block;
+  font: var(--bw-text-stop);
+  letter-spacing: var(--bw-track-stop);
+}
+
+.bw-stop-start {
+  width: min(60%, 225px);
+  margin: 0 0 0 calc(50% - 49px);
+  padding-top: 72px;
+}
+
+.bw-stop-start .bw-object {
+  width: 160px;
+  height: 145px;
+  margin: 0 auto 8px;
+}
+
+.bw-stop-sides {
+  position: relative;
+  width: min(100% - 68px, 28rem);
+  margin: 300px auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 14px;
+}
+
+/* Picture, title with its tag, and three steps. The rows are shared, so the same step of both sides is level. */
+.bw-side {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  text-align: left;
+}
+
+.bw-side-tag {
+  margin-top: 6px;
+  font: var(--bw-text-tag);
+  color: var(--bw-concern-text);
+}
+
+.bw-steps {
+  counter-reset: step;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: var(--bw-text-step);
+}
+
+.bw-steps li {
+  counter-increment: step;
+  position: relative;
+  margin-top: 10px;
+  padding-left: 1.1rem;
+  transition: color 0.3s;
+}
+
+.bw-steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  font-weight: var(--bw-weight-key);
+  color: var(--bw-icy);
+}
+
+.is-other .bw-steps li::before {
+  color: var(--bw-concern-text);
+}
+
+/* The step beside the two lights is lit. The others stay easy to read. */
+[data-at] .bw-steps li {
+  color: var(--bw-ink-quiet);
+}
+
+[data-at='1'] .bw-steps li:nth-child(1),
+[data-at='2'] .bw-steps li:nth-child(2),
+[data-at='3'] .bw-steps li:nth-child(3) {
+  color: var(--bw-ink-strong);
+}
+
+.bw-way-sources {
+  padding-top: 1.25rem;
+}
+
+.bw-mark {
+  width: 72px;
+  height: 18px;
+  stroke-width: 3.5px;
+  color: var(--bw-icy);
+}
+
+.bw-mark-handed-on {
+  color: var(--bw-concern);
+}
+
+.bw-mark rect {
+  stroke-width: 2px;
+}
+
+.bw-stop-sides .bw-object {
+  height: 84px;
+  margin-bottom: 8px;
+}
+
+.bw-stop-end {
+  width: 280px;
+  margin: 190px auto 0;
+}
+
+.bw-stop-end .bw-object {
+  height: 172px;
+  margin-bottom: 10px;
+}
+
+/* The plain line: a shorter way, straight out of the foot of the bill. */
+.bw-way-line .bw-stop-start {
+  width: 240px;
+  margin: 0 auto;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.bw-way-line .bw-stop-start .bw-object {
+  width: 150px;
+  height: 168px;
+  margin: 8px auto 0;
+}
+
+.bw-way-line .bw-stop-sides {
+  margin-top: 176px;
+}
+
+.bw-way-line .bw-stop-end {
+  margin-top: 190px;
+}
+
+/* When the loop with both answers stands in the middle of the window, the picture waits there for a
+   moment while the lights go on (motion/road.ts says where). The page itself is never held. */
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .bw-way-hold:not([data-loose])::after {
+    content: '';
+    display: block;
+    height: var(--bw-hold);
+  }
+
+  .bw-way-hold:not([data-loose]) > .bw-way {
+    position: sticky;
+    top: var(--bw-hold-at);
+  }
+}
+
+/* The letter on its black ground. The sheet itself is in art/letter.css; here is how it follows the scroll. */
+.bw-letter-ground {
+  padding: var(--bw-letter-before) 0 var(--bw-letter-after);
+}
+
+.letter-sheet {
+  --open: min(1, var(--bw-done) / 0.7);
+  --lamp: clamp(0, (var(--bw-done) - 0.25) / 0.75, 1);
+}
+
+/* A phone shows less of the blank lines. */
+@media (max-width: 767px) {
+  .letter {
+    --lean: -1.2deg;
+    padding-block: 1.5rem;
+  }
+
+  .letter-flap {
+    height: 6rem;
+  }
+}
+
+.bw-letter-label {
+  font: var(--bw-text-group);
+  color: var(--bw-ink-strong);
+}
+
+.bw-letter-words {
+  margin-top: 0.75rem;
+  font: var(--bw-text-request);
+  font-stretch: var(--bw-wide);
+  letter-spacing: var(--bw-track-poster);
+}
+
+.bw-letter-say {
+  max-width: var(--bw-column);
+  margin-top: 1.25rem;
+  font: var(--bw-text-say);
+}
+
+.bw-happened {
+  max-width: var(--bw-column);
+}
+
+/* Bars */
+.bw-track {
+  position: relative;
+  isolation: isolate;
+  height: var(--bw-bar);
+  margin-right: var(--bw-bar-room);
+}
+
+.bw-bar {
+  position: absolute;
+  top: 0;
+  left: calc(var(--bw-from) * 100%);
+  width: calc(var(--bw-share) * 100%);
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.bw-bar {
+  cursor: pointer;
+}
+
+/* A bar is thin, but its line of words can be pressed too. */
+button.bw-bar::before {
+  content: '';
+  position: absolute;
+  inset: -14px 0 -2px;
+}
+
+.bw-bar i {
+  position: absolute;
+  inset: var(--bw-bar-inset) 0;
+  print-color-adjust: exact;
+}
+
+/* A pressed bar gets a white end, where its guide line drops. */
+.bw-bar[aria-pressed='true'] .lit-bar {
+  border-right-color: var(--bw-ink-strong);
+}
+
+button.bw-bar:hover i {
+  filter: brightness(1.18);
+}
+
+/* The guide line that drops from the end of the pressed bar. */
+.bw-track::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 2px;
+  bottom: 2px;
+  left: calc(var(--bw-guide) * 100% - 1px);
+  border-left: 2px dashed var(--bw-ink);
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 0.35s var(--bw-ease), opacity 0.2s;
+  pointer-events: none;
+}
+
+[data-guided] .bw-track::after {
+  opacity: 1;
+  transform: none;
+}
+
+/* They grow in their order each time they come into view. The amounts are there from the start. */
+[data-play='ready'] .bw-bar i {
+  clip-path: inset(-16px 100% -16px 0);
+}
+
+[data-play='on'] .bw-bar i {
+  clip-path: inset(-16px 0);
+  transition: clip-path 0.9s var(--bw-ease-bar) calc(var(--bw-order) * 0.4s);
+}
+
+@media (min-width: 900px) {
+  .bw-way-narrow {
+    display: none;
+  }
+
+  .bw-way-wide {
+    display: block;
+  }
+
+  .bw-way-edge {
+    stroke-width: 78px;
+  }
+
+  .bw-way-surface {
+    stroke-width: 74px;
+  }
+
+  .bw-way-after .bw-text {
+    margin-left: 50%;
+  }
+
+  .bw-way-hold {
+    margin-top: 48px;
+  }
+
+  .bw-stop-start {
+    width: auto;
+    margin: 0;
+    padding-top: 150px;
+  }
+
+  .bw-stop-start .bw-object {
+    width: 300px;
+    height: 290px;
+  }
+
+  .bw-stop-sides {
+    width: min(100% - 340px, 860px);
+    margin-top: 470px;
+    column-gap: 56px;
+  }
+
+  .bw-steps li {
+    margin-top: 14px;
+    padding-left: 1.75rem;
+  }
+
+  /* The whole loop, 340px more than its words, fits the window. */
+  .bw-stop-sides .bw-object {
+    height: clamp(120px, 100vh - 720px, 280px);
+    margin-bottom: 6px;
+  }
+
+  @media (scripting: none) {
+    .bw-stop-sides .bw-object {
+      height: 180px;
+    }
+  }
+
+  .bw-stop-end {
+    width: 620px;
+    margin-top: 370px;
+  }
+
+  .bw-stop-end .bw-object {
+    height: 360px;
+  }
+
+  .bw-way-line .bw-stop-start {
+    width: 360px;
+    padding-top: 24px;
+  }
+
+  .bw-way-line .bw-stop-start .bw-object {
+    width: 260px;
+    height: 300px;
+  }
+
+  .bw-way-line .bw-stop-sides {
+    margin-top: 380px;
+  }
+
+  .bw-way-line .bw-stop-end {
+    margin-top: 350px;
+  }
+}
+
+@media print {
+  .bw-way-tiles,
+  .bw-object {
+    display: none;
+  }
+}

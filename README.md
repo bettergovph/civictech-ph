@@ -80,7 +80,7 @@ CivicTech Journal is built and run by volunteers as part of [BetterGov.ph](https
 **Platform**
 
 - Newsletter sign-up and broadcast, and a contact form, sent through [Resend](https://resend.com/). Live email delivery is waiting on sender-domain verification.
-- Search and answer-engine readiness (SEO, GEO, AEO): pre-rendered HTML for 25 static routes with titles, descriptions, canonical URLs, Open Graph/X tags, and `WebPage`/`BreadcrumbList` JSON-LD; site-wide `NewsMediaOrganization` and `WebSite` JSON-LD with editorial, corrections, and mission policies; server-rendered `NewsArticle` JSON-LD and article meta for every story; a sitemap index (static pages plus a live article and author sitemap); an RSS feed at `/feed.xml`; and an `llms.txt` guide for AI assistants.
+- Search and answer-engine readiness (SEO, GEO, AEO): pre-rendered HTML for 26 static routes with titles, descriptions, canonical URLs, Open Graph/X tags, and `WebPage`/`BreadcrumbList` JSON-LD; site-wide `NewsMediaOrganization` and `WebSite` JSON-LD with editorial, corrections, and mission policies; server-rendered `NewsArticle` JSON-LD and article meta for every story; a sitemap index (static pages plus a live article and author sitemap); an RSS feed at `/feed.xml`; and an `llms.txt` guide for AI assistants.
 - Accessibility: skip link, semantic landmarks, visible focus states, keyboard-trapped dialogs that restore focus, reduced-motion support, and WCAG 2.2 AA color contrast.
 
 ## Technology stack
@@ -223,6 +223,9 @@ See [security remediation and remaining configuration](docs/SECURITY_REMEDIATION
 | `npm run sync:directory` | Build the directory index from Markdown. |
 | `npm run brand:assets` | Regenerate favicons, app icons, the social card, and the server-page logo in `public/` from `branding/`. |
 | `npm run build` | Build the frontend and pre-render SEO HTML, the sitemap index, and robots.txt. |
+| `npm run build:preview` | Build without the production keys, for a local preview. |
+| `npm run budgetwatch:check` | Scan `/budgetwatch` for typed figures and raw styles. See [`src/budgetwatch/README.md`](src/budgetwatch/README.md). |
+| `npm run budgetwatch:facts` | Regenerate the figures `/budgetwatch` may show. |
 | `npm run deploy:check` | Bundle the Worker and validate bindings without publishing. |
 | `npm run deploy` | Build and publish the single Worker with static assets. |
 | `npm run preview` | Static frontend preview on fixed loopback port 5164; does not execute APIs. |

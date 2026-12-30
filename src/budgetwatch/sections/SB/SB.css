@@ -1,0 +1,83 @@
+/* The land stays in the window while the words scroll past in front of it. It is dark behind them, and
+   fades at its upper and lower edge: motion/landscape.ts. */
+.bw-bridge {
+  position: relative;
+  height: 104vh;
+  margin-top: 0;
+}
+
+.bw-bridge-land {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.bw-bridge-land :is(canvas, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.bw-bridge-land img {
+  mask-image: linear-gradient(transparent, var(--bw-night) 16%, var(--bw-night) 84%, transparent);
+}
+
+.bw-bridge-layout {
+  position: absolute;
+  inset: 0;
+}
+
+.bw-bridge-before {
+  position: absolute;
+  top: 25vh;
+  font: var(--bw-text-say);
+}
+
+.bw-bridge-words {
+  position: absolute;
+  top: 60vh;
+  width: min(100%, 44rem);
+  transform: translateY(-50%);
+}
+
+.bw-bridge-heading {
+  font: var(--bw-text-lead);
+  font-stretch: var(--bw-wide);
+  letter-spacing: var(--bw-track-poster);
+}
+
+.bw-bridge-say {
+  max-width: var(--bw-column);
+  margin-top: 1.5rem;
+  font: var(--bw-text-say);
+}
+
+@media (min-width: 900px) {
+  .bw-bridge {
+    height: 118vh;
+  }
+
+  .bw-bridge-before {
+    top: 30vh;
+  }
+
+  .bw-bridge-words {
+    top: 70vh;
+  }
+}
+
+@media print {
+  .bw-bridge,
+  .bw-bridge-layout,
+  .bw-bridge-layout > * {
+    position: static;
+    height: auto;
+    transform: none;
+  }
+
+  .bw-bridge-land {
+    display: none;
+  }
+}

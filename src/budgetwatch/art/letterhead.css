@@ -1,0 +1,35 @@
+/*
+ * The three authors of the letter, printed at the head of the paper. One order, one optical size:
+ * each logo covers about the same area, so a wide one is lower and a tall one higher.
+ *   --logo  the side of that area
+ */
+.letterhead { --logo: 3.75rem; display: flex; align-items: center; gap: calc(var(--logo) * 0.72); margin: 0; padding: 0; list-style: none; }
+.letterhead img { display: block; height: calc(var(--logo) * var(--tall)); width: auto; opacity: 0.7; }
+.letterhead .is-roundtable { --tall: 1.06; }
+.letterhead .is-coalition { --tall: 0.76; }
+.letterhead .is-bettergov { --tall: 1.13; }
+/* On a request, in the top flap. */
+.letter-flap > .letterhead { position: absolute; left: clamp(1.4rem, 6vw, 5.5rem); top: 1.75rem; }
+/*
+ * On the first letter and the full list, with the names as page text: three equal columns in the middle of the paper, each logo over its
+ * own name. The flap grows with its text, so that names wrap, and columns stand below each other, before any is cut.
+ */
+.letter-flap.is-named { display: grid; align-items: center; height: auto; min-height: 15.5rem; }
+/* It leans back less than the other flaps: with large text it is tall, and would lean out of the picture. */
+.letter-flap.is-named { transform: rotateX(calc((1 - var(--open)) * -84deg - 2.5deg)); }
+.letter-flap.is-named picture { position: absolute; inset: 0; }
+.letter-flap > .letterhead.is-large {
+  --logo: 6.5rem; position: relative; inset: auto; flex-wrap: wrap; align-items: start; justify-content: center; gap: 1.5rem 2rem;
+  box-sizing: border-box; width: min(100%, 66rem); margin-inline: auto; padding: 1.5rem;
+}
+.letterhead.is-large li {
+  flex: 1 1 0; min-width: 5.3rem; display: grid; grid-template-rows: calc(var(--logo) * 1.13) auto; place-items: center; gap: 0.9rem;
+  font: var(--bw-text-author); color: var(--bw-ink-strong); text-align: center;
+}
+@media (max-width: 47.99rem) {
+  .letterhead { --logo: 2.7rem; gap: 1.5rem; }
+  .letter-flap > .letterhead { top: 1.4rem; }
+  .letter-flap.is-named { min-height: 12rem; }
+  /* Here the paper runs out of the window on both sides, and its lean moves the head to the left. This moves it back. */
+  .letter-flap > .letterhead.is-large { --logo: 4rem; top: 0; left: 0.28rem; gap: 1rem 0.5rem; padding: 1.2rem 1.1rem 1rem; }
+}
