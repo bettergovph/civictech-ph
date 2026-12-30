@@ -41,25 +41,40 @@
 .bw-byline {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   text-align: left;
-  font-weight: var(--bw-weight-strong);
-  color: var(--bw-ink-strong);
 }
 
+.bw-byline-by {
+  display: block;
+  font: var(--bw-text-by);
+  color: var(--bw-ink-quiet);
+}
+
+/* The wide letters of the headings, but smaller and lighter than the button above. */
 .bw-byline a {
   display: inline-block;
-  /* A tall place to press, without room between two lines on a narrow phone. */
-  margin-block: -14px;
-  padding-block: 14px;
-  color: inherit;
+  /* A tall place to press, without room between the two lines. */
+  margin: -12px -9px;
+  padding: 12px 9px;
+  font: var(--bw-text-maker);
+  font-stretch: var(--bw-maker);
+  color: var(--bw-ink);
   text-decoration: underline;
-  text-decoration-thickness: 1.5px;
+  text-decoration-color: var(--bw-line-ground);
+  text-decoration-thickness: 1px;
   text-underline-offset: 5px;
 }
 
+/* The ring stays round the name, clear of the line above it. */
+.bw-byline a:focus-visible {
+  outline-offset: -8px;
+}
+
 .bw-byline a:hover {
-  text-decoration-thickness: 3px;
+  color: var(--bw-ink-strong);
+  text-decoration-color: var(--bw-icy);
+  text-decoration-thickness: 2px;
 }
 
 .bw-byline img {
