@@ -10,7 +10,7 @@ import { findStrayFigures } from '../src/budgetwatch/checks/strayFigures';
 import { Fact, FactGroup } from '../src/budgetwatch/components/Fact';
 import { FACTS } from '../src/budgetwatch/facts.generated';
 import { SAMPLE_STATUSES } from '../src/budgetwatch/sampleStatuses';
-import { PHOTOS, hiddenPhotoFiles, photoFiles } from '../src/budgetwatch/photos';
+import { PHOTOS, hiddenPhotoFiles, photoFiles, type PhotoId } from '../src/budgetwatch/photos';
 import { Sections } from '../src/budgetwatch/Sections';
 import { STATUS } from '../src/budgetwatch/status';
 import { formatDate, getStatusCopy } from '../src/budgetwatch/statusCopy';
@@ -241,9 +241,9 @@ test('the text above the regions fits the order of the list, and the page starts
 test('every photo has its words, its credit and its room, and its files carry no metadata', () => {
   const page = html(h(Sections, { status: SAMPLE_STATUSES.before }));
   for (const [id, photo] of Object.entries(PHOTOS)) {
-    const figure = page.match(new RegExp(`<figure[^>]*data-photo="${id}".*?</figure>`))?.[0];
+    const figure = page.match(new RegExp(`<figure class="photo is-${id}".*?</figure>`))?.[0];
     assert.equal(figure !== undefined, photo.show, id);
-    for (const file of photoFiles(photo)) {
+    for (const file of photoFiles(id as PhotoId)) {
       const bytes = fs.readFileSync(`public${file}`);
       assert.equal(bytes.toString('latin1', 8, 12), 'WEBP', file);
       assert.doesNotMatch(bytes.toString('latin1'), /EXIF|XMP |ICCP|<x:xmpmeta/, file);
@@ -262,10 +262,10 @@ test('photos can be switched off one by one, and leave nothing behind', () => {
   try {
     for (const photo of Object.values(PHOTOS)) photo.show = true;
     PHOTOS.river.show = false;
-    assert.match(page(), /data-photo="bridge"/);
+    assert.match(page(), /class="photo is-bridge"/);
     assert.match(page(), /This photo is not about a project on BetterGov\.ph’s list/);
-    assert.doesNotMatch(page(), /data-photo="river"|class="photo-pair"/);
-    assert.deepEqual(hiddenPhotoFiles(), photoFiles(PHOTOS.river));
+    assert.doesNotMatch(page(), /photo is-river/);
+    assert.deepEqual(hiddenPhotoFiles(), photoFiles('river'));
     PHOTOS.bridge.show = false;
     assert.doesNotMatch(page(), /These photos are|This photo is|Piggatan/);
     for (const photo of Object.values(PHOTOS)) photo.show = false;

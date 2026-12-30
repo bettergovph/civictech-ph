@@ -1,0 +1,72 @@
+/*
+ * News photos as lobed bubbles, joined to their words.
+ *
+ * The photo lies on top of the caption's own bubble, which is a piece of the page's glow and grain. So the photo's
+ * moving edge is the seam between the two, and no gap can open. Shapes, places and movement come from bubbles.css.
+ *
+ *   --in        0 away, 1 there. From the scroll position, so everything runs back on the way up
+ *   --spread    how far the caption's bubble reaches past its words; --lit where it is brightest
+ *   data-near   set while the photo is in the window; the waves only run then (motion/photos.ts)
+ */
+/* Room for the credit on its curve above, and for the bubble below. */
+.photo-place { padding-block: 1.75rem 0.75rem; }
+@media (min-width: 48rem) { .photo-place { padding-block: 3.25rem 0.5rem; } }
+
+/* The space decides, measured in the reader's own text size: large text gets the simple layout on any screen. */
+.photo-stage { container: stage / inline-size; }
+.photo { --in: 1; --spread: -3.4rem -1.7rem -1.7rem; --lit: 40% 0%; --bubble: var(--lobe-a); display: grid; margin: 0; width: 100%; color: var(--bw-ink); isolation: isolate; }
+.photo > * { grid-area: 1 / 1; }
+.photo-shape { z-index: 1; align-self: start; box-sizing: border-box; transform: scale(calc(0.78 + var(--in) * 0.22)); opacity: min(1, calc(var(--in) * 2.5)); pointer-events: none; }
+.photo-shape img { display: block; width: 100%; height: auto; object-fit: cover; clip-path: var(--shape); }
+
+/* A note in the margin: small and quiet. The words stand still; only the bubble behind them moves. */
+.photo-words { align-self: start; box-sizing: border-box; font: var(--bw-text-step); color: var(--bw-ink-quiet); position: relative; }
+.photo-words p { position: relative; z-index: 2; margin: 0; text-wrap: balance; }
+.photo-words::before { content: ''; position: absolute; z-index: 0; inset: var(--spread); clip-path: var(--bubble); background: var(--type-grain) 0 0 / 128px, radial-gradient(90% 110% at var(--lit), var(--lobe-light), var(--lobe-mid) 55%, var(--lobe-deep)); background-blend-mode: soft-light; transform-origin: var(--lit); transform: scale(calc(0.6 + var(--in) * 0.4)); opacity: min(1, calc(var(--in) * 2)); }
+
+/* The credit follows the photo's edge. Screen readers and the keyboard get the plain line after the caption. */
+.photo-curve { z-index: 3; align-self: start; width: 100%; height: auto; overflow: visible; pointer-events: none; }
+.photo-curve text { fill: var(--bw-ink-quiet); font: var(--bw-text-curve); letter-spacing: var(--bw-track-curve); pointer-events: auto; opacity: calc(clamp(0, var(--in) * 4 - 3, 1) * 0.82); }
+.photo-curve a { text-decoration: underline; text-underline-offset: 0.2em; }
+.photo-curve path { fill: none; }
+.photo-wide-only, .photo-shape .photo-wide-only { display: none; }
+.photo-words .photo-credit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.photo-words .photo-credit:focus-within { position: relative; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; font: var(--bw-text-by); }
+.photo-credit a { color: inherit; text-decoration: underline; }
+
+.photo-pair { display: grid; gap: 1.9rem; }
+.photo-pair > p { margin: 0; font: var(--bw-text-step); color: var(--bw-ink-quiet); }
+@container stage (max-width: 59.99rem) { .photo { max-width: 600px; margin-inline: auto; } }
+/* The drawing of a phone grows with its stage, so its credit is set smaller there. */
+@container stage (min-width: 28rem) { .photo-curve text { font: var(--bw-text-curve-small); } }
+/* Too little room for the curve at this text size: the credit becomes a plain line. */
+@container stage (max-width: 16.9rem) {
+  .photo-curve { display: none; }
+  .photo-stage .photo .photo-words { width: 84%; margin-left: 8%; padding-top: 1rem; }
+  .photo-words .photo-credit { position: relative; width: auto; height: auto; margin-top: 0.7em; overflow: visible; clip-path: none; white-space: normal; font: var(--bw-text-by); color: var(--bw-ink-quiet); }
+}
+@container stage (min-width: 60rem) {
+  .photo-curve text { font: var(--bw-text-curve-wide); }
+  .photo-phone-only, .photo-shape .photo-phone-only { display: none; }
+  .photo-wide-only, .photo-shape .photo-wide-only { display: block; }
+  /* Bridge and river share one stage and lie into each other. */
+  .photo-pair { gap: 1.6rem 0; }
+  .photo-pair > p { grid-area: 1 / 1; max-width: 44rem; }
+  .photo-pair > .photo { grid-area: 2 / 1; isolation: auto; pointer-events: none; }
+  .photo-pair .photo-words > p { pointer-events: auto; }
+  .is-market { --spread: -5.4rem -1.9rem -2rem -6rem; --lit: 20% 20%; }
+  .is-shelters { --spread: -4.6rem -5.4rem -1.9rem -2.2rem; --lit: 75% 10%; --bubble: var(--lobe-b); }
+  .is-bridge { --spread: -2.6rem -2.1rem -4.2rem -5.4rem; --lit: 10% 50%; --bubble: var(--lobe-b); }
+  .is-river { --spread: -4.6rem -5rem -1.8rem -2.4rem; --lit: 80% 10%; }
+  .is-banner { --spread: -4.6rem -2.1rem -2rem -5.4rem; --lit: 20% 10%; --bubble: var(--lobe-b); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-shape img { animation: var(--wobble) var(--cycle) linear infinite; }
+  .photo-words::before { animation: lobe-a 16s linear infinite; }
+  :is(.is-shelters, .is-bridge, .is-banner) .photo-words::before { animation-name: lobe-b; }
+  /* The waves also rest while the page scrolls: nobody sees them then, and scrolling stays smooth. */
+  .photo:not([data-near]) img, [data-paused] .photo img, [data-scrolling] .photo img { animation-play-state: paused; }
+  .photo:not([data-near]) .photo-words::before, [data-paused] .photo .photo-words::before, [data-scrolling] .photo .photo-words::before { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce), print { .photo { --in: 1 !important; } }
