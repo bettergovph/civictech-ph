@@ -3,6 +3,7 @@ export interface BufferEnv {
   BUFFER_CHANNEL_IDS?: string;
   BUFFER_POST_MODE?: string;
   SITE_URL?: string;
+  UPLOADS?: R2Bucket;
 }
 
 export interface BufferPublishInput {
@@ -106,28 +107,75 @@ async function fetchOrganizationId(apiKey: string): Promise<string | null> {
   }
 }
 
+function inferImageContentType(pathOrUrl: string): string {
+  if (/\.png(\?|$)/i.test(pathOrUrl)) return 'image/png';
+  if (/\.(jpe?g)(\?|$)/i.test(pathOrUrl)) return 'image/jpeg';
+  return 'image/webp';
+}
+
+async function loadCoverImageBytes(
+  env: BufferEnv,
+  imageUrl: string,
+  siteUrl: string
+): Promise<{ bytes: Uint8Array; contentType: string } | null> {
+  const base = siteUrl.replace(/\/+$/, '');
+  const mediaPrefix = `${base}/media/`;
+  const r2Key = imageUrl.startsWith(mediaPrefix)
+    ? decodeURIComponent(imageUrl.slice(mediaPrefix.length))
+    : imageUrl.startsWith('/media/')
+      ? decodeURIComponent(imageUrl.slice('/media/'.length))
+      : '';
+
+  if (r2Key && env.UPLOADS) {
+    try {
+      const obj = await env.UPLOADS.get(r2Key);
+      if (obj) {
+        const bytes = new Uint8Array(await obj.arrayBuffer());
+        const contentType =
+          (obj.httpMetadata?.contentType || inferImageContentType(r2Key)).split(';')[0].trim();
+        if (bytes.byteLength > 0 && contentType.startsWith('image/')) {
+          return { bytes, contentType };
+        }
+      } else {
+        console.error(`[bufferPost] R2 object not found for key: ${r2Key}`);
+      }
+    } catch (err) {
+      console.error(`[bufferPost] R2 read failed for key ${r2Key}:`, err);
+    }
+  }
+
+  const imgRes = await fetch(imageUrl, { signal: AbortSignal.timeout(8000) });
+  if (!imgRes.ok) {
+    console.error(`[bufferPost] Cover image fetch failed (${imgRes.status}): ${imageUrl}`);
+    return null;
+  }
+  const contentType = (imgRes.headers.get('content-type') || inferImageContentType(imageUrl))
+    .split(';')[0]
+    .trim();
+  if (!contentType.startsWith('image/')) {
+    console.error(`[bufferPost] Non-image content-type (${contentType}): ${imageUrl}`);
+    return null;
+  }
+
+  const bytes = new Uint8Array(await imgRes.arrayBuffer());
+  if (bytes.byteLength === 0) {
+    console.error(`[bufferPost] Empty cover image body: ${imageUrl}`);
+    return null;
+  }
+  return { bytes, contentType };
+}
+
 async function uploadImageToBuffer(
+  env: BufferEnv,
   apiKey: string,
   organizationId: string,
-  imageUrl: string
+  imageUrl: string,
+  siteUrl: string
 ): Promise<string | null> {
   try {
-    const imgRes = await fetch(imageUrl, { signal: AbortSignal.timeout(8000) });
-    if (!imgRes.ok) {
-      console.error(`[bufferPost] Cover image fetch failed (${imgRes.status}): ${imageUrl}`);
-      return null;
-    }
-    const contentType = (imgRes.headers.get('content-type') || 'image/webp').split(';')[0].trim();
-    if (!contentType.startsWith('image/')) {
-      console.error(`[bufferPost] Non-image content-type (${contentType}): ${imageUrl}`);
-      return null;
-    }
-
-    const bytes = new Uint8Array(await imgRes.arrayBuffer());
-    if (bytes.byteLength === 0) {
-      console.error(`[bufferPost] Empty cover image body: ${imageUrl}`);
-      return null;
-    }
+    const loaded = await loadCoverImageBytes(env, imageUrl, siteUrl);
+    if (!loaded) return null;
+    const { bytes, contentType } = loaded;
 
     const ext = contentType.includes('png')
       ? 'png'
@@ -260,7 +308,7 @@ export async function postArticleToBuffer(
   if (coverImageUrl) {
     const orgId = await fetchOrganizationId(apiKey);
     if (orgId) {
-      assetId = await uploadImageToBuffer(apiKey, orgId, coverImageUrl);
+      assetId = await uploadImageToBuffer(env, apiKey, orgId, coverImageUrl, siteUrl);
     }
   }
 
