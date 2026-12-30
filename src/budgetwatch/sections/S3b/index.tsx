@@ -20,8 +20,9 @@ export function S3b({ copy }: SectionProps) {
               chamber had passed. As the letter says, the Supreme Court <Key>has not ruled directly on such projects</Key>.
             </li>
             <li>
-              <strong>House and Senate additions with no papers, or no time to check them.</strong> The letter says many had{' '}
-              <strong>no public papers</strong>, and that lawmakers and citizens’ groups had <strong>no time to review</strong> others.
+              <strong>All House and Senate additions, except those with papers and a proper review.</strong> The letter says many have{' '}
+              <strong>no public papers</strong>. For others, the papers came so late that lawmakers and citizens’ groups had{' '}
+              <strong>no time to review them</strong>.
             </li>
           </ul>
         </>
@@ -30,9 +31,9 @@ export function S3b({ copy }: SectionProps) {
       <Lights />
 
       <Letter words="A veto." ask={copy.ask} result="projects">
-        Reject the projects <strong>added in the bicam</strong>, and the House and Senate additions with{' '}
-        <strong>no papers and no review</strong>. Additions with both <Key>would stay</Key>, but the money would be released only after
-        checks.
+        Reject the projects <strong>added in the bicam</strong>. Also reject <strong>all House and Senate additions</strong>,{' '}
+        <Key>except those with papers and a proper review</Key>. Those <strong>would stay</strong>, but their money would be released only
+        after checks.
       </Letter>
     </Section>
   );

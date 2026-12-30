@@ -1,3 +1,18 @@
+/* The two texts lie in one place. The one that does not fit the order is there for its room only. */
+.bw-s4-order {
+  display: grid;
+}
+
+.bw-s4-order > p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.bw-s4-order > p[hidden] {
+  display: block;
+  visibility: hidden;
+}
+
 /* Two columns with a scale each: poverty is thin and icy, money is thick and amber. */
 .bw-s4-chart {
   padding-top: 1.5rem;

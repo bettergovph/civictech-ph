@@ -60,6 +60,8 @@ export function Regions() {
           <button type="button" data-sort="poverty" aria-pressed="true">Most poverty first</button>
           <button type="button" data-sort="money" aria-pressed="false">Most money first</button>
         </p>
+        {/* Says the new text once when the order changes. Empty the rest of the time. */}
+        <p className="sr-only" role="status" data-order-spoken="" />
       </div>
 
       {/* The roles keep it a table for screen readers, because its rows are laid out as grids. */}

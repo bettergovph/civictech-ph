@@ -9,21 +9,20 @@
  */
 .town-lights {
   position: relative;
-  overflow: hidden;
 }
 
+/* It has faded out before it reaches the edge of its box, wherever it drifts, so no edge of it ever shows. */
 .town-lights::after {
   content: '';
   position: absolute;
-  inset: -20% -60%;
+  inset: 0;
   pointer-events: none;
-  background: radial-gradient(24% 58% at 30% 40%, var(--veil) 30%, transparent 100%);
+  background: radial-gradient(36% 50% at 36% 50%, var(--veil) 30%, transparent 100%);
   animation: thin-cloud 26s ease-in-out infinite alternate;
 }
 
 @keyframes thin-cloud {
-  from { transform: translate3d(-14%, -4%, 0); }
-  to { transform: translate3d(48%, 6%, 0); }
+  to { transform: translate3d(28%, 0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce), print, (forced-colors: active) {

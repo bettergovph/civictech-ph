@@ -29,7 +29,7 @@
 /* The words of each stage stand beside its gate. The gates are drawn where the words are. */
 .bw-gates {
   position: relative;
-  padding-left: 172px;
+  padding-left: 158px;
 }
 
 .bw-gate {
@@ -46,33 +46,71 @@
 
 .bw-gate img {
   position: absolute;
-  right: calc(100% + 18px);
+  top: 50%;
+  transform: translateY(-50%);
+  right: calc(100% + 16px);
   width: 132px;
+}
+
+/* All rows are as tall as the tallest, so the gates keep their distance however the words wrap. */
+.bw-gates {
+  display: grid;
+  grid-auto-rows: 1fr;
+}
+
+.bw-gate > span {
+  font: var(--bw-text-step);
+  text-wrap: balance;
 }
 
 .bw-gate-pair {
   position: relative;
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: 1fr 1fr;
 }
 
 /* The bracket joins both names to one sentence. */
 .bw-gate-both {
+  text-wrap: balance;
   position: absolute;
-  inset: 50% 0 auto 66px;
+  inset: 25% 0 25% 4.125rem;
+  display: flex;
+  align-items: center;
   padding-left: 18px;
-  transform: translateY(-50%);
-  line-height: var(--bw-leading-tight);
+  font: var(--bw-text-step);
 }
 
 .bw-gate-both::before {
   content: '';
   position: absolute;
   left: 0;
-  top: 50%;
+  inset-block: -8px;
   width: 7px;
-  height: 76px;
-  transform: translateY(-50%);
   border: solid var(--bw-icy);
   border-width: 1.5px 1.5px 1.5px 0;
+}
+
+/* On the narrowest phones, and with very large text, there is no room beside the two names. The shared words stand
+   below them instead. */
+@media (max-width: 21.9rem) {
+  .bw-gate-pair {
+    grid-row: auto;
+    grid-template-rows: auto;
+  }
+
+  .bw-gates {
+    grid-auto-rows: auto;
+  }
+
+  .bw-gate-both {
+    position: static;
+    padding: 0 0 0.5rem;
+  }
+
+  .bw-gate-both::before {
+    content: none;
+  }
 }
 
 /* The same spacing for both groups, so only the size of the pool differs. Its shape comes from the
@@ -225,8 +263,9 @@
   }
 }
 
-/* From here there is room for the numbers beside the gates, straight above their lights. */
-@media (min-width: 640px) {
+/* From here there is room for the numbers beside the gates, straight above their lights. These widths count in rem,
+   so that large text gets the narrower layout. motion/lights.ts uses the same two. */
+@media (min-width: 40rem) {
   .bw-lights {
     display: grid;
     grid-template-columns: 11fr 9fr;
@@ -238,8 +277,11 @@
     grid-column: 1 / -1;
   }
 
+  /* The gates and the numbers share a row, so the lights begin below both, however large the text is. */
   .bw-lights-picture {
-    grid-row: 2;
+    display: grid;
+    grid-row: 2 / span 2;
+    grid-template-rows: subgrid;
   }
 
   .bw-gate-both {
@@ -275,7 +317,7 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 56.25rem) {
   .bw-lights {
     margin-top: 5rem;
     grid-template-columns: 2fr 1fr;
@@ -300,14 +342,14 @@
     width: 320px;
   }
 
+  .bw-gate > span,
   .bw-gate-both {
-    left: 108px;
-    max-width: 12.5rem;
     font: var(--bw-text-say);
   }
 
-  .bw-gate-both::before {
-    height: 140px;
+  .bw-gate-both {
+    left: 6.75rem;
+    max-width: 12.5rem;
   }
 
   .bw-lights-field {

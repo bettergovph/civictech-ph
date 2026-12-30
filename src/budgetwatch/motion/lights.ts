@@ -1,7 +1,7 @@
 import { MODELS } from '../art/models';
 import { drawPoints, layPointsInSteps, type PointField } from '../art/points';
 import { draw, drawRoad, ribbon } from '../art/wire';
-import { isWide, type Loop } from './loop';
+import type { Loop } from './loop';
 import type { Palette } from './palette';
 
 /** Pixels from light to light. It is the same for every group, so a pool is as much larger as its count is. */
@@ -9,10 +9,12 @@ export const spacing = (width: number) => Math.max(4.1875, width / 160);
 
 /** Sizes of the road and its gates, in pixels. `across` is the width of the loose cloud on the road. */
 const ROAD = {
-  narrow: { middle: 88, road: 104, gate: [132, 56], across: 92, lines: { edge: 1.2, detail: 0.9 }, dots: 1.1 },
+  narrow: { middle: 76, road: 104, gate: [132, 56], across: 92, lines: { edge: 1.2, detail: 0.9 }, dots: 1.1 },
   wide: { middle: 190, road: 252, gate: [320, 132], across: 224, lines: { edge: 1.7, detail: 1.2 }, dots: 1.8 },
 } as const;
-const sizes = () => ROAD[isWide() ? 'wide' : 'narrow'];
+/** These two widths count in rem, as in S3b.css: with large text a wide window gets the narrower layout. */
+const atLeast = (width: string) => window.matchMedia(`(min-width: ${width})`).matches;
+const sizes = () => ROAD[atLeast('56.25rem') ? 'wide' : 'narrow'];
 
 /**
  * The road runs down past the four stages of the budget, and every project is one light. The counts are
@@ -54,7 +56,7 @@ export function startLights({ now, each, onLayout, wake }: Loop, colours: Palett
   type Group = (typeof groups)[number];
 
   /** On a phone the words stand below the lights, otherwise beside the gates, above them. */
-  const below = () => !window.matchMedia('(min-width: 640px)').matches;
+  const below = () => !atLeast('40rem');
 
   /** Measures everything the drawing needs, and leads the group's thin line from the lights to its words. */
   function place(group: Group) {

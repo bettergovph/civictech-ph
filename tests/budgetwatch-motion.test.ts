@@ -110,8 +110,9 @@ test('the HTML is the finished page: nothing in it is hidden, waiting or half op
   for (const status of Object.values(SAMPLE_STATUSES)) {
     const page = renderToStaticMarkup(h(Sections, { status }));
     assert.doesNotMatch(page, /data-reached|data-play="(?:ready|on)"|data-at=|--bw-done/);
-    // The only hidden things work with the script alone: the button on the road, and the sorting of the regions.
-    assert.deepEqual([...page.matchAll(/<(\w+)[^>]* hidden=""/g)].map((match) => match[1]), ['button', 'p']);
+    // The only hidden things work with the script alone: the button on the road, and the text and buttons of the
+    // regions' second order.
+    assert.deepEqual([...page.matchAll(/<(\w+)[^>]* hidden=""/g)].map((match) => match[1]), ['button', 'p', 'p']);
     // Only the worked example is open. Without a script the page shows all of them: S4.css.
     assert.equal(page.match(/data-closed=""/g)?.length, REGIONS.length - 1);
     const ids = new Set([...page.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]));

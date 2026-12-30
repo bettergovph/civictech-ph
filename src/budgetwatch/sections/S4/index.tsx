@@ -14,10 +14,17 @@ export function S4({ copy }: SectionProps) {
       intro={
         <>
           <p>Added projects are roads, health facilities and irrigation. <strong>Where the money goes</strong> decides who gets them.</p>
-          <p>
-            The regions below are listed from the most poverty to the least. If the added money followed poverty,{' '}
-            <strong>the bars would get shorter from top to bottom</strong>. <Key>Poverty is only one measure of need.</Key>
-          </p>
+          {/* One text for each order of the list. Both keep their room, so nothing moves when they change: motion/regions.ts. */}
+          <div className="bw-s4-order">
+            <p data-order="poverty">
+              The regions below are listed from the most poverty to the least. If the added money followed poverty,{' '}
+              <strong>the bars would get shorter from top to bottom</strong>. <Key>Poverty is only one measure of need.</Key>
+            </p>
+            <p data-order="money" hidden>
+              The regions below are listed from the most added money per person to the least. If the added money followed poverty,{' '}
+              <strong>the poverty rates would also fall from top to bottom</strong>. <Key>Poverty is only one measure of need.</Key>
+            </p>
+          </div>
           <p>
             The letter’s authors say they know of <strong>no published formula</strong> that explains the differences. They ask for one based on
             need.

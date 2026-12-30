@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Fact } from '../../components/Fact';
 import { TextLink } from '../../components/Links';
 import { REPORT_ERROR_URL, SOURCES } from '../../config';
 import type { SectionProps } from '../types';
@@ -32,7 +33,10 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
         <Note title="Full reference for the four-program chart">
           <p>
             People’s Budget Coalition, assessment of the 2027 enrolled bill (the final text both chambers approved), 29 December 2026, sections 4.4 and 9.
-            BetterGov.ph, 2026 budget data, where Medical Assistance is listed under its earlier name, Medical Assistance to Indigent and
+            BetterGov.ph, 2026 budget data: for PhilHealth, under Budgetary Support to Government Corporations, the item “Additional
+            Appropriation in Compliance with the Supreme Court Decision” (<Fact id="F-568" />) and the three other PhilHealth items (<Fact
+              id="F-569"
+            /> together). Medical Assistance is listed there under its earlier name, Medical Assistance to Indigent and
             Financially-Incapacitated Patients (MAIFIP). The letter, pages 11, 24, 26 and 27. For Medical Assistance, also the enrolled bill,{' '}
             <span className="bw-notes-whole">Volume I-A</span>, PDF page 1119.
           </p>

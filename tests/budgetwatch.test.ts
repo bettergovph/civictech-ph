@@ -165,15 +165,50 @@ test('every state says when it was checked, and reports results once, only when 
   }
 });
 
-test('every letter shows its three authors, and says them once', () => {
+test('every letter shows its three authors, and the first and the last name them', () => {
   const page = html(h(Sections, { status: SAMPLE_STATUSES.before }));
-  const heads = [...page.matchAll(/<ul class="letterhead[^"]*"[^>]*>(.*?)<\/ul>/g)];
+  const heads = [...page.matchAll(/<ul class="letterhead([^"]*)"([^>]*)>(.*?)<\/ul>/g)];
   assert.equal(heads.length, 4);
-  for (const [, row] of heads) assert.deepEqual([...row.matchAll(/logos\/([\w-]+)\.svg/g)].map((match) => match[1]), ['roundtable', 'peoples-budget', 'bettergov']);
-  // The three small rows are pictures only. One sentence says them, and the full list has them as text.
-  assert.equal(page.match(/<ul class="letterhead" aria-hidden="true">/g)?.length, 3);
-  assert.equal(page.match(/Letter from the Roundtable for Inclusive Development, the People’s Budget Coalition and BetterGov\.ph/g)?.length, 1);
-  assert.match(heads[3][1], /<span>Roundtable for Inclusive Development<\/span>.*<span>People’s Budget Coalition<\/span>.*<span>BetterGov\.ph<\/span>/);
+  heads.forEach(([, large, attributes, row], i) => {
+    const named = i === 0 || i === heads.length - 1;
+    assert.deepEqual([...row.matchAll(/logos\/([\w-]+)\.svg/g)].map((match) => match[1]), ['roundtable', 'peoples-budget', 'bettergov']);
+    assert.deepEqual([...row.matchAll(/<span>(.*?)<\/span>/g)].map((match) => match[1]), named ? ['Roundtable for Inclusive Development', 'People’s Budget Coalition', 'BetterGov.ph'] : []);
+    assert.equal(large !== '', named);
+    // A row without names is a picture only, so nobody hears the authors twice.
+    assert.equal(/aria-hidden="true"/.test(attributes), !named);
+  });
+  assert.doesNotMatch(page, /Letter from the Roundtable/);
+});
+
+test('approved wording that must not slip back', () => {
+  for (const [name, status] of Object.entries(SAMPLE_STATUSES)) {
+    const text = html(h(Sections, { status })).replace(/<[^>]+>/g, '');
+    // What a veto would cover: the reason, the lights, the request and the full list.
+    assert.equal(text.match(/all House and Senate additions, except those with papers and a proper review/gi)?.length, 4, name);
+    assert.doesNotMatch(text, /no papers (?:and|or) no/i, name);
+    // Some projects are printed in an earlier version, so the page only reports what BetterGov.ph found.
+    assert.doesNotMatch(text, /Not in this version|Began in one of these two/i, name);
+    assert.equal(text.match(/BetterGov\.ph found none/g)?.length, 4, name);
+    assert.equal(text.match(/In one or both of these/g)?.length, 1, name);
+  }
+});
+
+test('the text above the regions fits the order of the list, and the page starts with poverty', () => {
+  const page = html(h(Sections, { status: SAMPLE_STATUSES.before }));
+  const text = (order: string) => {
+    const [, attributes, words] = page.match(new RegExp(`<p data-order="${order}"([^>]*)>(.*?)</p>`))!;
+    return { hidden: /hidden/.test(attributes), words: words.replace(/<[^>]+>/g, '') };
+  };
+  assert.deepEqual(text('poverty'), {
+    hidden: false,
+    words: 'The regions below are listed from the most poverty to the least. If the added money followed poverty, the bars would get shorter from top to bottom. Poverty is only one measure of need.',
+  });
+  assert.deepEqual(text('money'), {
+    hidden: true,
+    words: 'The regions below are listed from the most added money per person to the least. If the added money followed poverty, the poverty rates would also fall from top to bottom. Poverty is only one measure of need.',
+  });
+  // Each button has its text, and the pressed one matches the text that shows.
+  assert.deepEqual([...page.matchAll(/data-sort="(\w+)" aria-pressed="(\w+)"/g)].map((match) => [match[1], match[2]]), [['poverty', 'true'], ['money', 'false']]);
 });
 
 test('section code has no typed figures and no raw colours or fonts', () => {

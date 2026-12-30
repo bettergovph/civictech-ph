@@ -24,18 +24,19 @@ export function S5({ copy }: SectionProps) {
   return (
     <Section id="requests" field="black" heading={copy.requestsHeading} beside="book">
       <div className="bw-s5-letter">
-        <Paper list>
+        <Paper named>
           <Requests title="Veto">
             <ul>
               <li>Projects first seen in the bicam, on BetterGov.ph’s list</li>
-              <li>House and Senate additions with no papers and no review</li>
+              <li>All House and Senate additions, <strong>except those with papers and a proper review</strong></li>
             </ul>
           </Requests>
           <Requests title="Rules and conditions">
             <ul>
               <li>Aid: published rules decide, not a lawmaker’s referral</li>
               <li>
-                Added projects with papers and review: money released only after checks, which the letter calls conditional implementation
+                House and Senate additions with papers and a proper review: they stay, but their money is released only after checks, which
+                the letter calls conditional implementation
               </li>
               <li>
                 Projects flagged by volunteer reviewers: money held until they are checked. A flag is{' '}

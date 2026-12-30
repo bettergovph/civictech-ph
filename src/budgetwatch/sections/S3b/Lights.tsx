@@ -7,7 +7,8 @@ import { SOURCES } from '../../config';
 import { factValue, type FactId } from '../../facts';
 import { spacing } from '../../motion/lights';
 
-const NOT_HERE = 'Not in this version';
+/** What BetterGov.ph found, not what is so: some of these projects are printed in an earlier version (F-536). */
+const NONE_FOUND = 'BetterGov.ph found none';
 const HERE = 'In this version';
 
 /** The picture's one scale for amounts: both bars are measured against the second group's. */
@@ -21,7 +22,7 @@ const WIDEST = 1120;
 
 /** How tall a group's pool is, so that the page keeps the right room for it and nothing moves later. */
 function room(count: number): Record<string, string> {
-  const pool = (width: number) => layPoints(count, { width, pitch: spacing(width), road: { x: 0.26, width: 0.3 } }).height;
+  const pool = (width: number) => layPoints(count, { width, pitch: spacing(width), road: { x: 0.23, width: 0.31 } }).height;
   return {
     ...Object.fromEntries([...PHONES, TABLET].map((phone) => [`--bw-pool-${phone}`, `${Math.ceil(pool(phone - MARGINS))}px`])),
     '--bw-pool-wide': [WIDEST, Math.ceil(pool(WIDEST))].join(' / '),
@@ -107,9 +108,9 @@ export function Lights() {
           steps="0.7"
           gates={
             <>
-              <Gate stage="Proposal"><span>{NOT_HERE}</span></Gate>
-              <Gate stage="House"><span>{NOT_HERE}</span></Gate>
-              <Gate stage="Senate"><span>{NOT_HERE}</span></Gate>
+              <Gate stage="Proposal"><span>{NONE_FOUND}</span></Gate>
+              <Gate stage="House"><span>{NONE_FOUND}</span></Gate>
+              <Gate stage="Senate"><span>{NONE_FOUND}</span></Gate>
               <Gate stage="Bicam"><span className="bw-gate-here">{HERE}</span></Gate>
             </>
           }
@@ -128,17 +129,17 @@ export function Lights() {
 
         <Group
           id="chambers"
-          label="Began in the House or the Senate"
+          label="Began in the House or the Senate, on BetterGov.ph’s list"
           count="F-026"
           scroll="0.66 0.02"
           steps="0.22 0.78"
           gates={
             <>
-              <Gate stage="Proposal"><span>{NOT_HERE}</span></Gate>
-              {/* One sentence for both names, because the list does not say in which of the two they began. */}
+              <Gate stage="Proposal"><span>{NONE_FOUND}</span></Gate>
+              {/* One sentence for both names, because the list does not say in which of the two they were. */}
               <div className="bw-gate-pair">
                 <Gate stage="House" /><Gate stage="Senate" />
-                <p className="bw-gate-both">Began in one of these two</p>
+                <p className="bw-gate-both">In one or both of these</p>
               </div>
               <Gate stage="Bicam"><span className="bw-gate-here">{HERE}</span></Gate>
             </>
@@ -147,7 +148,8 @@ export function Lights() {
           <div className="bw-lights-result">
             <p className="bw-lights-count"><Fact id="F-026" /></p>
             <p className="bw-lights-sentence">
-              The veto request covers <Key>only those with no papers and no review</Key>. This is the most it could come to:
+              The veto request covers <strong>all House and Senate additions</strong>, <Key>except those with papers and a proper review</Key>. This is
+              the most it could come to:
             </p>
             <div className="bw-lights-amount">
               <p><Fact id="F-027" /></p>

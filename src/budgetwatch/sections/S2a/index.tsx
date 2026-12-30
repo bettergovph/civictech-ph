@@ -33,7 +33,7 @@ export function S2a() {
             steps: [
               'The Universal Health Care Act covers every Filipino under PhilHealth.',
               'The law decides. No one has to refer you.',
-              'PhilHealth pays set benefits. In a basic or ward bed, the law allows no co-payment.',
+              'PhilHealth pays set benefits. In a basic or ward bed, the law allows no co-payment (a fixed fee you pay).',
             ],
           }}
           right={{
