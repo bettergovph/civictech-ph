@@ -174,3 +174,18 @@
     top: 750px;
   }
 }
+
+/* A low window, such as an older laptop's: a little less room, so that the button is still in it. */
+@media (min-width: 900px) and (max-height: 800px) {
+  .bw-s1 {
+    padding-top: 12px;
+  }
+
+  .bw-s1-layout {
+    grid-template-rows: auto 48px 1fr;
+  }
+
+  .bw-s1-text > * + * {
+    margin-top: 12px;
+  }
+}

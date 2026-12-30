@@ -14,7 +14,7 @@
 
 /* The space decides, measured in the reader's own text size: large text gets the simple layout on any screen. */
 .photo-stage { container: stage / inline-size; }
-.photo { --in: 1; --spread: -3.4rem -1.7rem -1.7rem; --lit: 40% 0%; --bubble: var(--lobe-a); display: grid; margin: 0; width: 100%; color: var(--bw-ink); isolation: isolate; }
+.photo { --in: 1; --spread: -3.4rem -1.7rem -1.7rem; --lit: 40% 0%; --bubble: var(--lobe-a); --fade: var(--lobe-mid); --foot: var(--lobe-deep); display: grid; margin: 0; width: 100%; color: var(--bw-ink); isolation: isolate; }
 .photo > * { grid-area: 1 / 1; }
 .photo-shape { z-index: 1; align-self: start; box-sizing: border-box; transform: scale(calc(0.78 + var(--in) * 0.22)); opacity: min(1, calc(var(--in) * 2.5)); pointer-events: none; }
 .photo-shape img { display: block; width: 100%; height: auto; object-fit: cover; clip-path: var(--shape); }
@@ -22,7 +22,7 @@
 /* A note in the margin: small and quiet. The words stand still; only the bubble behind them moves. */
 .photo-words { align-self: start; box-sizing: border-box; font: var(--bw-text-step); color: var(--bw-ink-quiet); position: relative; }
 .photo-words p { position: relative; z-index: 2; margin: 0; text-wrap: balance; }
-.photo-words::before { content: ''; position: absolute; z-index: 0; inset: var(--spread); clip-path: var(--bubble); background: var(--type-grain) 0 0 / 128px, radial-gradient(90% 110% at var(--lit), var(--lobe-light), var(--lobe-mid) 55%, var(--lobe-deep)); background-blend-mode: soft-light; transform-origin: var(--lit); transform: scale(calc(0.6 + var(--in) * 0.4)); opacity: min(1, calc(var(--in) * 2)); }
+.photo-words::before { content: ''; position: absolute; z-index: 0; inset: var(--spread); clip-path: var(--bubble); background: var(--type-grain) 0 0 / 128px, radial-gradient(90% 110% at var(--lit), var(--lobe-light), var(--fade) 55%, var(--foot)); background-blend-mode: soft-light; transform-origin: var(--lit); transform: scale(calc(0.6 + var(--in) * 0.4)); opacity: min(1, calc(var(--in) * 2)); }
 
 /* The credit follows the photo's edge. Screen readers and the keyboard get the plain line after the caption. */
 .photo-curve { z-index: 3; align-self: start; width: 100%; height: auto; overflow: visible; pointer-events: none; }
@@ -58,12 +58,16 @@
   .is-shelters { --spread: -4.6rem -5.4rem -1.9rem -2.2rem; --lit: 75% 10%; --bubble: var(--lobe-b); }
   .is-bridge { --spread: -2.6rem -2.1rem -4.2rem -5.4rem; --lit: 10% 50%; --bubble: var(--lobe-b); }
   .is-river { --spread: -4.6rem -5rem -1.8rem -2.4rem; --lit: 80% 10%; }
-  .is-banner { --spread: -4.6rem -2.1rem -2rem -5.4rem; --lit: 20% 10%; --bubble: var(--lobe-b); }
+  /* Lighter, because the sky behind it is violet. */
+  .is-banner { --fade: var(--lobe-light); --foot: var(--lobe-mid); --spread: -4.6rem -2.1rem -2rem -5.4rem; --lit: 20% 10%; --bubble: var(--lobe-b); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .photo-shape img { animation: var(--wobble) var(--cycle) linear infinite; }
-  .photo-words::before { animation: lobe-a 16s linear infinite; }
+  /* The edge moves a few pixels a second, so about ten new shapes a second are enough, each on a layer of its own. A new
+     shape on every frame took up to half of a processor core on a phone's screen; this takes a tenth. */
+  .photo-shape img { animation: var(--wobble) var(--cycle) steps(32) infinite; }
+  .photo-words::before { animation: lobe-a 16s steps(40) infinite; }
+  .photo[data-near] .photo-shape img, .photo[data-near] .photo-words::before { will-change: clip-path, transform; }
   :is(.is-shelters, .is-bridge, .is-banner) .photo-words::before { animation-name: lobe-b; }
   /* The waves also rest while the page scrolls: nobody sees them then, and scrolling stays smooth. */
   .photo:not([data-near]) img, [data-paused] .photo img, [data-scrolling] .photo img { animation-play-state: paused; }
