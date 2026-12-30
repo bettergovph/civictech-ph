@@ -408,6 +408,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
     videoType?: string;
     status?: ArticleStatus;
     publishAt?: string;
+    shareToSocials?: boolean;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -535,7 +536,7 @@ export async function onRequestPost({ request, env }: PagesContext) {
       )
       .run();
 
-    if (status === 'published') {
+    if (status === 'published' && body.shareToSocials !== false) {
       await triggerSocialAutopostIfNeeded(env.DB, env, slug, title, deck);
     }
 
@@ -581,6 +582,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     acknowledgeOpenComments?: boolean;
     isFeatured?: boolean;
     isLongRead?: boolean;
+    shareToSocials?: boolean;
     updateAuthor?: boolean;
     authorName?: string;
     authorBio?: string;
@@ -883,7 +885,7 @@ export async function onRequestPatch({ request, env }: PagesContext) {
     await recordSlugRename(env.DB as unknown as RedirectD1Database, slug, targetSlug);
   }
 
-  if (status === 'published') {
+  if (status === 'published' && body.shareToSocials !== false) {
     await triggerSocialAutopostIfNeeded(env.DB, env, targetSlug, title, deck);
   }
 
