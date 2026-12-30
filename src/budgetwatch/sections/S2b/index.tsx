@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Key, Marked } from '../../components/Emphasis';
 import { Fact } from '../../components/Fact';
 import { Letter } from '../../components/Letter';
+import { Photos } from '../../components/Photo';
 import { Section } from '../../components/Section';
 import type { SectionProps } from '../types';
 import { Programs } from './Programs';
@@ -62,6 +63,8 @@ export function S2b({ copy }: SectionProps) {
           13 November and 28 December 2026; the 2027 bill, Volume I-A, page 1069, and Volume I-B, page 744 (section 20); the letter, page 11.
         </p>
       </div>
+
+      <Photos ids={['shelters']} />
 
       <Programs />
 

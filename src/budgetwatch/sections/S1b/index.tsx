@@ -1,6 +1,7 @@
 import { Key, Marked, Whole } from '../../components/Emphasis';
 import { Fact } from '../../components/Fact';
 import { Model } from '../../components/Model';
+import { Photos } from '../../components/Photo';
 import { Section } from '../../components/Section';
 import type { SectionProps } from '../types';
 
@@ -61,6 +62,8 @@ export function S1b({ copy }: SectionProps) {
           <p>CivicTech Journal is a BetterGov.ph project, so <Key>one of the letter’s authors also runs this site</Key>.</p>
         </div>
       </div>
+
+      <Photos ids={['market']} />
     </Section>
   );
 }

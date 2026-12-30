@@ -10,6 +10,7 @@ import { findStrayFigures } from '../src/budgetwatch/checks/strayFigures';
 import { Fact, FactGroup } from '../src/budgetwatch/components/Fact';
 import { FACTS } from '../src/budgetwatch/facts.generated';
 import { SAMPLE_STATUSES } from '../src/budgetwatch/sampleStatuses';
+import { PHOTOS, hiddenPhotoFiles, photoFiles } from '../src/budgetwatch/photos';
 import { Sections } from '../src/budgetwatch/Sections';
 import { STATUS } from '../src/budgetwatch/status';
 import { formatDate, getStatusCopy } from '../src/budgetwatch/statusCopy';
@@ -226,6 +227,42 @@ test('the text above the regions fits the order of the list, and the page starts
   });
   // Each button has its text, and the pressed one matches the text that shows.
   assert.deepEqual([...page.matchAll(/data-sort="(\w+)" aria-pressed="(\w+)"/g)].map((match) => [match[1], match[2]]), [['poverty', 'true'], ['money', 'false']]);
+});
+
+test('every photo has its words, its credit and its room, and its files carry no metadata', () => {
+  const page = html(h(Sections, { status: SAMPLE_STATUSES.before }));
+  for (const [id, photo] of Object.entries(PHOTOS)) {
+    const figure = page.match(new RegExp(`<figure[^>]*data-photo="${id}".*?</figure>`))?.[0];
+    assert.equal(figure !== undefined, photo.show, id);
+    for (const file of photoFiles(photo)) {
+      const bytes = fs.readFileSync(`public${file}`);
+      assert.equal(bytes.toString('latin1', 8, 12), 'WEBP', file);
+      assert.doesNotMatch(bytes.toString('latin1'), /EXIF|XMP |ICCP|<x:xmpmeta/, file);
+    }
+    if (!figure) continue;
+    assert.match(figure, /<img[^>]*width="\d+" height="\d+" alt="[^"]{40,}" loading="lazy"/, id);
+    assert.ok(figure.replace(/<[^>]+>/g, '').includes(`Photo: ${photo.credit.name}`), id);
+  }
+  // No official called the bridge that in the reports read.
+  assert.doesNotMatch(PHOTOS.bridge.caption + PHOTOS.river.caption, /substandard|corrupt|insertion/i);
+});
+
+test('photos can be switched off one by one, and leave nothing behind', () => {
+  const before = Object.values(PHOTOS).map((photo) => photo.show);
+  const page = () => html(h(Sections, { status: SAMPLE_STATUSES.before }));
+  try {
+    for (const photo of Object.values(PHOTOS)) photo.show = true;
+    PHOTOS.river.show = false;
+    assert.match(page(), /data-photo="bridge"/);
+    assert.doesNotMatch(page(), /data-photo="river"|class="photo-pair"/);
+    assert.deepEqual(hiddenPhotoFiles(), photoFiles(PHOTOS.river));
+    PHOTOS.bridge.show = false;
+    assert.doesNotMatch(page(), /These photos show|Piggatan/);
+    for (const photo of Object.values(PHOTOS)) photo.show = false;
+    assert.doesNotMatch(page(), /photo/i);
+  } finally {
+    Object.values(PHOTOS).forEach((photo, i) => { photo.show = before[i]; });
+  }
 });
 
 test('section code has no typed figures and no raw colours or fonts', () => {

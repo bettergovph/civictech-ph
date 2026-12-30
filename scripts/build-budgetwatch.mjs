@@ -28,7 +28,7 @@ async function bundle(outDir, input, ssr) {
 
 /** Files the pages link to that are not in the build. */
 function missingFiles(distDir, pages) {
-  const hrefs = new Set(pages.flatMap(({ html }) => [...html.matchAll(/(?:href|src)="(\/(?:assets|budgetwatch)\/[^"#?]+)/g)].map((match) => match[1])));
+  const hrefs = new Set(pages.flatMap(({ html }) => [...html.matchAll(/(?:href|src)="(\/(?:assets|budgetwatch)\/[^"#?]+)/g), ...html.matchAll(/(\/budgetwatch\/photos\/[\w-]+\.webp) \d+w/g)].map((match) => match[1])));
   return [...hrefs].filter((href) => !pages.some((page) => page.path === href) && !fs.existsSync(path.join(distDir, href)));
 }
 
@@ -57,11 +57,13 @@ async function renderPages(distDir) {
   try {
     await bundle(ssrDir, path.join(rootDir, 'src/budgetwatch/entry-static.tsx'), true);
     const entry = fs.readdirSync(ssrDir).find((name) => /^entry-static\.m?js$/.test(name));
-    const { LETTER_URL, drawLightPictures, renderPages: render } = await import(pathToFileURL(path.join(ssrDir, entry)).href);
+    const { LETTER_URL, drawLightPictures, hiddenPhotoFiles, renderPages: render } = await import(pathToFileURL(path.join(ssrDir, entry)).href);
     const letter = path.join(distDir, LETTER_URL);
     const pages = render(fs.existsSync(letter) ? `${(fs.statSync(letter).size / 1e6).toFixed(1)} MB` : undefined);
 
     for (const [file, svg] of Object.entries(drawLightPictures())) fs.writeFileSync(path.join(distDir, file), svg);
+    // A photo that is switched off is not published either.
+    for (const file of hiddenPhotoFiles()) fs.rmSync(path.join(distDir, file), { force: true });
     const missing = missingFiles(distDir, pages);
     if (!fs.existsSync(letter) && !missing.includes(LETTER_URL)) missing.push(LETTER_URL);
     const placeholders = [...new Set(pages.flatMap(({ html }) => [...html.matchAll(/src="(\/budgetwatch\/art\/[^"]+)/g)].map((match) => match[1])))]

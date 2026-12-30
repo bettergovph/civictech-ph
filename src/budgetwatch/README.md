@@ -19,6 +19,7 @@ not change.
 - **F-006 and F-007 go inside `<FactGroup includes={['F-536']}>`** with F-536. Nothing may hide, delay or shrink one of the three alone.
 - **Colours, type and sizes come from `tokens.css`.** Canvases read them through `motion/palette.ts`. Amber is public money and the two travelling lights, and nothing else.
 - **Two sides, equally bright.** Both sides of an example have the same length, light and size, and both reach the end. They differ in how the line is made. The second side's colour (`--bw-concern`, and `--bw-concern-text` for words) and pattern never appear without the tag that names the letter's concern.
+- **Photos are listed in `photos.ts`,** each with a `show` switch. A photo that is off leaves no gap, and the build does not publish its files. Their shapes and lines are a layer of their own: `art/photo-frame.*`.
 - **One folder per section** in `sections/`. Class names start with `bw-`. Sections do not import from each other.
 - **Links must work by `href`.** The page is not a live React tree, so event handlers in components do nothing.
 

@@ -1,5 +1,6 @@
 import { Key } from '../../components/Emphasis';
 import { Letter } from '../../components/Letter';
+import { Photos } from '../../components/Photo';
 import { Section } from '../../components/Section';
 import type { SectionProps } from '../types';
 import { Regions } from './Regions';
@@ -40,6 +41,13 @@ export function S4({ copy }: SectionProps) {
           with the most poverty and the greatest need for infrastructure.
         </p>
       </Letter>
+
+      <div data-field="black">
+        <Photos ids={['bridge', 'river']}>
+          These photos show what people face when a bridge falls or a river floods. They are not evidence about any project on BetterGov.ph’s
+          list.
+        </Photos>
+      </div>
     </Section>
   );
 }

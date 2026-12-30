@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Fact } from '../../components/Fact';
 import { TextLink } from '../../components/Links';
 import { REPORT_ERROR_URL, SOURCES } from '../../config';
+import { PHOTOS } from '../../photos';
 import type { SectionProps } from '../types';
 
 function Note({ title, children }: { title: string; children: ReactNode }) {
@@ -73,6 +74,21 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
             <li>{copy.uncertainAmounts}</li>
           </ul>
         </Note>
+
+        {Object.values(PHOTOS).some(({ show }) => show) && (
+          <Note title="Photos">
+            <p>
+              The credits stand under each photo.
+              {PHOTOS.bridge.show && (
+                <>
+                  {' '}On the Piggatan Bridge: Manila Bulletin, 7 October 2025; GMA News, 8 October 2025; Philippine Daily Inquirer via Asia News
+                  Network, 7 October 2025. The overloaded trucks were an early finding. The public works department’s own atlas had listed the
+                  bridge in good overall condition as of October 2024.
+                </>
+              )}
+            </p>
+          </Note>
+        )}
 
         <Note title="Report an error">
           <p>Tell us through the contact form and choose “Correction Request”.</p>
