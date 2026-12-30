@@ -87,7 +87,7 @@ test('the finished page is checked for typed, altered and unqualified figures', 
   assert.match(checkRenderedPage('<p><data data-fact="F-554">₱64 billion</data></p>')[0], /prints "₱64 billion"/);
   assert.match(checkRenderedPage('<p><data data-fact="F-001">₱1</data></p>')[0], /not an approved figure/);
   assert.match(checkRenderedPage('<p><data data-fact="F-006">584 projects</data></p>')[0], /shown without F-536/);
-  assert.match(checkRenderedPage('<p>Some offices require a letter. [CHECK 1]</p>')[0], /still to be verified: \[CHECK 1\]/);
+  for (const mark of ['[CHECK 1]', '[CONFIRM: the place]']) assert.equal(checkRenderedPage(`<p>Some offices require a letter. ${mark}</p>`)[0], `still to be verified: ${mark}`);
 });
 
 test('the bicam figures only render beside the figure that qualifies them', () => {
