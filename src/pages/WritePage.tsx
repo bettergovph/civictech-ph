@@ -2306,7 +2306,7 @@ function WriteStudio({
                     style={{ width: 16, height: 16, accentColor: ACCENT, cursor: 'pointer' }}
                   />
                   <span>
-                    {isEn ? 'Share to socials on publish (Buffer)' : 'I-share sa socials pagka-publish (Buffer)'}
+                    {isEn ? 'Post to Socials' : 'I-post sa Socials'}
                   </span>
                 </label>
               </>

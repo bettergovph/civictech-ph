@@ -3,7 +3,6 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent, type MouseEv
 import { DirectoryAdminPanel } from '../components/DirectoryAdminPanel';
 import { Footer } from '../components/Footer';
 import { SiteHeader } from '../components/SiteHeader';
-import { Turnstile } from '../components/Turnstile';
 import { type CategorySlug } from '../data/articles';
 import { DIRECTORY_ENTRIES } from '../data/directory';
 import { SECTOR_LABELS, TRANSLATIONS, type Lang } from '../data/i18n';
@@ -71,10 +70,6 @@ export function SubmitPage({
   const [tags, setTags] = useState('');
   const [maintainers, setMaintainers] = useState('');
 
-  const [turnstileToken, setTurnstileToken] = useState('');
-  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
-  const [updateTurnstileToken, setUpdateTurnstileToken] = useState('');
-  const [updateTurnstileResetKey, setUpdateTurnstileResetKey] = useState(0);
   const [submittingCreate, setSubmittingCreate] = useState(false);
   const [createResult, setCreateResult] = useState<{ text: string; isError?: boolean } | null>(null);
 
@@ -140,7 +135,6 @@ export function SubmitPage({
           license: license.trim(),
           tags: tags.trim(),
           maintainers: maintainers.trim(),
-          turnstileToken,
         }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; mode?: string };
@@ -155,8 +149,6 @@ export function SubmitPage({
       setLicense('');
       setTags('');
       setMaintainers('');
-      setTurnstileToken('');
-      setTurnstileResetKey((k) => k + 1);
       setCreateResult({
         text:
           data.mode === 'direct'
@@ -196,7 +188,6 @@ export function SubmitPage({
           website: updateWebsite.trim() || undefined,
           repoUrl: updateRepository.trim() || undefined,
           changeNote: `${updateTitle.trim() ? `${updateTitle.trim()}: ` : ''}${updateBody.trim()}`,
-          turnstileToken: updateTurnstileToken,
         }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string; mode?: string };
@@ -207,8 +198,6 @@ export function SubmitPage({
       setUpdateRepository('');
       setUpdateTitle('');
       setUpdateBody('');
-      setUpdateTurnstileToken('');
-      setUpdateTurnstileResetKey((k) => k + 1);
       setUpdateResult({
         text:
           data.mode === 'direct'
@@ -514,12 +503,6 @@ export function SubmitPage({
             />
           </div>
 
-          {!authInfo.isSignedIn && (
-            <div style={{ marginTop: 4 }}>
-              <Turnstile action="directory_submit" onToken={setTurnstileToken} resetKey={turnstileResetKey} />
-            </div>
-          )}
-
           {createResult && (
             <div
               role="status"
@@ -724,12 +707,6 @@ export function SubmitPage({
                 style={{ ...inputStyle, minHeight: 110, resize: 'vertical' }}
               />
             </div>
-
-            {!authInfo.isSignedIn && (
-              <div style={{ marginTop: 4 }}>
-                <Turnstile action="directory_submit" onToken={setUpdateTurnstileToken} resetKey={updateTurnstileResetKey} />
-              </div>
-            )}
 
             {updateResult && (
               <div
