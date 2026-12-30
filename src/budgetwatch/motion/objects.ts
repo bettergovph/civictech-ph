@@ -80,7 +80,9 @@ export function startObjects({ now, each, onLayout, wake }: Loop, colours: Palet
       const middle = (item.element.getBoundingClientRect().top + item.height / 2) / now.height;
       const reach = item.height / now.height / 2 + 0.1;
       if (!item.width || middle < -reach || middle > 1 + reach) { item.here = 0; continue; }
-      const { amount, side } = now.still ? FINISHED : presence(middle);
+      // What fits in the first window is whole before the reader scrolls. It only comes apart at the top.
+      const first = middle + (now.y + item.height / 2) / now.height <= 1;
+      const { amount, side } = now.still ? FINISHED : presence(first ? Math.min(0.5, middle) : middle);
       if (follow(item, 'here', amount, now.still ? 1 : 1 - Math.exp(-step * 5))) more = true;
       if (follow(item, 'arrived', item.way?.hasAttribute('data-arrived') ? 1 : 0, 1 - Math.exp(-step * 5))) more = true;
       if (item.spin) {
