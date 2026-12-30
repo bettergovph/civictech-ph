@@ -1,0 +1,31 @@
+.bw-s1c-lists {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.bw-s1c-title {
+  font: var(--bw-text-name);
+  font-stretch: var(--bw-broad);
+  letter-spacing: var(--bw-track-section);
+  text-wrap: balance;
+}
+
+.bw-s1c-lists ul {
+  margin-top: 1rem;
+  padding-left: 1.1em;
+}
+
+.bw-s1c-lists li + li {
+  margin-top: 0.8em;
+}
+
+.bw-s1c-lists p {
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .bw-s1c-lists {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+}

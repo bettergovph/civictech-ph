@@ -2,26 +2,38 @@ import { Model } from '../../components/Model';
 import { Section, TextBlock } from '../../components/Section';
 import { Way } from '../../components/Way';
 
-/** The page's question, and the first of two examples of it. */
+/** The title of both tales, and the first of them. */
 export function S2a() {
   return (
     <>
-      <section id="who-decides" className="bw-question" data-field="notes" aria-labelledby="who-decides-heading">
+      <section id="two-tales" className="bw-tales" data-field="notes" aria-labelledby="two-tales-heading">
         <div className="bw-wrap">
-          <h2 className="bw-poster" id="who-decides-heading" data-deep=""><span className="lit-type">Who decides?</span></h2>
-          <p className="bw-question-say">
-            Two everyday examples show why it matters. They are <strong>simple explanations, not real cases</strong>.
-          </p>
-          <div className="bw-question-objects"><Model id="board" /><Model id="door" /></div>
+          <h2 className="bw-poster" id="two-tales-heading" data-deep=""><span className="lit-type">2 tales of injustice</span></h2>
+          <div className="bw-tales-words">
+            <p className="bw-tales-how">How the status quo is causing injustice and bad governance</p>
+            <p className="bw-tales-say">
+              These are <strong>the groups’ two tales, as they tell them</strong>. The two scenes are{' '}
+              <strong>everyday examples, not real cases</strong>.
+            </p>
+          </div>
+          <div className="bw-tales-objects"><Model id="board" /><Model id="door" /></div>
         </div>
       </section>
 
       <Section
         id="help"
         field="help"
-        label="Example 1: a hospital bill"
-        heading={<>Some help <strong>follows a rule</strong>. Some is decided <strong>case by case</strong>.</>}
-        intro={<p>When a hospital bill is too big, public money can help. That help can reach you in <strong>two ways</strong>.</p>}
+        label="#1, as the groups tell it"
+        heading={<>Current financial aid system <strong>perpetuates patronage politics</strong></>}
+        intro={
+          <>
+            <p>
+              When medical bills soar and patients seek aid, they may turn to a politician for a referral. This turns{' '}
+              <strong>essential public support</strong> into <strong>a tool for political leverage</strong>.
+            </p>
+            <p>Patronage means help given in return for political support. Here are the <strong>two ways</strong> help can reach you.</p>
+          </>
+        }
       >
         <Way
           kind="line"
@@ -51,10 +63,7 @@ export function S2a() {
         />
 
         <TextBlock className="bw-way-after">
-          <p>
-            <strong>Many people need this aid</strong>, or ayuda, and use it properly. The three groups’ concern is{' '}
-            <strong>the referral</strong>. They say it gives lawmakers <strong>a say in who gets help</strong>.
-          </p>
+          <p><strong>Many people need this aid</strong>, or ayuda, and use it properly. The groups’ concern is <strong>the referral</strong>.</p>
         </TextBlock>
       </Section>
     </>

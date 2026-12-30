@@ -13,8 +13,8 @@ export type FactIdWith<Form extends FactForm> = {
 export interface FactRecord {
   value: number | null;
   unit: string | null;
-  fiscalYear: number;
-  stage: 'gaa' | 'proposal' | 'bill' | 'survey' | 'census';
+  fiscalYear: number | null;
+  stage: 'gaa' | 'proposal' | 'bill' | 'survey' | 'census' | 'report';
   text?: string;
   start?: string;
   chart?: string;

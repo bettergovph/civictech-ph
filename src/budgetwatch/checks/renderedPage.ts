@@ -1,6 +1,6 @@
 import { FACTS } from '../facts.generated';
 import { getFact, type FactForm, type FactId } from '../facts';
-import { findStrayFigures } from './strayFigures';
+import { findStrayFigures, UNVERIFIED } from './strayFigures';
 
 interface OpenElement {
   tag: string;
@@ -21,10 +21,11 @@ function decode(text: string): string {
 
 /**
  * Checks finished HTML from React: every figure comes from an approved fact and prints its approved
- * text, and no figure appears without the one that must qualify it. Returns the problems found.
+ * text, no figure appears without the one that must qualify it, and no line is still marked as unverified.
+ * Returns the problems found.
  */
 export function checkRenderedPage(html: string): string[] {
-  const problems: string[] = [];
+  const problems = (html.match(UNVERIFIED) ?? []).map((mark) => `still to be verified: ${mark}`);
   const stack: OpenElement[] = [];
   let run = '';
 

@@ -35,6 +35,11 @@ test('the facts script writes only approved figures that match their source', ()
   assert.throws(() => trimFacts([fact({ value: 1 })], [row()]), /does not match the value 1/);
   assert.throws(() => trimFacts([fact()], [row({ stage: "2027, President's proposal (NEP)" })]), /2026 GAA/);
   assert.throws(() => trimFacts([fact()], [row({ form: 'chart' as const })]), /not the approved "undefined"/);
+  // A news report has no amount, unit or year, and only then may the table name it as one.
+  const report = { value: null, unit: null, display: 'reported on 13 November 2026', fiscal_year: null, budget_stage: null };
+  const reported = row({ text: 'reported on 13 November 2026', stage: 'none (a news report)' });
+  assert.equal(trimFacts([fact(report)], [reported])['F-1'].stage, 'report');
+  assert.throws(() => trimFacts([fact({ ...report, fiscal_year: 2026 })], [reported]), /a news report/);
   // At the start of a sentence only the capital letter may differ.
   const least = { value: 8, unit: null, display: 'at least 8' };
   assert.equal(trimFacts([fact(least)], [row({ form: 'start' as const, text: 'At least 8' })])['F-1'].start, 'At least 8');
@@ -63,18 +68,15 @@ test('the figure table is read with its chart and sentence-start forms', () => {
 });
 
 test('typed figures are found, and dates and references are not', () => {
-  for (const text of ['₱5', '584 projects', '7,880', 'about 8', '12%', 'two billion pesos', 'billions of pesos', 'thousands of projects', 'Example 12', 'P19.5', '2,027 roads', '2027 projects', '₱2027', 'PHP']) {
+  for (const text of ['₱5', '584 projects', '7,880', 'about 8', '12%', 'two billion pesos', 'billions of pesos', 'thousands of projects', '2 tales', '#3, as the groups tell it', '#1', 'P19.5', '2,027 roads', '2027 projects', '₱2027', 'PHP']) {
     assert.notEqual(findStrayFigures(text).length, 0, text);
   }
-  for (const text of ['29 December 2026', 'the 2027 budget', '4Ps', 'pages 11, 24, 26 and 27', 'page 4 (Table 1)', 'section 4.9', 'PDF page 1119', 'PDF, 1.7 MB',
-    'PSA OpenSTAT table 0191A6DTHP8', 'As of 4 January 2027: signed', 'budget assessment, 29 December 2026 (line-item table and section 4.9)', 'in 2027.', 'On 29 December, the', 'Example 1: a hospital bill', 'billions of pesos in aid and thousands of added projects', 'one question: who decides?']) {
+  for (const text of ['29 December 2026', 'the 2027 budget', '4Ps', 'pages 11, 24, 26 and 27', 'page 4 (Table 1)', 'section 4.9', 'PDF page 1119', 'PDF, 1.7 MB', 'Administrative Order 2026-0031 (25 February 2026), section VI',
+    'PSA OpenSTAT table 0191A6DTHP8', 'As of 4 January 2027: signed', 'budget assessment, 29 December 2026 (line-item table and section 4.9)', 'in 2027.', 'On 29 December, the', '2 tales of injustice', '#1, as the groups tell it', 'BetterGov.ph lists thousands of projects that Congress added to the 2027 bill.']) {
     assert.deepEqual(findStrayFigures(text), [], text);
   }
-  // The bridge may say how large the budget is in words. Both phrases must stay true by the facts.
-  const aid = (['F-134', 'F-135', 'F-284', 'F-341'] as const).map((id) => FACTS[id].value);
-  assert.ok(aid.every((pesos) => pesos >= 2e9), 'billions of pesos in aid');
-  assert.ok(FACTS['F-006'].value + FACTS['F-026'].value >= 2000, 'thousands of added projects');
-  assert.notEqual(findStrayFigures('billions of pesos in projects').length, 0);
+  // The bridge may say in words how many projects there are, as long as it is true by the facts.
+  assert.ok(FACTS['F-006'].value + FACTS['F-026'].value >= 2000, 'thousands of projects');
 });
 
 test('the finished page is checked for typed, altered and unqualified figures', () => {
@@ -85,6 +87,7 @@ test('the finished page is checked for typed, altered and unqualified figures', 
   assert.match(checkRenderedPage('<p><data data-fact="F-554">₱64 billion</data></p>')[0], /prints "₱64 billion"/);
   assert.match(checkRenderedPage('<p><data data-fact="F-001">₱1</data></p>')[0], /not an approved figure/);
   assert.match(checkRenderedPage('<p><data data-fact="F-006">584 projects</data></p>')[0], /shown without F-536/);
+  assert.match(checkRenderedPage('<p>Some offices require a letter. [CHECK 1]</p>')[0], /still to be verified: \[CHECK 1\]/);
 });
 
 test('the bicam figures only render beside the figure that qualifies them', () => {
@@ -126,7 +129,7 @@ test('the status switch drives wording that follows the result', () => {
   const all = getStatusCopy(SAMPLE_STATUSES['results-all']);
   assert.match(all.subhead, /The added projects the letter named were vetoed\. New rules on aid now cover referrals\.$/);
   assert.equal(all.statusLine?.rules, 'Rules on aid: issued on 12 January 2027');
-  assert.equal(getStatusCopy(SAMPLE_STATUSES.before).ask.happened, null);
+  assert.equal(getStatusCopy(SAMPLE_STATUSES.before).happened, null);
   assert.match(getStatusCopy(SAMPLE_STATUSES['law-without-signature']).statusLine!.date, /became law on 4 January 2027, without a signature$/);
   for (const name of ['law-without-signature-results', 'law-without-signature-results-rules']) {
     const copy = strings(getStatusCopy(SAMPLE_STATUSES[name])).join('\n');
@@ -137,15 +140,19 @@ test('the status switch drives wording that follows the result', () => {
   assert.ok(STATUS.asOf <= new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10), 'the "as of" date is in the future');
 });
 
-test('only the page before the signing says that the budget is waiting', () => {
+test('only the page before the signing says that the groups are still asking', () => {
+  const asking = [/not yet signed/i, /opportunity/i, /ask President Bongbong Marcos/, /are calling for/, /are lobbying for/, /What they are (?:NOT )?asking for/, /Their letter asks/, /are proposing/];
   for (const [name, status] of Object.entries(SAMPLE_STATUSES)) {
     const { seo, ...copy } = getStatusCopy(status);
-    const everywhere = [html(h(Sections, { status })), ...strings(seo), ...strings(copy)].join('\n');
-    assert.equal(/waiting|Before signing/i.test(everywhere), status.state === 'before', name);
+    // The words of the sections, with the marked phrases joined up again.
+    const everywhere = [html(h(Sections, { status })).replace(/<[^>]+>/g, ''), ...strings(seo), ...strings(copy)].join('\n');
+    for (const words of asking) assert.equal(words.test(everywhere), status.state === 'before', `${name}: ${words}`);
+    assert.doesNotMatch(everywhere, /waiting for a signature/i, name);
+    assert.ok(copy.headline.startsWith('Call for veto and reforms'), name);
   }
   // Social platforms keep old previews, so the share text never says it.
   const { shareTitle, shareText } = getStatusCopy(SAMPLE_STATUSES.before).seo;
-  assert.doesNotMatch(shareTitle + shareText, /waiting/i);
+  assert.doesNotMatch(shareTitle + shareText, /not yet signed|opportunity/i);
 });
 
 test('every state says when it was checked, and reports results once, only when there are any', () => {
@@ -168,7 +175,7 @@ test('every state says when it was checked, and reports results once, only when 
 test('every letter shows its three authors, and the first and the last name them', () => {
   const page = html(h(Sections, { status: SAMPLE_STATUSES.before }));
   const heads = [...page.matchAll(/<ul class="letterhead([^"]*)"([^>]*)>(.*?)<\/ul>/g)];
-  assert.equal(heads.length, 4);
+  assert.equal(heads.length, 5);
   heads.forEach(([, large, attributes, row], i) => {
     const named = i === 0 || i === heads.length - 1;
     assert.deepEqual([...row.matchAll(/logos\/([\w-]+)\.svg/g)].map((match) => match[1]), ['roundtable', 'peoples-budget', 'bettergov']);
@@ -183,8 +190,18 @@ test('every letter shows its three authors, and the first and the last name them
 test('approved wording that must not slip back', () => {
   for (const [name, status] of Object.entries(SAMPLE_STATUSES)) {
     const text = html(h(Sections, { status })).replace(/<[^>]+>/g, '');
-    // What a veto would cover: the reason, the lights, the request and the full list.
-    assert.equal(text.match(/all House and Senate additions, except those with papers and a proper review/gi)?.length, 4, name);
+    // What a veto would cover: the lights, the groups' position and the full list.
+    assert.equal(text.match(/all House and Senate additions, except those with papers and a proper review/gi)?.length, 3, name);
+    // Every letter between the first and the last says whose words it prints.
+    assert.equal(text.match(/The groups’ position/g)?.length, 3, name);
+    // The frame of both tales: these are the groups' words, not this page's.
+    assert.match(text, /2 tales of injusticeHow the status quo is causing injustice and bad governanceThese are the groups’ two tales, as they tell them/, name);
+    assert.match(text, /#1, as the groups tell itCurrent financial aid system/, name);
+    assert.match(text, /#2, as the groups tell itLast-minute House and Senate insertions/, name);
+    // The editor's sentence is not in the letter, so what the letter asks always follows it.
+    assert.match(text, /single point of accountability\. Their letter ask(?:s|ed) for published eligibility rules/, name);
+    // Only one office is known to list an endorsement letter.
+    assert.doesNotMatch(text, /some (?:DOH )?regional offices/i, name);
     assert.doesNotMatch(text, /no papers (?:and|or) no/i, name);
     // Some projects are printed in an earlier version, so the page only reports what BetterGov.ph found.
     assert.doesNotMatch(text, /Not in this version|Began in one of these two/i, name);
@@ -212,8 +229,9 @@ test('the text above the regions fits the order of the list, and the page starts
 });
 
 test('section code has no typed figures and no raw colours or fonts', () => {
-  const { figures, styles, files } = scanSource();
+  const { figures, styles, marks, files } = scanSource();
   assert.ok(files > 10);
+  assert.deepEqual(marks, []);
   assert.deepEqual(figures, []);
   assert.deepEqual(styles, []);
 });

@@ -13,27 +13,35 @@ export function S3b({ copy }: SectionProps) {
       heading={<>The letter objects to <strong>two kinds of added projects</strong>.</>}
       intro={
         <>
-          <p>Being added is <Key>not proof of wrongdoing</Key>. The groups object to:</p>
-          <ul>
-            <li>
-              <strong>Projects first seen in the bicam.</strong> The letter argues that the bicam had no power to add projects that neither
-              chamber had passed. As the letter says, the Supreme Court <Key>has not ruled directly on such projects</Key>.
-            </li>
-            <li>
-              <strong>All House and Senate additions, except those with papers and a proper review.</strong> The letter says many have{' '}
-              <strong>no public papers</strong>. For others, the papers came so late that lawmakers and citizens’ groups had{' '}
-              <strong>no time to review them</strong>.
-            </li>
-          </ul>
+          <p>
+            Being added is <Key>not proof of wrongdoing</Key>. The letter argues that the bicam had no power to add projects that neither
+            chamber had passed. As it also says, the Supreme Court <Key>has not ruled directly on such projects</Key>.
+          </p>
+          <p>
+            The letter says many House and Senate additions have <strong>no public papers</strong>. For others, the papers came so late that
+            lawmakers and citizens’ groups had <strong>no time to review them</strong>.
+          </p>
         </>
       }
     >
       <Lights />
 
-      <Letter words="A veto." ask={copy.ask} result="projects">
-        Reject the projects <strong>added in the bicam</strong>. Also reject <strong>all House and Senate additions</strong>,{' '}
-        <Key>except those with papers and a proper review</Key>. Those <strong>would stay</strong>, but their money would be released only
-        after checks.
+      <Letter words="A veto." happened={copy.happened?.projects ?? null}>
+        <p>{copy.positions.projects}</p>
+        <ol>
+          <li>
+            Projects that <strong>only appeared during the bicam</strong>. These are last-minute insertions that did not go through rigorous
+            scrutiny.
+          </li>
+          <li>
+            Projects that are <strong>non-compliant due to lack of supporting documents</strong>. Such projects will likely have issues when it
+            comes to execution due to poor planning.
+          </li>
+        </ol>
+        <p>
+          In the letter, the second request covers <strong>all House and Senate additions</strong>,{' '}
+          <Key>except those with papers and a proper review</Key>. Those would stay, but their money would be released only after checks.
+        </p>
       </Letter>
     </Section>
   );

@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import type { StatusCopy } from '../statusCopy';
 
 /** One part of the sheet between two creases. It stays flat, so the words on it are plain, sharp text. */
 export function Panel({ scroll, children }: { scroll?: string; children: ReactNode }) {
@@ -63,25 +62,25 @@ interface LetterProps {
   /** The type of request, in the largest words after the title. */
   words: string;
   children: ReactNode;
-  ask: StatusCopy['ask'];
-  /** Which result to report below the sheet once the budget is signed. */
-  result: 'aid' | 'projects' | 'regions';
-  /** Set on the first letter of the page: it names its authors. */
-  first?: boolean;
+  /** What came of it, for the line below the sheet. Null until the budget is signed. */
+  happened: string | null;
 }
 
-/** The letter speaking: the night goes black and the sheet opens on one request. This page's own report goes below it. */
-export function Letter({ words, children, ask, result, first }: LetterProps) {
+/**
+ * The groups speaking: the night goes black and the sheet opens on one request. The label says whose words they are.
+ * This page's own report goes below the sheet.
+ */
+export function Letter({ words, children, happened }: LetterProps) {
   return (
     <div className="bw-letter-ground" data-field="black">
-      <Paper named={first}>
+      <Paper>
         <Panel>
-          <p className="bw-letter-label">{ask.label}</p>
+          <p className="bw-letter-label">The groups’ position</p>
           <h3 className="bw-letter-words"><span className="lit-type">{words}</span></h3>
-          <p className="bw-letter-say">{children}</p>
+          <div className="bw-letter-say">{children}</div>
         </Panel>
       </Paper>
-      {ask.happened && <p className="bw-wrap bw-happened"><strong>What happened:</strong> {ask.happened[result]}</p>}
+      {happened && <p className="bw-wrap bw-happened"><strong>What happened:</strong> {happened}</p>}
     </div>
   );
 }

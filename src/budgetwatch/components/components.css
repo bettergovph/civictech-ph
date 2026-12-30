@@ -401,6 +401,20 @@
   font: var(--bw-text-say);
 }
 
+.bw-letter-say ol {
+  margin: 0.6em 0;
+  padding-left: 1.3em;
+}
+
+.bw-letter-say li + li {
+  margin-top: 0.6em;
+}
+
+.bw-letter-say li::marker {
+  font-weight: var(--bw-weight-key);
+  color: var(--bw-ink-strong);
+}
+
 .bw-happened {
   max-width: var(--bw-column);
 }

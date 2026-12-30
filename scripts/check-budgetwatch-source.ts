@@ -3,17 +3,18 @@
  *
  *   figures  a budget figure typed by hand instead of printed with <Fact>
  *   styles   a raw colour or font value instead of a token from tokens.css
+ *   marks    a line the editors have marked as unverified: "[CHECK 3]"
  *
- *   npm run budgetwatch:check               both
+ *   npm run budgetwatch:check               all
  *   npm run budgetwatch:check -- figures    one of them
  *
- * Every build also checks the finished HTML for typed figures (src/budgetwatch/checks).
+ * Every build also checks the finished HTML for typed figures and marks (src/budgetwatch/checks), and stops.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
-import { findStrayFigures } from '../src/budgetwatch/checks/strayFigures';
+import { findStrayFigures, UNVERIFIED } from '../src/budgetwatch/checks/strayFigures';
 
 const SOURCE_DIR = fileURLToPath(new URL('../src/budgetwatch/', import.meta.url));
 
@@ -134,13 +135,14 @@ export function scanDrawing(source: string): string[] {
     .map((match) => `${code.slice(0, match.index).split('\n').length}: a raw colour: ${match[0]}`);
 }
 
-export function scanSource(dir = SOURCE_DIR): { figures: string[]; styles: string[]; files: number } {
-  const result = { figures: [] as string[], styles: [] as string[], files: 0 };
+export function scanSource(dir = SOURCE_DIR): { figures: string[]; styles: string[]; marks: string[]; files: number } {
+  const result = { figures: [] as string[], styles: [] as string[], marks: [] as string[], files: 0 };
   for (const entry of fs.readdirSync(dir, { recursive: true, encoding: 'utf8' }).sort()) {
     const name = entry.split(path.sep).join('/');
     if (!/\.(?:tsx?|js|css|svg)$/.test(name) || NOT_SCANNED.some((pattern) => pattern.test(name))) continue;
     result.files++;
     const source = fs.readFileSync(path.join(dir, entry), 'utf8');
+    result.marks.push(...(source.match(UNVERIFIED) ?? []).map((mark) => `${name}: ${mark}`));
     if (DRAWING.test(name) && /\.[jt]s$/.test(name)) {
       result.styles.push(...scanDrawing(source).map((problem) => `${name}:${problem}`));
     } else if (/\.tsx?$/.test(name)) {
@@ -158,8 +160,9 @@ export function scanSource(dir = SOURCE_DIR): { figures: string[]; styles: strin
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const only = process.argv[2];
-  const { figures, styles, files } = scanSource();
+  const { figures, styles, marks, files } = scanSource();
   const problems = [
+    ...marks.map((problem) => `unverified    ${problem}`),
     ...(only === 'styles' ? [] : figures.map((problem) => `typed figure  ${problem}`)),
     ...(only === 'figures' ? [] : styles.map((problem) => `raw style     ${problem}`)),
   ];

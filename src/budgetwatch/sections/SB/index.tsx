@@ -1,5 +1,3 @@
-import { Marked } from '../../components/Emphasis';
-
 /**
  * The turn from two examples to the whole budget. As the reader scrolls, the view rises from the road
  * until both examples are tiny outlines in a wide land: motion/land.ts. The land has no points of light,
@@ -21,10 +19,7 @@ export function SB() {
         <div className="bw-bridge-words" data-land-words="">
           <h2 className="bw-bridge-heading lit-type" id="whole-budget-heading">Now the whole budget.</h2>
           <p className="bw-bridge-say">
-            <Marked
-              text="The same question, who decides, runs through billions of pesos in aid and thousands of added projects. First aid, then projects."
-              strong={['billions of pesos in aid', 'thousands of added projects']}
-            />
+            BetterGov.ph lists <strong>thousands of projects that Congress added</strong> to the 2027 bill. Here are the facts and figures.
           </p>
         </div>
       </div>

@@ -27,12 +27,15 @@ const STATISTICS: Record<string, { stage: string; unit: string }> = {
   census: { stage: 'census', unit: 'count' },
 };
 
+/** A statement from a news report. It has no amount, unit or year. */
+const REPORT = 'none (a news report)';
+
 interface SourceFact {
   id: string;
   value: number | null;
   unit: string | null;
   display: string;
-  fiscal_year: number;
+  fiscal_year: number | null;
   budget_stage: string | null;
   status: string;
   note: string;
@@ -49,7 +52,7 @@ interface Row {
 export interface TrimmedFact {
   value: number | null;
   unit: string | null;
-  fiscalYear: number;
+  fiscalYear: number | null;
   stage: string;
   text?: string;
   chart?: string;
@@ -108,6 +111,7 @@ export function trimFacts(facts: SourceFact[], rows: Row[]): Record<string, Trim
       const [year, kind] = row.stage.split(' ');
       const statistic = STATISTICS[kind];
       if (statistic?.unit === fact.unit && year === String(fact.fiscal_year)) stage = statistic.stage;
+      if (row.stage === REPORT && fact.value === null && fact.unit === null && fact.fiscal_year === null) stage = 'report';
     } else {
       const name = fact.budget_stage === 'Bicam' ? 'bicam' : fact.budget_stage;
       if (row.stage.includes(`(${name})`) && row.stage.startsWith(String(fact.fiscal_year))) stage = STAGES[fact.budget_stage];
@@ -125,7 +129,8 @@ export function trimFacts(facts: SourceFact[], rows: Row[]): Record<string, Trim
       const approved = row.form === 'start' ? fact.display[0].toUpperCase() + fact.display.slice(1) : fact.display;
       if (approved !== row.text) problems.push(`${row.id}: the table says "${row.text}", facts.json says "${approved}"`);
     }
-    if (!textMatchesValue(row.text, fact.value)) problems.push(`${row.id}: "${row.text}" does not match the value ${fact.value}`);
+    // The date of a report is not an amount.
+    if (stage !== 'report' && !textMatchesValue(row.text, fact.value)) problems.push(`${row.id}: "${row.text}" does not match the value ${fact.value}`);
 
     out[row.id] = {
       value: fact.value,

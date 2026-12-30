@@ -1,3 +1,55 @@
+/* What the rules of the two programs say: plain text, one under the other, or side by side. */
+.bw-cases {
+  display: grid;
+  gap: 2.25rem 3rem;
+  margin-top: 2.25rem;
+}
+
+.bw-cases > * {
+  max-width: var(--bw-column);
+}
+
+.bw-case-name {
+  font: var(--bw-text-group);
+  text-wrap: balance;
+}
+
+.bw-case-verdict {
+  margin-top: 0.5rem;
+  font: var(--bw-text-name);
+  letter-spacing: var(--bw-track-section);
+  color: var(--bw-ink-strong);
+  text-wrap: balance;
+}
+
+.bw-cases ul {
+  margin-top: 1rem;
+  padding-left: 1.2em;
+}
+
+.bw-cases li + li {
+  margin-top: 0.7em;
+}
+
+@media (min-width: 768px) {
+  .bw-cases {
+    grid-template-columns: 1fr 1fr;
+    margin-top: 4rem;
+  }
+
+  .bw-cases-bill {
+    grid-column: 1 / -1;
+  }
+
+  /* Names of one and of two lines keep the verdicts and the lists level. */
+  .bw-cases > div {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+
 .bw-s2b {
   padding-top: 1rem;
 }

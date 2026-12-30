@@ -202,6 +202,7 @@ html body {
 
 .bw-note {
   font: var(--bw-text-note);
+  text-wrap: pretty;
   color: var(--bw-ink-quiet);
 }
 

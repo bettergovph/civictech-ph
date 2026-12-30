@@ -1,44 +1,74 @@
-import { Key } from '../../components/Emphasis';
+import type { ReactNode } from 'react';
+import { Key, Marked } from '../../components/Emphasis';
 import { Fact } from '../../components/Fact';
 import { Letter } from '../../components/Letter';
 import { Section } from '../../components/Section';
 import type { SectionProps } from '../types';
 import { Programs } from './Programs';
 
-/** Aid in the budget. The chart can be removed whole: delete its line here, its file, and its rules in S2b.css. */
+/** What the rules of one program say about referrals. The verdict describes the rules, so it is white and not in the concern's colour. */
+function Case({ program, verdict, children }: { program: string; verdict: string; children: ReactNode }) {
+  return (
+    <div>
+      <h3 className="bw-case-name">{program}</h3>
+      <p className="bw-case-verdict">{verdict}</p>
+      <ul>{children}</ul>
+    </div>
+  );
+}
+
+/**
+ * The first tale, continued: what two programs' rules say, then the amounts. The chart can be removed whole: delete its
+ * line here, its file, and its rules in S2b.css.
+ */
 export function S2b({ copy }: SectionProps) {
   return (
     <Section
       id="aid"
       field="aid"
-      heading={<>On aid, the letter’s concern is <strong>who chooses</strong>.</>}
+      heading={<>Cases in point: <strong>MAIFIP and AICS</strong></>}
       intro={
-        <>
-          <p>
-            It says aid by referral can be used for patronage, meaning help given in return for political support. What does the 2027 bill
-            change?
-          </p>
-          <ul>
-            <li>
-              <strong>The Senate finance chair</strong> has said that politicians <strong>may only refer</strong> patients, not sign guarantee
-              letters, which promise a hospital payment (reported on 22 December 2026).
-            </li>
-            <li>
-              <strong>The bill’s text</strong> says elected officials may not influence or take part in the <Fact id="F-144" /> of cash aid. It
-              tells House and Senate offices to <Fact id="F-588" /> for medical aid.
-            </li>
-            <li>
-              <strong>The letter</strong> says this rule <Key>does not mention referrals or guarantee letters</Key>, which leaves the door open.
-              As it also says, <strong>the Supreme Court has not ruled</strong> on guarantee letters.
-            </li>
-          </ul>
-        </>
+        <p>
+          Specifically regarding referral letters, neither program has entirely eliminated the practice of accepting or requiring
+          endorsements under its implementing rules and guidelines.
+        </p>
       }
     >
+      <div className="bw-wrap bw-cases">
+        <Case program="Medical Assistance to Indigent and Financially-Incapacitated Patients (MAIFIP)" verdict="Depends on the implementing office">
+          <li>
+            One regional office of the health department (DOH), in Cagayan Valley, lists an endorsement letter among the papers applicants may
+            be required to submit. The department’s 2026 national order lists no such letter.
+          </li>
+          <li>Participating hospitals allow patients to apply directly through their medical social workers.</li>
+          <li>Requirements should be verified with the specific hospital or DOH office.</li>
+        </Case>
+        <Case program="Assistance to Individuals in Crisis Situations (AICS)" verdict="Not required, but may be accepted">
+          <li>Applicants can apply directly to the social welfare department (DSWD).</li>
+          <li>
+            Referral letters from politicians, barangay officials, civil society organizations or other organizations may be accepted as
+            endorsements.
+          </li>
+          <li>A referral letter does not guarantee approval, priority processing or a higher amount of assistance.</li>
+        </Case>
+        <p className="bw-cases-bill">
+          The 2027 bill says elected officials may not influence or take part in the <Fact id="F-144" /> of cash aid. It also tells House and
+          Senate offices to <Fact id="F-588" /> for medical aid. The letter says the rule{' '}
+          <Key>does not mention referrals or guarantee letters</Key>, which promise a hospital payment, and so leaves the door open.
+        </p>
+        <p className="bw-note bw-cases-bill">
+          Sources: Department of Health, Administrative Order 2026-0031 (25 February 2026), section VI; DOH Cagayan Valley office
+          (Region 2), MAIFIP page, read on 30 December 2026; the DSWD, as reported by the Daily Tribune on{' '}
+          13 November and 28 December 2026; the 2027 bill, Volume I-A, page 1069, and Volume I-B, page 744 (section 20); the letter, page 11.
+        </p>
+      </div>
+
       <Programs />
 
-      <Letter first words="A rule, not a veto." ask={copy.ask} result="aid">
-        Release this aid under <strong>published rules</strong>, not on a lawmaker’s referral or guarantee letter.
+      <Letter words="A level playing field." happened={copy.happened?.aid ?? null}>
+        <p>
+          <Marked text={copy.positions.aid} strong={['rules-based financial aid program under PhilHealth', 'published eligibility rules', 'no aid released on a lawmaker’s referral or guarantee letter']} />
+        </p>
       </Letter>
     </Section>
   );

@@ -4,7 +4,7 @@ import { Model } from '../../components/Model';
 import { LeadIn } from '../../components/Way';
 import type { SectionProps } from '../types';
 
-/** What is happening, and who asks for what. The line under the headline is one to sign on, and stays empty. */
+/** The call: who asks whom for what. The line under the headline is one to sign on, and stays empty. */
 export function S1({ copy, letterSize }: SectionProps) {
   return (
     <section id="letter" className="bw-s1" data-field="letter" aria-labelledby="letter-heading">
@@ -13,7 +13,7 @@ export function S1({ copy, letterSize }: SectionProps) {
         <div className="bw-s1-line" data-sign-here="" aria-hidden="true" />
         <div className="bw-s1-text">
           <p className="bw-s1-subhead">
-            <Marked text={copy.subhead} strong={['reject items in it', 'veto of many projects Congress added', 'rules that keep politicians out of aid']} />
+            <Marked text={copy.subhead} strong={['use his veto powers to remove non-compliant projects', 'a more equitable financial aid system']} />
           </p>
           <p><Marked text={copy.intro} keys={['does not ask for a veto of medical or cash aid', 'did not ask for a veto of medical or cash aid']} /></p>
           <LetterButton letterSize={letterSize} />

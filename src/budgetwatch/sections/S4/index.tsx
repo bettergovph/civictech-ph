@@ -34,9 +34,11 @@ export function S4({ copy }: SectionProps) {
     >
       <Regions />
 
-      <Letter words="Publish it." ask={copy.ask} result="regions">
-        For additions that are not vetoed, show the <strong>amount per region and per person</strong> before release. Put first the regions
-        with the most poverty and the greatest need for infrastructure.
+      <Letter words="Publish it." happened={copy.happened?.regions ?? null}>
+        <p>
+          For additions that are not vetoed, show the <strong>amount per region and per person</strong> before release. Put first the regions
+          with the most poverty and the greatest need for infrastructure.
+        </p>
       </Letter>
     </Section>
   );

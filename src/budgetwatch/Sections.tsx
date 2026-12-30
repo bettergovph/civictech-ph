@@ -1,6 +1,7 @@
 import { Notes } from './sections/Notes';
 import { S1 } from './sections/S1';
 import { S1b } from './sections/S1b';
+import { S1c } from './sections/S1c';
 import { S2a } from './sections/S2a';
 import { S2b } from './sections/S2b';
 import { S3a } from './sections/S3a';
@@ -18,7 +19,7 @@ export interface SectionsProps {
 }
 
 /**
- * The page, in its order: what is happening, two everyday examples, then the whole budget. Each section
+ * The page, in its order: the call, two tales that show why, all requests, and what happens now. Each section
  * stands on its own, so to move or remove one, move or remove its line here. Its folder and its import in
  * styles.css go with it.
  */
@@ -27,15 +28,17 @@ export function Sections({ status, letterSize }: SectionsProps) {
   return (
     <main id="main-content" className="bw-main">
       <S1 {...props} />
-      <S1b />
+      <S1b {...props} />
+      <S1c {...props} />
 
       <S2a />
-      <S3a />
-
-      <SB />
       <S2b {...props} />
+
+      <S3a />
+      <SB />
       <S3b {...props} />
       <S4 {...props} />
+
       <S5 {...props} />
       <S6 {...props} />
       <Notes {...props} />

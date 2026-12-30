@@ -1,19 +1,30 @@
 import { Section, TextBlock } from '../../components/Section';
 import { Way } from '../../components/Way';
 
-/** The second example: the same question, about something that gets built. */
+/** The second tale: the same two sides, about something that gets built. */
 export function S3a() {
   return (
     <Section
       id="road"
       field="road"
-      label="Example 2: a road project"
-      heading={<>A project can start <strong>in the President’s proposal</strong>, or be <strong>added later</strong>.</>}
+      label="#2, as the groups tell it"
+      heading={
+        <>
+          Last-minute House and Senate insertions <strong>undermine effective financial planning</strong> and{' '}
+          <strong>weaken fiscal oversight</strong>.
+        </>
+      }
       intro={
-        <p>
-          The same question applies to a road, a health center or an irrigation canal. <strong>Who put it in the budget</strong>, and{' '}
-          <strong>could anyone check it first</strong>?
-        </p>
+        <>
+          <p>
+            When <strong>agency planning and costing are skipped</strong> and low-value projects are inserted at the expense of game-changing
+            projects, <strong>development suffers</strong>.
+          </p>
+          <p>
+            An insertion is a project that Congress adds to the President’s proposal. On this page we also call it an{' '}
+            <strong>added project</strong>.
+          </p>
+        </>
       }
     >
       <Way
@@ -45,10 +56,7 @@ export function S3a() {
       />
 
       <TextBlock className="bw-way-after">
-        <p>
-          <strong>Congress may change the President’s proposal.</strong> A project it puts in is often called an insertion. Here we call it an{' '}
-          <strong>added project</strong>.
-        </p>
+        <p><strong>Congress may change the President’s proposal</strong>, so adding a project is allowed in itself.</p>
       </TextBlock>
     </Section>
   );
