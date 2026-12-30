@@ -28,8 +28,7 @@ export function S4({ copy }: SectionProps) {
             </p>
           </div>
           <p>
-            The letter’s authors say they know of <strong>no published formula</strong> that explains the differences. They ask for one based on
-            need.
+            The request: <strong>publish how the money is divided</strong> between regions, and <strong>base it on need</strong>.
           </p>
         </>
       }
@@ -46,8 +45,8 @@ export function S4({ copy }: SectionProps) {
       <div data-field="black">
         <Photos ids={['bridge', 'river']}>
           {PHOTOS.bridge.show && PHOTOS.river.show
-            ? 'These photos show what people face when a bridge falls or a river floods. They are not evidence about any project on BetterGov.ph’s list.'
-            : `This photo shows what people face when ${PHOTOS.bridge.show ? 'a bridge falls' : 'a river floods'}. It is not evidence about any project on BetterGov.ph’s list.`}
+            ? 'These photos are not about projects on BetterGov.ph’s list.'
+            : 'This photo is not about a project on BetterGov.ph’s list.'}
         </Photos>
       </div>
     </Section>

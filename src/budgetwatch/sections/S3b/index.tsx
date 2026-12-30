@@ -1,4 +1,5 @@
 import { Key, Whole } from '../../components/Emphasis';
+import { Fact } from '../../components/Fact';
 import { Letter } from '../../components/Letter';
 import { Section } from '../../components/Section';
 import type { SectionProps } from '../types';
@@ -10,16 +11,17 @@ export function S3b({ copy }: SectionProps) {
     <Section
       id="projects"
       field="columns"
-      heading={<>The letter objects to <strong>two kinds of added projects</strong>.</>}
+      heading={<>The call covers <strong>two kinds of added projects</strong>.</>}
       intro={
         <>
           <p>
-            Being added is <Key>not proof of wrongdoing</Key>. The letter argues that the bicam had no power to add projects that neither
-            chamber had passed. As it also says, the Supreme Court <Key>has not ruled directly on such projects</Key>.
+            Being added is <Key>not proof of wrongdoing</Key>. The bicam exists to settle differences between the House and Senate versions. The
+            Supreme Court <Key>has not ruled directly on projects that first appear there</Key>.
           </p>
           <p>
-            The letter says many House and Senate additions have <strong>no public papers</strong>. For others, the papers came so late that
-            lawmakers and citizens’ groups had <strong>no time to review them</strong>.
+            When an agency proposes a project, budget rules ask for papers, such as studies and designs. Of the public works projects the House
+            added to its version of the bill, <Fact id="F-108" /> have a development council endorsement on file. House and Senate additions{' '}
+            <strong>with papers and a proper review would stay</strong>.
           </p>
         </>
       }
@@ -39,7 +41,7 @@ export function S3b({ copy }: SectionProps) {
           </li>
         </ol>
         <p>
-          In the letter, the second request covers <strong>all House and Senate additions</strong>,{' '}
+          The second item covers <strong>all House and Senate additions</strong>,{' '}
           <Key>except those with papers and a proper review</Key>. Those would stay, but their money would be released only after checks.
         </p>
       </Letter>

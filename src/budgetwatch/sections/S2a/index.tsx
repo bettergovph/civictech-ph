@@ -12,8 +12,7 @@ export function S2a() {
           <div className="bw-tales-words">
             <p className="bw-tales-how">How the status quo is causing injustice and bad governance</p>
             <p className="bw-tales-say">
-              These are <strong>the groups’ two tales, as they tell them</strong>. The two scenes are{' '}
-              <strong>everyday examples, not real cases</strong>.
+              The two scenes are <strong>everyday examples, not real cases</strong>.
             </p>
           </div>
           <div className="bw-tales-objects"><Model id="board" /><Model id="door" /></div>
@@ -23,7 +22,7 @@ export function S2a() {
       <Section
         id="help"
         field="help"
-        label="#1, as the groups tell it"
+        label="#1"
         heading={<>Current financial aid system <strong>perpetuates patronage politics</strong></>}
         intro={
           <>
@@ -50,7 +49,7 @@ export function S2a() {
           }}
           right={{
             label: 'People decide, case by case',
-            tag: 'The letter’s concern: who gets referred',
+            tag: 'The concern: who gets referred',
             art: 'door',
             steps: [
               'You apply yourself, or someone, such as a politician’s office, refers you.',
@@ -63,7 +62,7 @@ export function S2a() {
         />
 
         <TextBlock className="bw-way-after">
-          <p><strong>Many people need this aid</strong>, or ayuda, and use it properly. The groups’ concern is <strong>the referral</strong>.</p>
+          <p><strong>Many people need this aid</strong>, or ayuda, and use it properly.</p>
         </TextBlock>
       </Section>
     </>

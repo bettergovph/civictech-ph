@@ -39,7 +39,7 @@ export function Sections({ status, letterSize }: SectionsProps) {
       <S3b {...props} />
       <S4 {...props} />
 
-      <S5 {...props} />
+      <S5 />
       <S6 {...props} />
       <Notes {...props} />
     </main>

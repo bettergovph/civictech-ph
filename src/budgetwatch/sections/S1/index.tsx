@@ -18,7 +18,7 @@ export function S1({ copy, letterSize }: SectionProps) {
           <p className="bw-s1-subhead">
             <Marked text={copy.subhead} strong={['use his veto powers to remove non-compliant projects', 'a more equitable financial aid system']} />
           </p>
-          <p><Marked text={copy.intro} keys={['does not ask for a veto of medical or cash aid', 'did not ask for a veto of medical or cash aid']} /></p>
+          <p><Marked text={copy.intro} keys={['not a call to veto medical or cash aid']} /></p>
           <LetterButton letterSize={letterSize} />
         </div>
         <LeadIn>

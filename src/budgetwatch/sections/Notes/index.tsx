@@ -82,8 +82,9 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
               {PHOTOS.bridge.show && (
                 <>
                   {' '}On the Piggatan Bridge: Manila Bulletin, 7 October 2025; GMA News, 8 October 2025; Philippine Daily Inquirer via Asia News
-                  Network, 7 October 2025. The overloaded trucks were an early finding. The public works department’s own atlas had listed the
-                  bridge in good overall condition as of October 2024.
+                  Network, 7 October 2025. The overloaded trucks were an early finding of the public works department, whose secretary said the
+                  bridge was already rusting and was first retrofitted only in 2016. The department’s own atlas had listed the bridge in good
+                  overall condition as of October 2024.
                 </>
               )}
             </p>

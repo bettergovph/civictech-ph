@@ -36,12 +36,12 @@ const VETO_RESULT: Record<VetoResult, { line: string; short: string; happened: s
     line: 'some of the added projects',
     short: 'Some of the added projects were vetoed.',
     happened:
-      'The President vetoed some of the added projects. The letter lists what was asked, and the veto message lists what was decided.',
+      'The President vetoed some of the added projects. The veto message lists which ones.',
   },
   all: {
-    line: 'the added projects the letter named',
-    short: 'The added projects the letter named were vetoed.',
-    happened: 'The President vetoed both groups of added projects the letter named.',
+    line: 'the added projects named in the call',
+    short: 'The added projects named in the call were vetoed.',
+    happened: 'The President vetoed both groups of added projects named in the call.',
   },
 };
 
@@ -98,7 +98,6 @@ export interface StatusCopy {
   positions: { aid: string; projects: string };
   /** The sentence after "What happened:", below each letter. Null while the requests are open. */
   happened: { aid: string; projects: string; regions: string } | null;
-  requestsHeading: string;
   next: { heading: string; paragraphs: string[]; vetoMessageUrl?: string };
   /** The last item under "What is uncertain" in the notes. */
   uncertainAmounts: string;
@@ -106,27 +105,27 @@ export interface StatusCopy {
 
 const ASKED =
   'Civil society organizations asked President Bongbong Marcos to use his veto powers to remove non-compliant projects in the budget and take steps towards a more equitable financial aid system.';
-const ASKED_INTRO = 'A veto rejects items in the budget bill. The letter did not ask for a veto of medical or cash aid.';
+const ASKED_INTRO = 'A veto rejects items in the budget bill. This was not a call to veto medical or cash aid.';
 const SIGNED_HEADING = 'The President has signed the 2027 budget.';
 const UNSIGNED_LAW_HEADING = 'The 2027 budget is law without the President’s signature.';
 const CHECKING = 'we are checking the official documents.';
 const CHECKING_SHARE_TEXT =
-  'A letter asked for a veto of added projects and for rules-based financial aid. We are checking the official documents.';
+  'Civil society organizations asked for a veto of added projects and for rules-based financial aid. We are checking the official documents.';
 const EXECUTIVE_ORDER =
   'Rules on aid can still be issued, for example through an executive order, which is an instruction from the President to government agencies.';
 
 const CLOSING_NOTHING_VETOED =
-  'The added projects stay in the budget. The letter also asked for checks before money is released, and that can still be done.';
-const COMPARE = 'Compare the result with what the letter asked.';
+  'The added projects stay in the budget. Checks before the money is released can still be required.';
+const COMPARE = 'Compare the result with the full call.';
 const RESULT_SHARE_TEXT =
-  'A letter asked for a veto of added projects and for rules-based financial aid. Here is the result so far.';
+  'Civil society organizations asked for a veto of added projects and for rules-based financial aid. Here is the result so far.';
 
 const regionsHappened = (published: boolean) =>
   published ? 'We have found these amounts published.' : 'We have not found these amounts published.';
 
 const HIGHLIGHTS_AFTER = {
-  amount: ['The groups asked for a veto that could cover', 'in House and Senate additions, in the bill Congress passed.'],
-  more: 'They also asked for a special law to use the money a veto frees.',
+  amount: ['The call was for a veto that could cover', 'in House and Senate additions, in the bill Congress passed.'],
+  more: 'Using that money for something else would take a special law.',
   calls: 'Civil society organizations called for three things:',
 } as const;
 
@@ -139,10 +138,9 @@ const AFTER = {
     proposal: 'The groups proposed a level playing field through a rules-based financial aid program.',
   },
   positions: {
-    aid: 'The groups lobbied for a more inclusive and rules-based financial aid program under PhilHealth to ensure a level playing field and single point of accountability. Their letter asked for published eligibility rules, with no aid released on a lawmaker’s referral or guarantee letter.',
+    aid: 'The groups lobbied for a more inclusive and rules-based financial aid program under PhilHealth to ensure a level playing field and single point of accountability. They also wanted published eligibility rules, with no aid released on a lawmaker’s referral or guarantee letter.',
     projects: 'The groups lobbied for removal of the following:',
   },
-  requestsHeading: 'The letter asked for vetoes on projects, rules on aid, and wider reforms.',
   uncertainAmounts:
     'Amounts for 2027 come from the bill Congress passed. They do not show what the President vetoed.',
 } as const;
@@ -161,18 +159,18 @@ export function getStatusCopy(status: Status): StatusCopy {
           // Not "not yet signed": social platforms keep old previews after the signing.
           shareTitle: 'Call for veto and reforms: three groups write to the President about the 2027 budget',
           shareText:
-            'A letter asks for a veto of projects that lack supporting documents, and for rules-based financial aid. It does not ask to remove cash aid or medical aid.',
+            'Civil society organizations ask for a veto of projects that lack supporting documents, and for rules-based financial aid. This is not a call to remove cash aid or medical aid.',
         },
         headline: 'Call for veto and reforms',
         subhead:
           'Civil society organizations ask President Bongbong Marcos to use his veto powers to remove non-compliant projects in the budget and take steps towards a more equitable financial aid system.',
-        intro: 'A veto rejects items in the budget bill. The letter does not ask for a veto of medical or cash aid.',
+        intro: 'A veto rejects items in the budget bill. This is not a call to veto medical or cash aid.',
         statusLine: null,
         statusChecked: `Budget status checked on ${asOf}: not signed.`,
         highlights: {
           heading: 'The President has not yet signed the 2027 budget bill.',
           amount: ['There is an opportunity for the President to pass a cleaner budget and put', 'to better use.'],
-          more: 'That is the most a veto of House and Senate additions in the bill Congress passed could cover. The letter asks for a special law to use the money a veto frees.',
+          more: 'That is the most a veto of House and Senate additions in the bill Congress passed could cover. Using that money for something else would take a special law.',
           calls: 'Civil society organizations are calling for three things:',
         },
         calls: {
@@ -182,11 +180,10 @@ export function getStatusCopy(status: Status): StatusCopy {
           proposal: 'The groups are proposing a level playing field through a rules-based financial aid program.',
         },
         positions: {
-          aid: 'The groups are lobbying for a more inclusive and rules-based financial aid program under PhilHealth to ensure a level playing field and single point of accountability. Their letter asks for published eligibility rules, with no aid released on a lawmaker’s referral or guarantee letter.',
+          aid: 'The groups are lobbying for a more inclusive and rules-based financial aid program under PhilHealth to ensure a level playing field and single point of accountability. They also want published eligibility rules, with no aid released on a lawmaker’s referral or guarantee letter.',
           projects: 'The groups are lobbying for removal of the following:',
         },
         happened: null,
-        requestsHeading: 'The letter asks for vetoes on projects, rules on aid, and wider reforms.',
         next: {
           heading: 'The veto is decided when the President acts on the bill. Rules on aid can come later.',
           paragraphs: [
@@ -322,7 +319,7 @@ export function getStatusCopy(status: Status): StatusCopy {
             `${veto.happened} ${rules.happened}`,
             status.vetoResult === 'none'
               ? CLOSING_NOTHING_VETOED
-              : 'The letter also asked for checks before money is released for the projects that stay. That can still be done.',
+              : 'For the projects that stay, checks before the money is released can still be required.',
             COMPARE,
           ],
           vetoMessageUrl: status.vetoMessageUrl,

@@ -29,7 +29,7 @@ const LONGEST: FactId = 'F-557';
 
 const GROUPS: readonly { label: string; side: 'steady' | 'handed-on'; programs: readonly Program[] }[] = [
   {
-    label: 'Decided case by case. The letter says these run on referral.',
+    label: 'Decided case by case.',
     side: 'handed-on',
     programs: [
       {

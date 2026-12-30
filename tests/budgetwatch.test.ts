@@ -56,6 +56,7 @@ test('figure text is compared with the exact amount at the precision it prints',
   assert.ok(textMatchesValue('7,880 projects', 7880));
   assert.ok(textMatchesValue('at least 8', 8));
   assert.ok(textMatchesValue('“actual distribution”', null));
+  assert.ok(textMatchesValue('only about half', 50.3) && !textMatchesValue('only about half', 60));
   assert.ok(!textMatchesValue('₱19.47 billion', 19478253000));
   assert.ok(!textMatchesValue('₱19.48 million', 19478253000));
 });
@@ -69,11 +70,11 @@ test('the figure table is read with its chart and sentence-start forms', () => {
 });
 
 test('typed figures are found, and dates and references are not', () => {
-  for (const text of ['₱5', '584 projects', '7,880', 'about 8', '12%', 'two billion pesos', 'billions of pesos', 'thousands of projects', '2 tales', '#3, as the groups tell it', '#1', 'P19.5', '2,027 roads', '2027 projects', '₱2027', 'PHP']) {
+  for (const text of ['₱5', '584 projects', '7,880', 'about 8', '12%', 'two billion pesos', 'billions of pesos', 'thousands of projects', '2 tales', '#3', 'project #1', 'P19.5', '2,027 roads', '2027 projects', '₱2027', 'PHP']) {
     assert.notEqual(findStrayFigures(text).length, 0, text);
   }
   for (const text of ['29 December 2026', 'the 2027 budget', '4Ps', 'pages 11, 24, 26 and 27', 'page 4 (Table 1)', 'section 4.9', 'PDF page 1119', 'PDF, 1.7 MB', 'Administrative Order 2026-0031 (25 February 2026), section VI',
-    'PSA OpenSTAT table 0191A6DTHP8', 'As of 4 January 2027: signed', 'budget assessment, 29 December 2026 (line-item table and section 4.9)', 'in 2027.', 'On 29 December, the', '2 tales of injustice', '#1, as the groups tell it', 'BetterGov.ph lists thousands of projects that Congress added to the 2027 bill.']) {
+    'PSA OpenSTAT table 0191A6DTHP8', 'As of 4 January 2027: signed', 'budget assessment, 29 December 2026 (line-item table and section 4.9)', 'in 2027.', 'On 29 December, the', '2 tales of injustice', '#1', 'BetterGov.ph lists thousands of projects that Congress added to the 2027 bill.']) {
     assert.deepEqual(findStrayFigures(text), [], text);
   }
   // The bridge may say in words how many projects there are, as long as it is true by the facts.
@@ -128,7 +129,7 @@ test('the status switch drives wording that follows the result', () => {
   assert.equal(none.statusLine?.veto, 'Veto: none of the added projects');
   assert.match(none.next.paragraphs[1], /^The added projects stay in the budget/);
   const all = getStatusCopy(SAMPLE_STATUSES['results-all']);
-  assert.match(all.subhead, /The added projects the letter named were vetoed\. New rules on aid now cover referrals\.$/);
+  assert.match(all.subhead, /The added projects named in the call were vetoed\. New rules on aid now cover referrals\.$/);
   assert.equal(all.statusLine?.rules, 'Rules on aid: issued on 12 January 2027');
   assert.equal(getStatusCopy(SAMPLE_STATUSES.before).happened, null);
   assert.match(getStatusCopy(SAMPLE_STATUSES['law-without-signature']).statusLine!.date, /became law on 4 January 2027, without a signature$/);
@@ -142,7 +143,7 @@ test('the status switch drives wording that follows the result', () => {
 });
 
 test('only the page before the signing says that the groups are still asking', () => {
-  const asking = [/not yet signed/i, /opportunity/i, /ask President Bongbong Marcos/, /are calling for/, /are lobbying for/, /What they are (?:NOT )?asking for/, /Their letter asks/, /are proposing/];
+  const asking = [/not yet signed/i, /opportunity/i, /ask President Bongbong Marcos/, /are calling for/, /are lobbying for/, /What they are (?:NOT )?asking for/, /They also want\b/, /are proposing/];
   for (const [name, status] of Object.entries(SAMPLE_STATUSES)) {
     const { seo, ...copy } = getStatusCopy(status);
     // The words of the sections, with the marked phrases joined up again.
@@ -195,12 +196,6 @@ test('approved wording that must not slip back', () => {
     assert.equal(text.match(/all House and Senate additions, except those with papers and a proper review/gi)?.length, 3, name);
     // Every letter between the first and the last says whose words it prints.
     assert.equal(text.match(/The groups’ position/g)?.length, 3, name);
-    // The frame of both tales: these are the groups' words, not this page's.
-    assert.match(text, /2 tales of injusticeHow the status quo is causing injustice and bad governanceThese are the groups’ two tales, as they tell them/, name);
-    assert.match(text, /#1, as the groups tell itCurrent financial aid system/, name);
-    assert.match(text, /#2, as the groups tell itLast-minute House and Senate insertions/, name);
-    // The editor's sentence is not in the letter, so what the letter asks always follows it.
-    assert.match(text, /single point of accountability\. Their letter ask(?:s|ed) for published eligibility rules/, name);
     // Only one office is known to list an endorsement letter.
     assert.doesNotMatch(text, /some (?:DOH )?regional offices/i, name);
     assert.doesNotMatch(text, /no papers (?:and|or) no/i, name);
@@ -208,6 +203,20 @@ test('approved wording that must not slip back', () => {
     assert.doesNotMatch(text, /Not in this version|Began in one of these two/i, name);
     assert.equal(text.match(/BetterGov\.ph found none/g)?.length, 4, name);
     assert.equal(text.match(/In one or both of these/g)?.length, 1, name);
+  }
+});
+
+test('the page speaks plainly: outside the notes, no line says who said it', () => {
+  const attribution = /as the groups tell it|the letter (?:says|argues|objects|asks|also)|the groups (?:say|call|object)\b|(?:letter|groups)[’']s? concern|not part of the letter|in the letter/i;
+  for (const [name, status] of Object.entries(SAMPLE_STATUSES)) {
+    const { seo } = getStatusCopy(status);
+    const page = html(h(Sections, { status })).replace(/<section id="about"[\s\S]*?<\/section>/, '');
+    assert.doesNotMatch(page, /About this page/, name);
+    // With the attributes, so that alt texts and names for screen readers are read too, and once as running text.
+    for (const text of [page, page.replace(/<[^>]+>/g, ''), ...strings(seo)]) assert.equal(text.match(attribution)?.[0], undefined, name);
+    // What must stay.
+    const text = page.replace(/<[^>]+>/g, '');
+    for (const words of ['one of the letter’s authors also runs this site', 'on BetterGov.ph’s list', 'At least 8', 'Being added is not proof of wrongdoing']) assert.ok(text.includes(words), `${name}: ${words}`);
   }
 });
 
@@ -254,11 +263,11 @@ test('photos can be switched off one by one, and leave nothing behind', () => {
     for (const photo of Object.values(PHOTOS)) photo.show = true;
     PHOTOS.river.show = false;
     assert.match(page(), /data-photo="bridge"/);
-    assert.match(page(), /This photo shows what people face when a bridge falls\. It is not evidence about any project/);
+    assert.match(page(), /This photo is not about a project on BetterGov\.ph’s list/);
     assert.doesNotMatch(page(), /data-photo="river"|class="photo-pair"/);
     assert.deepEqual(hiddenPhotoFiles(), photoFiles(PHOTOS.river));
     PHOTOS.bridge.show = false;
-    assert.doesNotMatch(page(), /These photos show|This photo shows|Piggatan/);
+    assert.doesNotMatch(page(), /These photos are|This photo is|Piggatan/);
     for (const photo of Object.values(PHOTOS)) photo.show = false;
     assert.doesNotMatch(page(), /photo/i);
   } finally {

@@ -363,8 +363,8 @@ html body {
 .bw .site-footer {
   position: relative;
   margin-top: 0;
-  --footer-bg-deep: var(--bw-night);
-  background: var(--bw-night);
+  --footer-bg-deep: var(--bw-ground);
+  background: var(--bw-ground);
   border-top: 1px solid var(--bw-rule);
 }
 

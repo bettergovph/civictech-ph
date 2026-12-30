@@ -67,7 +67,7 @@ interface LetterProps {
 }
 
 /**
- * The groups speaking: the night goes black and the sheet opens on one request. The label says whose words they are.
+ * The groups speaking: the night goes black and the sheet opens on one request. The label says whose position it is.
  * This page's own report goes below the sheet.
  */
 export function Letter({ words, children, happened }: LetterProps) {

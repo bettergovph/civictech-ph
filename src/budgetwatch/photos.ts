@@ -34,7 +34,7 @@ export const PHOTOS: Record<PhotoId, Photo> = {
     picture: { name: 'market', widths: [640, 870], size: [870, 580], sizes: '(min-width: 48rem) 38rem, 90vw' },
     beside: true,
     alt: 'A street market seen from above, packed with shoppers between rows of stalls under colourful umbrellas and awnings.',
-    caption: 'A crowded street market. The national budget is public money, spent for everyone.',
+    caption: 'A crowded street market.',
     credit: { name: 'DKmm Watanabe', url: 'https://www.nipino.com/profile/dkmm-watanabe', rest: ' / Nipino.com' },
   },
   shelters: {
@@ -42,31 +42,29 @@ export const PHOTOS: Record<PhotoId, Photo> = {
     picture: { name: 'shelters', widths: [900, 1400], size: [1400, 490], sizes: 'min(100vw, 70rem)' },
     narrow: { name: 'shelters-phone', widths: [640, 750], size: [750, 430], sizes: '90vw' },
     alt: 'At dusk, people sit and stand among low tarpaulin shelters. Smoke rises beside a large cooking pot.',
-    caption: 'People cook outside shelters made of tarpaulin. The photo does not show applicants to these two programs.',
+    caption: 'Archive photo: tarpaulin shelters at dusk.',
     credit: { name: 'Jared Ferrie/IRIN' },
   },
   bridge: {
     show: true,
     picture: { name: 'bridge', widths: [640, 1100], size: [1100, 733], sizes: '(min-width: 48rem) 34rem, 90vw' },
     alt: 'A steel bridge with its middle span fallen and its red frame bent. Three trucks are on the broken roadway: one at the left edge, one in the middle and one with a yellow cover further back.',
-    caption:
-      'The Piggatan Bridge in Alcala, Cagayan, fell on 6\u00a0October\u00a02025 with three overloaded trucks on it, the public works department said. Its secretary said the bridge was already rusting and was first retrofitted only in 2016.',
+    caption: 'Piggatan Bridge, Alcala, Cagayan. It fell on 6\u00a0October\u00a02025 with three overloaded trucks on it.',
     credit: { name: 'Cagayan PIO' },
   },
   river: {
     show: true,
     picture: { name: 'river', widths: [480, 750], size: [750, 500], sizes: '(min-width: 48rem) 34rem, 90vw' },
     alt: 'Seen from above, a brown river bends between banks covered with the wreckage of houses. A few people walk along its concrete edge.',
-    caption: 'What was left of homes along the Mananga River in Talisay City, Cebu, after Typhoon Kalmaegi (Tino), 5\u00a0November\u00a02025.',
+    caption: 'Mananga River, Talisay City, Cebu, after Typhoon Kalmaegi (Tino), 5\u00a0November\u00a02025.',
     credit: { name: 'Jacqueline Hernandez—AP' },
   },
   banner: {
     show: true,
     picture: { name: 'banner', widths: [640, 880], size: [880, 225], sizes: '(min-width: 48rem) 40rem, 90vw' },
     beside: true,
-    alt: 'Two people hold a long blue banner across a street. It reads “Tama na! Sobra na! Managot na!” and, below that, “Ateneo de Manila”.',
-    caption:
-      'A banner from Ateneo de Manila University at an anti-corruption protest, 21\u00a0September\u00a02025. It says in Filipino: “Enough! This is too much! Answer for it now!” It is not part of the letter.',
+    alt: 'Two people hold a long blue banner across a street. It reads “Tama na! Sobra na! Managot na!” (Enough! This is too much! Answer for it now!) and, below that, “Ateneo de Manila”.',
+    caption: 'Anti-corruption protest, Ateneo de Manila University, 21\u00a0September\u00a02025.',
     credit: { name: 'Prince Nathaniel Del Rosario' },
   },
 };

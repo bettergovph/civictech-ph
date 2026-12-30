@@ -56,9 +56,9 @@ export function S2b({ copy }: SectionProps) {
           <li>A referral letter does not guarantee approval, priority processing or a higher amount of assistance.</li>
         </Case>
         <p className="bw-cases-bill">
-          The 2027 bill says elected officials may not influence or take part in the <Fact id="F-144" /> of cash aid. It also tells House and
-          Senate offices to <Fact id="F-588" /> for medical aid. The letter says the rule{' '}
-          <Key>does not mention referrals or guarantee letters</Key>, which promise a hospital payment, and so leaves the door open.
+          The 2027 bill says elected officials may not influence or take part in the <Fact id="F-144" /> of cash aid. The rule{' '}
+          <Key>does not mention referrals or guarantee letters</Key>, which promise a hospital payment. The bill also tells House and Senate
+          offices to <Fact id="F-588" /> for medical aid.
         </p>
         <p className="bw-note bw-cases-bill">
           Sources: Department of Health, Administrative Order 2026-0031 (25 February 2026), section VI; DOH Cagayan Valley office

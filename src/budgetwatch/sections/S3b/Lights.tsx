@@ -161,13 +161,15 @@ export function Lights() {
         <div className="bw-notes-below bw-note">
           <p>
             Amounts are from the 2027 bill Congress passed. The list covers public works, health facilities, irrigation and farm-to-market
-            roads, which link farms to the places where crops are sold. The second group leaves out Senate irrigation and farm road projects that
-            the letter says were documented and reviewed.
+            roads, which link farms to the places where crops are sold. The second group leaves out Senate irrigation and farm road projects,
+            because the veto request does not cover them.
           </p>
           <p>
             Source: BetterGov.ph, list of 2027 insertions, file built 29 December 2026; the letter, page 4 (Table 1), page 6 (section 1.1) and
             page 7 (section 2). The projects found in an earlier version are listed on the{' '}
-            <a className="bw-inline-link" href={SOURCES.earlierProjects.url}>sources page</a>, with volume and page numbers.
+            <a className="bw-inline-link" href={SOURCES.earlierProjects.url}>sources page</a>, with volume and page numbers. Endorsements:
+            BetterGov.ph, project review data, read on 29 December 2026; the letter, page 9 (section 2.2). The bill also accepts some other papers
+            in place of an endorsement (Volume I-B, page 111).
           </p>
         </div>
       </div>

@@ -112,6 +112,8 @@
   --bw-detail: #c9d6f6;
   --bw-line-dim: #5d5a96;
   --bw-line-ground: #7f7cc0;
+  /* The footer's ground. Not quite opaque: where Chrome draws without a graphics chip, an opaque one breaks the grain above it. */
+  --bw-ground: rgb(5 3 15 / 0.985);
   --bw-road: #08061a;
   --bw-lamp: #cfe6ff;
   --bw-rule: #2c2752;

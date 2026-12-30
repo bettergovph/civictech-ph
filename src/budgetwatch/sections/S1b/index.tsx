@@ -15,7 +15,7 @@ export function S1b({ copy }: SectionProps) {
     <Section
       id="budget"
       field="notes"
-      label="Highlights of the groups’ call"
+      label="Highlights"
       heading={heading}
       intro={
         <>

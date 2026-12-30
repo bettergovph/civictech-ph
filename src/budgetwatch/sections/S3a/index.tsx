@@ -7,7 +7,7 @@ export function S3a() {
     <Section
       id="road"
       field="road"
-      label="#2, as the groups tell it"
+      label="#2"
       heading={
         <>
           Last-minute House and Senate insertions <strong>undermine effective financial planning</strong> and{' '}
@@ -43,11 +43,11 @@ export function S3a() {
         }}
         right={{
           label: 'Added later',
-          tag: 'The letter objects to some of these',
+          tag: 'The concern: who checked it',
           art: 'door',
           steps: [
             'The House, the Senate or the bicam puts it in.',
-            'The letter says it skips the planning and costing that agencies do.',
+            'It can skip the planning and costing that agencies do.',
             'It arrives while Congress is changing the budget.',
           ],
         }}

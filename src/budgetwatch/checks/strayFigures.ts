@@ -7,7 +7,7 @@ const LIST = '\\d+(?:\\.\\d+)?(?:(?:, | and |, and |–)\\d+(?:\\.\\d+)?)*';
 const ALLOWED = [
   new RegExp(`\\b\\d{1,2} ${MONTH}(?: 20\\d{2})?\\b`, 'g'),
   /\b2 tales of injustice\b/g,
-  /#[12](?=, as the groups tell it)/g,
+  /^#[12]$/g,
   /\b4Ps\b/g,
   /\bPSA OpenSTAT table \d{4}[A-Z\d]{7}\b/g,
   new RegExp(`\\b(?:pages?|sections?|Tables?|Annex(?:es)?) ${LIST}\\b`, 'g'),
@@ -16,7 +16,7 @@ const ALLOWED = [
   /\(Region \d\)/g,
   /\btable \d{4}[A-Z\d]{7}\b/g,
   /\b\d+(?:\.\d+)? [KM]B\b/g,
-  // One phrase of a photo's caption: a year long before the budgets on this page.
+  // One phrase of the note on a photo: a year long before the budgets on this page.
   /\bfirst retrofitted only in 2016\b/g,
   // One phrase of the bridge, word for word as in content.md. It is words, not a figure, and true by the facts.
   /\bthousands of projects that Congress added\b/g,
