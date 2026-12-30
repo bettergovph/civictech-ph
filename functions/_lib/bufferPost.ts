@@ -145,37 +145,41 @@ async function uploadImageToBuffer(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Tus-Resumable': '1.0.0',
+        'Content-Type': 'application/offset+octet-stream',
         'Upload-Length': String(bytes.byteLength),
         'Upload-Metadata': meta,
       },
-      signal: AbortSignal.timeout(8000),
+      body: bytes,
+      signal: AbortSignal.timeout(12000),
     });
     if (!createRes.ok) {
-      console.error(`[bufferPost] tus upload create failed (${createRes.status})`);
+      const errBody = await createRes.text().catch(() => '');
+      console.error(`[bufferPost] tus upload failed (${createRes.status}): ${errBody.slice(0, 300)}`);
       return null;
     }
 
-    const uploadUrl = createRes.headers.get('location') || createRes.headers.get('Location');
-    const assetId = createRes.headers.get('asset-id') || createRes.headers.get('Asset-Id');
-    if (!uploadUrl || !assetId) {
-      console.error('[bufferPost] tus upload create missing Location or Asset-Id header');
-      return null;
-    }
+    let assetId =
+      createRes.headers.get('asset-id') ||
+      createRes.headers.get('Asset-Id') ||
+      createRes.headers.get('x-asset-id');
 
-    const patchRes = await fetch(uploadUrl, {
-      method: 'PATCH',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Tus-Resumable': '1.0.0',
-        'Upload-Offset': '0',
-        'Content-Type': 'application/offset+octet-stream',
-      },
-      body: bytes,
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!patchRes.ok) {
-      console.error(`[bufferPost] tus upload patch failed (${patchRes.status})`);
-      return null;
+    if (!assetId) {
+      const rawBody = await createRes.text().catch(() => '');
+      if (rawBody.trim().startsWith('{')) {
+        try {
+          const parsed = JSON.parse(rawBody) as { id?: string; assetId?: string; asset_id?: string };
+          assetId = parsed.assetId || parsed.asset_id || parsed.id || null;
+        } catch {
+          // ignore non-JSON body
+        }
+      }
+      if (!assetId) {
+        const location = createRes.headers.get('location') || createRes.headers.get('Location') || '';
+        console.error(
+          `[bufferPost] tus upload missing asset-id header (status=${createRes.status}, location=${location}, body=${rawBody.slice(0, 200)})`
+        );
+        return null;
+      }
     }
 
     return assetId;

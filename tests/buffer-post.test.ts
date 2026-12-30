@@ -28,6 +28,10 @@ test('postArticleToBuffer uploads cover image via tus and retries Instagram and 
     }
 
     if (url === 'https://uploads.buffer.com/uploads' && init?.method === 'POST') {
+      const headers = new Headers(init.headers);
+      assert.equal(headers.get('Content-Type'), 'application/offset+octet-stream');
+      assert.equal(headers.get('Upload-Length'), '4');
+      assert.ok(init.body instanceof Uint8Array && init.body.byteLength === 4);
       return new Response('', {
         status: 201,
         headers: {
@@ -35,10 +39,6 @@ test('postArticleToBuffer uploads cover image via tus and retries Instagram and 
           'asset-id': 'asset_999',
         },
       });
-    }
-
-    if (url === 'https://uploads.buffer.com/uploads/abc' && init?.method === 'PATCH') {
-      return new Response('', { status: 200, headers: { 'Upload-Offset': '4' } });
     }
 
     const body = JSON.parse(String(init?.body || '{}')) as {
