@@ -129,6 +129,34 @@ test('postArticleToBuffer uploads cover image via tus and retries Instagram and 
     const fbRetry = createRequests.find((r) => r.channelId === 'ch_fb' && r.fbType === 'post');
     assert.ok(igRetry);
     assert.ok(fbRetry);
+
+    // Also verify reading cover image directly from R2 UPLOADS without HTTP self-fetch.
+    let r2KeyRead = '';
+    const r2Result = await postArticleToBuffer(
+      {
+        BUFFER_API_KEY: 'buf_test_key',
+        BUFFER_CHANNEL_IDS: 'ch_fb',
+        SITE_URL: 'https://civictech.ph',
+        UPLOADS: {
+          get: async (key: string) => {
+            r2KeyRead = key;
+            return {
+              httpMetadata: { contentType: 'image/webp' },
+              arrayBuffer: async () => new Uint8Array([5, 6, 7, 8]).buffer,
+            } as unknown as R2ObjectBody;
+          },
+        } as unknown as R2Bucket,
+      },
+      {
+        slug: 'r2-cover-test',
+        title: 'R2 Cover Test',
+        deck: 'Summary',
+        photoUrl: '/media/images/r2-only.webp',
+        category: 'budget',
+      }
+    );
+    assert.equal(r2KeyRead, 'images/r2-only.webp');
+    assert.equal(r2Result.postedCount, 1);
   } finally {
     globalThis.fetch = originalFetch;
   }
