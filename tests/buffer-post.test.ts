@@ -133,3 +133,35 @@ test('postArticleToBuffer uploads cover image via tus and retries Instagram and 
     globalThis.fetch = originalFetch;
   }
 });
+
+test('postArticleToBuffer sends saveToDraft: true when BUFFER_POST_MODE is draft', async () => {
+  const originalFetch = globalThis.fetch;
+  let capturedInput: Record<string, unknown> | undefined;
+
+  globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+    const body = JSON.parse(String(init?.body || '{}')) as {
+      variables?: { input?: Record<string, unknown> };
+    };
+    capturedInput = body.variables?.input;
+    return new Response(
+      JSON.stringify({ data: { createPost: { post: { id: 'post_draft_1' } } } }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  }) as typeof fetch;
+
+  try {
+    const result = await postArticleToBuffer(
+      {
+        BUFFER_API_KEY: 'buf_test_key',
+        BUFFER_CHANNEL_IDS: 'ch_fb',
+        BUFFER_POST_MODE: 'draft',
+      },
+      { slug: 'draft-test', title: 'Draft Test', deck: 'Summary' }
+    );
+    assert.equal(result.postedCount, 1);
+    assert.equal(capturedInput?.saveToDraft, true);
+    assert.equal(capturedInput?.mode, 'addToQueue');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
