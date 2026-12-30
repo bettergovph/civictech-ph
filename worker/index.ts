@@ -154,7 +154,12 @@ export default {
       // publish_at might not exist yet right after a deploy
       await articles.ensureReviewColumns(env.DB);
       const slugs = await publishDueArticles(env.DB);
-      if (slugs.length > 0) console.log(`[scheduled-publishing] published: ${slugs.join(', ')}`);
+      if (slugs.length > 0) {
+        console.log(`[scheduled-publishing] published: ${slugs.join(', ')}`);
+        for (const slug of slugs) {
+          await articles.triggerSocialAutopostIfNeeded(env.DB, env, slug);
+        }
+      }
     } else if (controller.cron === NEWS_DESK_CRON) {
       // The news desk calls a paid API, so it must never run on the 5-minute trigger.
       await runNewsDesk(env);

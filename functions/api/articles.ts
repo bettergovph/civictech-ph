@@ -1,4 +1,5 @@
 import { lookupAuthorAvatar, resolveAuthorAvatarMap } from '../_lib/authorAvatars';
+import { postArticleToBuffer, type BufferEnv } from '../_lib/bufferPost';
 import { getClerkUser, verifyApiOrClerkRequest } from '../_lib/clerkAuth';
 import { recordSlugRename, resolveRedirectSlug, type RedirectD1Database } from '../_lib/articleRedirects';
 import { parsePublishAt } from '../_lib/scheduledPublishing';
@@ -32,7 +33,7 @@ interface D1Database {
   batch?(statements: D1PreparedStatement[]): Promise<unknown[]>;
 }
 
-interface Env {
+interface Env extends BufferEnv {
   DB?: D1Database;
   CLERK_ISSUER?: string;
   CLERK_SECRET_KEY?: string;
@@ -115,6 +116,7 @@ export async function ensureReviewColumns(db: D1Database) {
     "ALTER TABLE articles ADD COLUMN translations_json TEXT NOT NULL DEFAULT ''",
     // no migration for publish_at, it would fail as a duplicate since merging deploys first
     "ALTER TABLE articles ADD COLUMN publish_at TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE articles ADD COLUMN social_posted_at TEXT NOT NULL DEFAULT ''",
   ]) {
     try {
       await db.prepare(sql).run();
@@ -123,6 +125,33 @@ export async function ensureReviewColumns(db: D1Database) {
     }
   }
   ensuredReviewColsDbs.add(db);
+}
+
+export async function triggerSocialAutopostIfNeeded(
+  db: D1Database,
+  env: Env,
+  slug: string,
+  title?: string,
+  deck?: string
+) {
+  const row = await db
+    .prepare('SELECT title_en, deck_en, social_posted_at FROM articles WHERE slug = ?')
+    .bind(slug)
+    .first<{ title_en?: string; deck_en?: string; social_posted_at?: string }>();
+  if (!row || (row.social_posted_at || '').trim()) return null;
+
+  const result = await postArticleToBuffer(env, {
+    slug,
+    title: title || row.title_en || slug,
+    deck: deck ?? row.deck_en ?? '',
+  });
+  if (result.postedCount > 0) {
+    await db
+      .prepare("UPDATE articles SET social_posted_at = datetime('now') WHERE slug = ?")
+      .bind(slug)
+      .run();
+  }
+  return result;
 }
 
 const TRANSLATION_LANGS = ['fil', 'ceb', 'ilo'] as const;
@@ -506,6 +535,10 @@ export async function onRequestPost({ request, env }: PagesContext) {
       )
       .run();
 
+    if (status === 'published') {
+      await triggerSocialAutopostIfNeeded(env.DB, env, slug, title, deck);
+    }
+
     return json({ ok: true, slug, status, publishAt }, 201);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to save article.';
@@ -670,10 +703,10 @@ export async function onRequestPatch({ request, env }: PagesContext) {
       `UPDATE articles
        SET status = ?, publish_at = ?, review_note = ?, reviewed_by = ?, reviewed_at = datetime('now'), updated_at = datetime('now')
        WHERE slug = ? AND (? = '' OR status != 'published')
-       RETURNING slug, is_featured, is_long_read`
+       RETURNING slug, is_featured, is_long_read, title_en, deck_en`
     )
       .bind(nextStatus, publishAt, nextNote, reviewer, slug, publishAt)
-      .first<{ slug: string; is_featured: number; is_long_read: number }>();
+      .first<{ slug: string; is_featured: number; is_long_read: number; title_en?: string; deck_en?: string }>();
     if (!updated && publishAt && (await env.DB.prepare('SELECT slug FROM articles WHERE slug = ?').bind(slug).first())) {
       return json({ ok: false, error: 'This article is already published.' }, 409);
     }
@@ -683,6 +716,13 @@ export async function onRequestPatch({ request, env }: PagesContext) {
         env.DB,
         { isFeatured: Boolean(updated.is_featured), isLongRead: Boolean(updated.is_long_read), publishAt: '' },
         slug
+      );
+      await triggerSocialAutopostIfNeeded(
+        env.DB,
+        env,
+        slug,
+        updated.title_en || slug,
+        updated.deck_en || ''
       );
     }
     if (!updated) return json({ ok: false, error: 'Article not found.' }, 404);
@@ -841,6 +881,10 @@ export async function onRequestPatch({ request, env }: PagesContext) {
 
   if (targetSlug !== slug) {
     await recordSlugRename(env.DB as unknown as RedirectD1Database, slug, targetSlug);
+  }
+
+  if (status === 'published') {
+    await triggerSocialAutopostIfNeeded(env.DB, env, targetSlug, title, deck);
   }
 
   return json({ ok: true, slug: targetSlug, status, publishAt });
