@@ -1,5 +1,71 @@
+/* What the rules of the two programs say: plain text, one under the other, or side by side. */
+.bw-cases {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem 3rem;
+  margin-top: 1.75rem;
+}
+
+.bw-cases > * {
+  max-width: var(--bw-column);
+}
+
+.bw-case-name {
+  font: var(--bw-text-group);
+  text-wrap: balance;
+}
+
+.bw-case-verdict {
+  margin-top: 0.5rem;
+  font: var(--bw-text-name);
+  letter-spacing: var(--bw-track-section);
+  color: var(--bw-ink-strong);
+  text-wrap: balance;
+}
+
+.bw-case-rules {
+  margin-top: 1rem;
+}
+
+.bw-case-rules p {
+  margin-bottom: 0.7em;
+}
+
+.bw-cases ul {
+  padding-left: 1.2em;
+}
+
+.bw-cases li + li {
+  margin-top: 0.7em;
+}
+
+/* This width counts in rem, so that large text gets one column. */
+@media (min-width: 48rem) {
+  .bw-cases {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 3rem;
+  }
+
+  .bw-cases-bill {
+    grid-column: 1 / -1;
+  }
+
+  /* Names of one and of two lines keep the verdicts and the lists level. */
+  .bw-cases > div {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+}
+
 .bw-s2b {
   padding-top: 1rem;
+}
+
+/* The photo does not belong to the chart. */
+.photo-place + .bw-s2b {
+  padding-top: 1.75rem;
 }
 
 .bw-s2b .bw-finding-row {
@@ -7,7 +73,7 @@
 }
 
 .bw-s2b-group {
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
 }
 
 .bw-s2b-label {
@@ -23,7 +89,7 @@
 }
 
 .bw-s2b-program + .bw-s2b-program {
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
 }
 
 .bw-s2b-name {
@@ -39,7 +105,7 @@
 }
 
 .bw-s2b-rows {
-  margin-top: 16px;
+  margin-top: 12px;
   display: grid;
   gap: 6px;
 }
@@ -99,7 +165,7 @@
 
 @media (min-width: 900px) {
   .bw-s2b-group {
-    margin-top: 4.5rem;
+    margin-top: 3.25rem;
   }
 
   .bw-s2b-program {
@@ -109,7 +175,7 @@
   }
 
   .bw-s2b-program + .bw-s2b-program {
-    margin-top: 4rem;
+    margin-top: 3rem;
   }
 
   .bw-s2b-rows {

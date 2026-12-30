@@ -1,6 +1,7 @@
 import { Byline } from '../../components/Byline';
 import { Marked } from '../../components/Emphasis';
 import { LetterButton, TextLink } from '../../components/Links';
+import { Photos } from '../../components/Photo';
 import { Section } from '../../components/Section';
 import { StatusLine } from '../../components/StatusLine';
 import type { Status } from '../../status';
@@ -28,6 +29,7 @@ export function S6({ status, copy, letterSize }: SectionProps) {
       heading={<Marked text={heading} strong={['when the President acts on the bill', 'can come later']} />}
       intro={paragraphs.map((text) => <p key={text}><Marked text={text} keys={['even if nothing is vetoed, the request for rules stays open']} /></p>)}
     >
+      <Photos ids={['banner']} />
       <div className="bw-s6-horizon" data-horizon={HORIZON[status.state].join(' ')} aria-hidden="true" />
       <div className="bw-wrap bw-s6-after">
         {copy.statusLine && <StatusLine line={copy.statusLine} />}

@@ -15,7 +15,7 @@
 
 /* Two columns with a scale each: poverty is thin and icy, money is thick and amber. */
 .bw-s4-chart {
-  padding-top: 1.5rem;
+  padding-top: 1.25rem;
 }
 
 .bw-s4-sort:not([hidden]) {
@@ -222,7 +222,7 @@
 }
 
 .bw-s4-apart {
-  margin-top: 1.75rem;
+  margin-top: 1.25rem;
 }
 
 .bw-s4-apart + .bw-text {
@@ -231,7 +231,7 @@
 
 @media (min-width: 700px) {
   .bw-s4-chart {
-    padding-top: 3.5rem;
+    padding-top: 2.5rem;
   }
 
   .bw-s4-tools {

@@ -1,6 +1,6 @@
 /*
  * Large type as part of the night: film grain inside the letters, and one light that crosses them.
- * For real text: "Who decides?", section headings, request words, program names. Not for body text.
+ * For real text: "2 tales of injustice", section headings, request words, program names. Not for body text.
  *
  *   <h2 class="lit-type">…</h2>      --light: 0..1, where the light stands (0 = left of the text, 1 = right of it).
  *                                    Without a script it rests at 0.3, which is a finished picture.

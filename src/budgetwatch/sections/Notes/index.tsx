@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Fact } from '../../components/Fact';
 import { TextLink } from '../../components/Links';
 import { REPORT_ERROR_URL, SOURCES } from '../../config';
+import { PHOTOS } from '../../photos';
 import type { SectionProps } from '../types';
 
 function Note({ title, children }: { title: string; children: ReactNode }) {
@@ -42,9 +43,15 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
           </p>
         </Note>
 
-        <Note title="What the Senate finance chair said about guarantee letters">
+        <Note title="What officials have said about guarantee letters">
           <p>
-            Daily Tribune, 22 December 2026. We found no ban on guarantee letters in the text of the 2027 bill (Volumes I-A, I-B, I-C and II).
+            The Senate finance chair said that politicians <strong>may only refer</strong> patients, not sign guarantee letters, which promise a
+            hospital payment (Daily Tribune, 22 December 2026). In January 2026 the health secretary was reported to say that politicians’
+            guarantee letters are no longer allowed for hospital bills (DZRH, 8 January 2026), but the department’s order of February 2026 does
+            not say so. The Senate’s public assistance office describes a guarantee letter on its website as a promise of payment for care in
+            public hospitals (assist.senate.gov.ph, undated, read on 30 December 2026). <strong>The Supreme Court has not ruled</strong> on
+            guarantee letters, as the letter says. We found no ban on guarantee letters in the text of the 2027 bill (Volumes I-A, I-B, I-C and
+            II).
           </p>
         </Note>
 
@@ -59,10 +66,30 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
               BetterGov.ph matches projects by title, place and amount, so some may be in the wrong group. A small share of the House and
               Senate additions may already have been in the President’s proposal.
             </li>
+            <li>
+              The health department’s order on medical aid is for the 2026 budget. We have read its April 2026 amendment only in a law firm’s
+              summary.
+            </li>
             <li>The legal arguments are the authors’ view.</li>
             <li>{copy.uncertainAmounts}</li>
           </ul>
         </Note>
+
+        {Object.values(PHOTOS).some(({ show }) => show) && (
+          <Note title="Photos">
+            <p>
+              The credits stand under each photo.
+              {PHOTOS.bridge.show && (
+                <>
+                  {' '}On the Piggatan Bridge: Manila Bulletin, 7 October 2025; GMA News, 8 October 2025; Philippine Daily Inquirer via Asia News
+                  Network, 7 October 2025. The overloaded trucks were an early finding of the public works department, whose secretary said the
+                  bridge was already rusting and was first retrofitted only in 2016. The department’s own atlas had listed the bridge in good
+                  overall condition as of October 2024.
+                </>
+              )}
+            </p>
+          </Note>
+        )}
 
         <Note title="Report an error">
           <p>Tell us through the contact form and choose “Correction Request”.</p>

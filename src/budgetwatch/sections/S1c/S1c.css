@@ -1,0 +1,43 @@
+.bw-s1c-lists {
+  display: grid;
+  gap: 2rem;
+}
+
+.bw-s1c-title {
+  font: var(--bw-text-name);
+  font-stretch: var(--bw-broad);
+  letter-spacing: var(--bw-track-section);
+}
+
+/* Both titles break after the same words, so that the two lists start level. */
+.bw-s1c-title span {
+  display: block;
+  width: fit-content;
+}
+
+/* The word that matters stays bright, wherever the light stands. */
+.bw-s1c-title b {
+  font-weight: inherit;
+  -webkit-text-fill-color: var(--type-high);
+}
+
+.bw-s1c-lists ul {
+  margin-top: 1rem;
+  padding-left: 1.1em;
+}
+
+.bw-s1c-lists li + li {
+  margin-top: 0.8em;
+}
+
+.bw-s1c-lists p {
+  margin-top: 1.5rem;
+}
+
+/* This width counts in rem, so that large text gets one column. */
+@media (min-width: 48rem) {
+  .bw-s1c-lists {
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+  }
+}

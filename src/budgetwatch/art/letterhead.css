@@ -14,7 +14,7 @@
  * On the first letter and the full list, with the names as page text: three equal columns in the middle of the paper, each logo over its
  * own name. The flap grows with its text, so that names wrap, and columns stand below each other, before any is cut.
  */
-.letter-flap.is-named { display: grid; align-items: center; height: auto; min-height: 15.5rem; }
+.letter-flap.is-named { display: grid; align-items: center; height: auto; min-height: 14rem; }
 /* It leans back less than the other flaps: with large text it is tall, and would lean out of the picture. */
 .letter-flap.is-named { transform: rotateX(calc((1 - var(--open)) * -84deg - 2.5deg)); }
 .letter-flap.is-named picture { position: absolute; inset: 0; }
@@ -28,8 +28,8 @@
 }
 @media (max-width: 47.99rem) {
   .letterhead { --logo: 2.7rem; gap: 1.5rem; }
-  .letter-flap > .letterhead { top: 1.4rem; }
-  .letter-flap.is-named { min-height: 12rem; }
+  .letter-flap > .letterhead { top: 1.1rem; }
+  .letter-flap.is-named { min-height: 11rem; }
   /* Here the paper runs out of the window on both sides, and its lean moves the head to the left. This moves it back. */
-  .letter-flap > .letterhead.is-large { --logo: 4rem; top: 0; left: 0.28rem; gap: 1rem 0.5rem; padding: 1.2rem 1.1rem 1rem; }
+  .letter-flap > .letterhead.is-large { --logo: 4rem; top: 0; left: 0.28rem; gap: 1rem 0.5rem; padding: 0.9rem 1.1rem 0.8rem; }
 }

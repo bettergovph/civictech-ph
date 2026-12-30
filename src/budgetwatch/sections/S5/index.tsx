@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import { Key } from '../../components/Emphasis';
 import { Panel, Paper } from '../../components/Letter';
 import { Section } from '../../components/Section';
-import type { SectionProps } from '../types';
 
 function Requests({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -20,9 +19,9 @@ function Requests({ title, children }: { title: string; children: ReactNode }) {
  * the reader has reached. It has no amounts. The request to publish amounts per region is in S4. If S4 is ever cut, it needs an
  * item here.
  */
-export function S5({ copy }: SectionProps) {
+export function S5() {
   return (
-    <Section id="requests" field="black" heading={copy.requestsHeading} beside="book">
+    <Section id="requests" field="black" heading="The full call: vetoes on projects, rules on aid, and wider reforms." beside="book">
       <div className="bw-s5-letter">
         <Paper named>
           <Requests title="Veto">
@@ -35,8 +34,8 @@ export function S5({ copy }: SectionProps) {
             <ul>
               <li>Aid: published rules decide, not a lawmaker’s referral</li>
               <li>
-                House and Senate additions with papers and a proper review: they stay, but their money is released only after checks, which
-                the letter calls conditional implementation
+                House and Senate additions with papers and a proper review: they stay, but their money is released only after checks
+                (conditional implementation)
               </li>
               <li>
                 Projects flagged by volunteer reviewers: money held until they are checked. A flag is{' '}
@@ -45,7 +44,7 @@ export function S5({ copy }: SectionProps) {
               <li>Budgets of Congress and the offices of the President and Vice President: supporting information made public</li>
             </ul>
           </Requests>
-          <Requests title="Also in the letter">
+          <Requests title="Also in the call">
             <ul>
               <li>
                 A special law to restore money cut from foreign-assisted projects, which are partly paid for with foreign loans, and to fund

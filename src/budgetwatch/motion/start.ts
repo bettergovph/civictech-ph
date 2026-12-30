@@ -6,6 +6,7 @@ import { startLights } from './lights';
 import { startLoop, type Loop } from './loop';
 import { startObjects } from './objects';
 import { readPalette } from './palette';
+import { startPhotos } from './photos';
 import { startPlays } from './presence';
 import { startRegions } from './regions';
 import { startWays } from './road';
@@ -42,6 +43,7 @@ export function startMotion() {
     startWheel(loop);
     startPlays(loop);
     startScrollScenes(loop);
+    startPhotos(loop);
     startType(loop);
   }
   startWays(loop, palette);

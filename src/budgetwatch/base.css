@@ -189,7 +189,7 @@ html body {
 }
 
 .bw-text > * + * {
-  margin-top: 1em;
+  margin-top: 0.85em;
 }
 
 .bw-text ul {
@@ -202,12 +202,13 @@ html body {
 
 .bw-note {
   font: var(--bw-text-note);
+  text-wrap: pretty;
   color: var(--bw-ink-quiet);
 }
 
 .bw-notes-below {
   max-width: 44rem;
-  margin-top: 1.75rem;
+  margin-top: 1.25rem;
 }
 
 .bw-notes-below > * + * {
@@ -229,6 +230,11 @@ html body {
   font: var(--bw-text-link);
 }
 
+/* A word that may not break at its hyphen. */
+.bw-whole {
+  white-space: nowrap;
+}
+
 /* What the reader should see first. Strong is weight only; the key words are lit as well. */
 .bw-main :is(strong, mark) {
   color: var(--bw-ink-strong);
@@ -248,6 +254,7 @@ html body {
   border-radius: 0.5em;
   background: var(--bw-key-light) no-repeat;
   font-weight: var(--bw-weight-key);
+  word-spacing: var(--bw-word-space);
   text-shadow: var(--bw-key-glow);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -356,8 +363,8 @@ html body {
 .bw .site-footer {
   position: relative;
   margin-top: 0;
-  --footer-bg-deep: var(--bw-night);
-  background: var(--bw-night);
+  --footer-bg-deep: var(--bw-ground);
+  background: var(--bw-ground);
   border-top: 1px solid var(--bw-rule);
 }
 

@@ -81,8 +81,8 @@ export function planRoute({ kind, width: W, wide, from, to, start, sides, end }:
   const left = (W - page) / 2;
   const below = start.y + start.height;
   // How far the loop reaches above and below its words. The page leaves room for it: components.css.
-  const split = sides.y - (wide ? 170 : 124);
-  const join = sides.y + sides.height + (wide ? 170 : 140);
+  const split = sides.y - (wide ? 140 : 104);
+  const join = sides.y + sides.height + (wide ? 135 : 104);
   const scale = wide ? 1 : 0.6;
   // Round the outside of the words between the branches, but inside the window.
   const out = Math.min(sides.width / 2 + (wide ? 120 : kind === 'road' ? 24 : 20), middle - (wide ? 60 : 15));

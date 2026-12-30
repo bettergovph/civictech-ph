@@ -20,6 +20,6 @@ export const MAKER = { name: 'Sean Denzel Robenta', url: 'https://linkedin.com/i
 export const REPORT_ERROR_URL = '/contact';
 
 export const SHARE_IMAGE = {
-  url: '/budgetwatch/share.jpg',
-  alt: 'The words “Who decides?” in glowing, grainy letters on a night-dark ground. A dashed line of light splits in two around a notice board and an office door, then joins again.',
+  url: '/budgetwatch/share-call.jpg',
+  alt: 'The words “Call for veto and reforms” in glowing, grainy letters on a night-dark ground. A dashed line of light splits in two around a notice board and an office door, then joins again.',
 } as const;

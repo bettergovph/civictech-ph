@@ -1,5 +1,5 @@
 .bw-s5-letter {
-  margin-top: 1.5rem;
+  margin-top: 1rem;
 }
 
 .bw-s5-title {
@@ -29,13 +29,14 @@
   --lit: calc(0.2 + var(--bw-done) * 0.8);
 }
 
-@media (min-width: 900px) {
+/* This width counts in rem, so that large text gets one column. */
+@media (min-width: 56.25rem) {
   .bw-s5-letter .letter {
     --lean: -0.5deg;
   }
 
   .bw-s5-letter {
-    margin-top: 4rem;
+    margin-top: 2.5rem;
   }
 
   .bw-s5-group {

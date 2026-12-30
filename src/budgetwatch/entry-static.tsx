@@ -10,6 +10,7 @@ import { STATUS } from './status';
 import { getStatusCopy } from './statusCopy';
 
 export { drawLightPictures } from './art/lightPictures';
+export { hiddenPhotoFiles } from './photos';
 export { LETTER_URL };
 
 export interface StaticPage {

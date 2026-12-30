@@ -112,6 +112,12 @@
   --bw-detail: #c9d6f6;
   --bw-line-dim: #5d5a96;
   --bw-line-ground: #7f7cc0;
+  /* The bubbles behind the words of the photos: a piece of the night's glow. */
+  --lobe-light: #2f1f6b;
+  --lobe-mid: #1d1147;
+  --lobe-deep: #0f0829;
+  /* The footer's ground. Not quite opaque: where Chrome draws without a graphics chip, an opaque one breaks the grain above it. */
+  --bw-ground: rgb(5 3 15 / 0.985);
   --bw-road: #08061a;
   --bw-lamp: #cfe6ff;
   --bw-rule: #2c2752;
@@ -122,7 +128,7 @@
   /* The letter's concern, dark blood red. The first is for lines: the second side of each example and its mark in
      the aid chart. The second is the same hue for words, light enough to read: its tag and step numbers. */
   --bw-concern: #d23a4c;
-  --bw-concern-text: #de5e6d;
+  --bw-concern-text: #e36a78;
   /* The few lights of a group that the words speak about. Not amber, which is money. */
   --bw-mark: #ff6a2b;
   --bw-mark-core: #ffd8c2;
@@ -165,13 +171,14 @@
 
   /* Type: weight size / line height family. Width and tracking are separate. */
   --bw-text-lead: 850 min(12.4vw, 4.5rem) / 1 var(--font-sans);
+  --bw-text-lead-long: var(--bw-text-lead);
   --bw-text-poster: 850 min(19vw, 5.6rem) / 0.86 var(--font-sans);
   --bw-text-headline: 620 1.4375rem / 1.18 var(--font-sans);
   --bw-text-section: 560 2.25rem / 1.04 var(--font-sans);
   --bw-text-request: 850 min(16.5vw, 4.5rem) / 0.92 var(--font-sans);
   --bw-text-title: 850 min(12vw, 3rem) / 0.96 var(--font-sans);
   --bw-text-finding: 560 1.4375rem / 1.18 var(--font-sans);
-  --bw-text-name: 850 1.75rem / 1.05 var(--font-sans);
+  --bw-text-name: 850 min(1.75rem, 13vw) / 1.05 var(--font-sans);
   --bw-text-count: 850 1.75rem / 1.1 var(--font-sans);
   --bw-text-stop: 800 1.1875rem / 1.12 var(--font-sans);
   --bw-text-group: 700 1.1875rem / 1.25 var(--font-sans);
@@ -181,6 +188,9 @@
   --bw-text-by: 420 0.875rem / 1.3 var(--font-sans);
   --bw-text-maker: 650 1.0625rem / 1.3 var(--font-sans);
   --bw-text-author: 600 0.875rem / 1.3 var(--font-sans);
+  --bw-text-curve: 460 0.95rem / 1 var(--font-sans);
+  --bw-text-curve-small: 460 0.65rem / 1 var(--font-sans);
+  --bw-text-curve-wide: 460 0.9375rem / 1 var(--font-sans);
   --bw-text-tag: 700 1rem / 1.25 var(--font-sans);
   --bw-text-amount: 800 1.125rem / 1.3 var(--font-sans);
   --bw-text-note: 420 0.9375rem / 1.45 var(--font-sans);
@@ -195,6 +205,8 @@
   --bw-track-section: -0.02em;
   --bw-track-headline: -0.012em;
   --bw-track-stop: -0.01em;
+  --bw-track-curve: 0.015em;
+  --bw-word-space: 0.08em;
   --bw-wide: 104%;
   --bw-broad: 108%;
 
@@ -202,8 +214,8 @@
   --bw-margin: 20px;
   --bw-page: 1120px;
   --bw-column: 34rem;
-  --bw-between: 2rem;
-  --bw-letter-before: 1vh;
+  --bw-between: 1.5rem;
+  --bw-letter-before: 0;
   --bw-letter-after: 0;
   --bw-header: 60px;
   --bw-touch: 44px;
@@ -215,7 +227,7 @@
   --bw-slide-label: 6px;
 
   /* How much scrolling the picture of a loop waits for. motion/road.ts reads it from the page. */
-  --bw-hold: 10vh;
+  --bw-hold: 5vh;
 
   --bw-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --bw-ease-bar: cubic-bezier(0.3, 0.7, 0.2, 1);
@@ -224,6 +236,7 @@
 @media (min-width: 900px) {
   :root {
     --bw-text-lead: 850 min(6.4vw, 5.75rem) / 0.92 var(--font-sans);
+    --bw-text-lead-long: 850 min(5vw, 4.5rem) / 0.96 var(--font-sans);
     --bw-text-poster: 850 8rem / 0.84 var(--font-sans);
     --bw-text-headline: 600 1.8125rem / 1.16 var(--font-sans);
     --bw-text-section: 560 3.25rem / 1.02 var(--font-sans);
@@ -242,10 +255,10 @@
     --bw-text-amount: 800 1.25rem / 1.3 var(--font-sans);
     --bw-wide: 122%;
     --bw-margin: 96px;
-    --bw-between: 7rem;
-    --bw-hold: 26vh;
-    --bw-letter-before: 6vh;
-    --bw-letter-after: 2vh;
+    --bw-between: 5rem;
+    --bw-hold: 14vh;
+    --bw-letter-before: 2vh;
+    --bw-letter-after: 0;
     --bw-header: 76px;
     --bw-bar: 44px;
     --bw-bar-inset: 7px;

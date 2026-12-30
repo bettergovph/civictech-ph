@@ -1,23 +1,38 @@
-import { Key } from '../../components/Emphasis';
+import { Key, Marked, Whole } from '../../components/Emphasis';
+import { Fact } from '../../components/Fact';
 import { Model } from '../../components/Model';
+import { Photos } from '../../components/Photo';
 import { Section } from '../../components/Section';
+import type { SectionProps } from '../types';
 
 /** Everyone the budget passes. The first four come back as gates over the road in S3b. */
 const STOPS = ['Proposal', 'House', 'Senate', 'Bicam', 'President'] as const;
 
-/** What everybody needs to know first: what the budget is, who touches it, and who is speaking here. */
-export function S1b() {
+/** What is happening now and what the groups call for, then how a budget is made and who is speaking here. */
+export function S1b({ copy }: SectionProps) {
+  const { heading, amount: [before, after], more, calls } = copy.highlights;
   return (
     <Section
       id="budget"
       field="notes"
-      heading={<>The national budget is the government’s <strong>spending plan for one year</strong>.</>}
+      label="Highlights"
+      heading={heading}
       intro={
-        <p>
-          It pays for schools, hospitals, roads and aid. The President proposes it. The House and the Senate each pass their own version,
-          and a committee from both, called the bicam, settles the differences. Then it goes to the President, who can{' '}
-          <strong>sign it and reject items in it</strong>.
-        </p>
+        <>
+          <p>
+            <Marked text={before} strong={['pass a cleaner budget']} /> <strong>up to <Fact id="F-027" /></strong> {after}
+          </p>
+          <p><Marked text={more} strong={['the most']} /></p>
+          <p>{calls}</p>
+          <ul>
+            <li><strong>Removal of projects that lack supporting documents</strong> and proof of planning</li>
+            <li>
+              <strong>Removal of projects inserted only during</strong> the Bicameral Conference Committee <strong>(bicam)</strong> meetings, as
+              these are last-minute insertions
+            </li>
+            <li>Steps to move from a <Whole>referral-based</Whole> to <strong>a <Whole>rules-based</Whole> system</strong> for disbursement of financial aid</li>
+          </ul>
+        </>
       }
     >
       <figure className="bw-wrap bw-s1b-stops" data-scroll="0.85 0.3">
@@ -36,12 +51,19 @@ export function S1b() {
         <Model id="desk" />
         <div className="bw-text">
           <p>
-            Congress passed the 2027 bill in December 2026. On 29 December, the Roundtable for Inclusive Development, the People’s Budget
-            Coalition and BetterGov.ph wrote to the President about it.
+            The national budget is the government’s <strong>spending plan for one year</strong>. The President proposes it. The House and the
+            Senate each pass a version, and a committee of both, called the bicam, settles the differences. Then the President can{' '}
+            <strong>sign it and reject items in it</strong>.
+          </p>
+          <p>
+            Congress passed the 2027 bill in December 2026. On 29 December, three groups wrote to the President about it: the Roundtable for
+            Inclusive Development, the People’s Budget Coalition and BetterGov.ph.
           </p>
           <p>CivicTech Journal is a BetterGov.ph project, so <Key>one of the letter’s authors also runs this site</Key>.</p>
         </div>
       </div>
+
+      <Photos ids={['market']} />
     </Section>
   );
 }

@@ -33,8 +33,8 @@ interface WayProps {
  * the figure's height. Only for the still picture; the script measures the real page.
  */
 const TYPICAL = {
-  line: { narrow: { height: 1290, start: [0, 209], sides: [385, 512], end: [1087, 203] }, wide: { height: 1920, start: [0, 361], sides: [741, 431], end: [1521, 399] } },
-  road: { narrow: { height: 1390, start: [0, 246], sides: [546, 450], end: [1187, 203] }, wide: { height: 2122, start: [0, 477], sides: [947, 407], end: [1723, 399] } },
+  line: { narrow: { height: 1196, start: [0, 209], sides: [341, 512], end: [993, 203] }, wide: { height: 1750, start: [0, 361], sides: [651, 431], end: [1351, 399] } },
+  road: { narrow: { height: 1284, start: [0, 246], sides: [490, 450], end: [1081, 203] }, wide: { height: 1972, start: [0, 477], sides: [877, 407], end: [1573, 399] } },
 } as const;
 
 /** The finished way for a reader without scripts, stretched over the figure. */

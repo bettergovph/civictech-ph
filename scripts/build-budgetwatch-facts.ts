@@ -19,7 +19,10 @@ const APPROVED_CONFLICTS: Record<string, string> = { 'F-006': 'F-536', 'F-007': 
 /** Verified figures that mislead on their own: PhilHealth's 2026 total holds money returned to it. */
 const NEEDS_QUALIFIER: Record<string, string> = { 'F-557': 'F-568' };
 
-const STAGES: Record<string, string> = { Bicam: 'bill', NEP: 'proposal', GAA: 'gaa' };
+const STAGES: Record<string, string> = { Bicam: 'bill', NEP: 'proposal', GAA: 'gaa', House: 'house' };
+
+/** How the table names a stage, when it is not the word in facts.json. */
+const STAGE_NAMES: Record<string, string> = { Bicam: '(bicam)', House: 'House version' };
 
 /** Figures that are not from a budget: how the table names their source, and the unit they must have. */
 const STATISTICS: Record<string, { stage: string; unit: string }> = {
@@ -27,12 +30,15 @@ const STATISTICS: Record<string, { stage: string; unit: string }> = {
   census: { stage: 'census', unit: 'count' },
 };
 
+/** A statement from a news report. It has no amount, unit or year. */
+const REPORT = 'none (a news report)';
+
 interface SourceFact {
   id: string;
   value: number | null;
   unit: string | null;
   display: string;
-  fiscal_year: number;
+  fiscal_year: number | null;
   budget_stage: string | null;
   status: string;
   note: string;
@@ -49,7 +55,7 @@ interface Row {
 export interface TrimmedFact {
   value: number | null;
   unit: string | null;
-  fiscalYear: number;
+  fiscalYear: number | null;
   stage: string;
   text?: string;
   chart?: string;
@@ -74,8 +80,12 @@ export function readFigureTable(markdown: string): Row[] {
 }
 
 /** Does the text say the same amount as the traced value, at the precision it is printed? */
+/** Approved wording without a number, and the range in which it is true. */
+const IN_WORDS: Record<string, readonly [number, number]> = { 'only about half': [48, 52] };
+
 export function textMatchesValue(text: string, value: number | null): boolean {
   if (value === null) return !/\d/.test(text);
+  if (text in IN_WORDS) return value >= IN_WORDS[text][0] && value <= IN_WORDS[text][1];
   const match = text.match(/([\d,]+)(?:\.(\d+))?(?:\s+(thousand|million|billion|trillion))?/);
   if (!match) return false;
   const decimals = match[2]?.length ?? 0;
@@ -108,9 +118,10 @@ export function trimFacts(facts: SourceFact[], rows: Row[]): Record<string, Trim
       const [year, kind] = row.stage.split(' ');
       const statistic = STATISTICS[kind];
       if (statistic?.unit === fact.unit && year === String(fact.fiscal_year)) stage = statistic.stage;
+      if (row.stage === REPORT && fact.value === null && fact.unit === null && fact.fiscal_year === null) stage = 'report';
     } else {
-      const name = fact.budget_stage === 'Bicam' ? 'bicam' : fact.budget_stage;
-      if (row.stage.includes(`(${name})`) && row.stage.startsWith(String(fact.fiscal_year))) stage = STAGES[fact.budget_stage];
+      const name = STAGE_NAMES[fact.budget_stage] ?? `(${fact.budget_stage})`;
+      if (row.stage.includes(name) && row.stage.startsWith(String(fact.fiscal_year))) stage = STAGES[fact.budget_stage];
     }
     if (!stage) {
       problems.push(`${row.id}: the table says "${row.stage}", facts.json says ${fact.fiscal_year} ${fact.budget_stage ?? fact.unit}`);
@@ -125,7 +136,8 @@ export function trimFacts(facts: SourceFact[], rows: Row[]): Record<string, Trim
       const approved = row.form === 'start' ? fact.display[0].toUpperCase() + fact.display.slice(1) : fact.display;
       if (approved !== row.text) problems.push(`${row.id}: the table says "${row.text}", facts.json says "${approved}"`);
     }
-    if (!textMatchesValue(row.text, fact.value)) problems.push(`${row.id}: "${row.text}" does not match the value ${fact.value}`);
+    // The date of a report is not an amount.
+    if (stage !== 'report' && !textMatchesValue(row.text, fact.value)) problems.push(`${row.id}: "${row.text}" does not match the value ${fact.value}`);
 
     out[row.id] = {
       value: fact.value,

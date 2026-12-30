@@ -29,7 +29,7 @@ const LONGEST: FactId = 'F-557';
 
 const GROUPS: readonly { label: string; side: 'steady' | 'handed-on'; programs: readonly Program[] }[] = [
   {
-    label: 'Decided case by case. The letter says these run on referral.',
+    label: 'Decided case by case.',
     side: 'handed-on',
     programs: [
       {
@@ -41,7 +41,7 @@ const GROUPS: readonly { label: string; side: 'steady' | 'handed-on'; programs: 
       {
         id: 'medical',
         name: 'Medical Assistance Program',
-        explanation: 'Health department money that helps patients pay hospital bills',
+        explanation: 'Health department money that helps patients pay hospital bills. In 2026 it was named MAIFIP',
         amounts: [{ id: 'F-555' }, { id: 'F-297' }, { id: 'F-135' }],
       },
     ],
@@ -123,8 +123,7 @@ function ProgramBars({ id, name, explanation, amounts, split }: Program) {
 }
 
 /**
- * Chart V1, four aid programs, with the paragraph that introduces it. Rendered inside S2, before its
- * request. Every amount is text beside its bar, so it needs no second version for screen readers.
+ * Chart V1, four aid programs, with its finding. Rendered inside S2b, before the letter. Every amount is text beside its bar, so it needs no second version for screen readers.
  *
  * It is all or nothing: if one amount stops being verified, remove the whole chart (see Sections.tsx),
  * never one bar. The proposal and the bill are not to be shown without 2026.

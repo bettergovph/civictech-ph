@@ -24,6 +24,10 @@
 
 /* On a phone the letters are enough: their wireframe body would run into the next line. */
 @media (max-width: 599px) {
+  .bw-headline {
+    word-spacing: var(--bw-word-space);
+  }
+
   .bw-headline .bw-deep {
     display: none;
   }
@@ -119,6 +123,13 @@
     text-wrap: balance;
   }
 
+  /* A long headline is smaller, so that the button stays in the first window. */
+  .bw-headline.is-long {
+    max-width: 12.5em;
+    font: var(--bw-text-lead-long);
+    font-stretch: var(--bw-wide);
+  }
+
   .bw-s1-text > * + * {
     margin-top: 18px;
   }
@@ -161,5 +172,20 @@
     height: 270px;
     left: 40%;
     top: 750px;
+  }
+}
+
+/* A low window, such as an older laptop's: a little less room, so that the button is still in it. */
+@media (min-width: 900px) and (max-height: 800px) {
+  .bw-s1 {
+    padding-top: 12px;
+  }
+
+  .bw-s1-layout {
+    grid-template-rows: auto 48px 1fr;
+  }
+
+  .bw-s1-text > * + * {
+    margin-top: 12px;
   }
 }

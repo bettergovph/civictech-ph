@@ -1,9 +1,8 @@
-/* The page's question, alone in a dark window. */
-.bw-question {
+/* The title of the two tales, alone in a dark window. */
+.bw-tales {
   display: grid;
   align-content: center;
-  min-height: 48vh;
-  margin-top: 1.5rem;
+  margin-top: 2rem;
 }
 
 .bw-poster {
@@ -13,45 +12,56 @@
   letter-spacing: var(--bw-track-poster);
 }
 
-.bw-question-say {
+.bw-tales-words {
   max-width: var(--bw-column);
   margin-top: 1.25rem;
+}
+
+.bw-tales-how {
+  font: var(--bw-text-headline);
+  font-stretch: var(--bw-broad);
+  letter-spacing: var(--bw-track-headline);
+  color: var(--bw-ink-strong);
+  text-wrap: balance;
+}
+
+.bw-tales-say {
+  margin-top: 0.75rem;
   font: var(--bw-text-say);
 }
 
-/* What may decide in both examples: a notice board or an office door. On a phone they come soon enough. */
-.bw-question-objects {
+/* What may decide in both tales: a notice board or an office door. On a phone they come soon enough. */
+.bw-tales-objects {
   display: none;
 }
 
 @media (min-width: 900px) {
-  .bw-question {
-    min-height: 0;
-    padding-top: 14vh;
+  .bw-tales {
+    padding-top: 8vh;
   }
 
-  .bw-question .bw-wrap {
+  .bw-tales .bw-wrap {
     display: grid;
     grid-template-columns: 1fr 1fr;
     column-gap: 48px;
   }
 
-  .bw-question .bw-poster {
+  .bw-tales .bw-poster {
     grid-column: 1 / -1;
   }
 
-  .bw-question-objects {
+  .bw-tales-objects {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 32px;
     margin-top: 2.5rem;
   }
 
-  .bw-question-objects .bw-object {
+  .bw-tales-objects .bw-object {
     height: 270px;
   }
 
-  .bw-question-say {
+  .bw-tales-words {
     margin-top: 2.25rem;
   }
 }

@@ -36,12 +36,12 @@ const VETO_RESULT: Record<VetoResult, { line: string; short: string; happened: s
     line: 'some of the added projects',
     short: 'Some of the added projects were vetoed.',
     happened:
-      'The President vetoed some of the added projects. The letter lists what was asked, and the veto message lists what was decided.',
+      'The President vetoed some of the added projects. The veto message lists which ones.',
   },
   all: {
-    line: 'the added projects the letter named',
-    short: 'The added projects the letter named were vetoed.',
-    happened: 'The President vetoed both groups of added projects the letter named.',
+    line: 'the added projects named in the call',
+    short: 'The added projects named in the call were vetoed.',
+    happened: 'The President vetoed both groups of added projects named in the call.',
   },
 };
 
@@ -84,45 +84,67 @@ export interface StatusCopy {
   statusLine: { date: string; veto: string; rules: string } | null;
   /** When the budget's status was last checked, and what it was. Always visible, in the notes. */
   statusChecked: string;
-  ask: {
-    label: string;
-    /** The sentence after "What happened:", for each ask line. Null while the request is open. */
-    happened: { aid: string; projects: string; regions: string } | null;
+  highlights: {
+    heading: string;
+    /** The words on both sides of "up to" and the amount. */
+    amount: readonly [before: string, after: string];
+    more: string;
+    /** The line above the three calls. */
+    calls: string;
   };
-  requestsHeading: string;
+  /** The titles on the first letter, in two lines each ("NOT" opens the second line of the second), and the section's name for screen readers. */
+  calls: { name: string; asks: readonly [string, string]; doesNotAsk: readonly [string, string]; proposal: string };
+  /** The words in the groups' letters that depend on whether they are still asking. */
+  positions: { aid: string; projects: string };
+  /** The sentence after "What happened:", below each letter. Null while the requests are open. */
+  happened: { aid: string; projects: string; regions: string } | null;
   next: { heading: string; paragraphs: string[]; vetoMessageUrl?: string };
   /** The last item under "What is uncertain" in the notes. */
   uncertainAmounts: string;
 }
 
 const ASKED =
-  'Three groups asked for a veto of many projects Congress added, and for rules that keep politicians out of aid.';
-const ASKED_INTRO = 'A veto rejects items in the budget bill. The letter did not ask for a veto of medical or cash aid.';
+  'Civil society organizations asked President Bongbong Marcos to use his veto powers to remove non-compliant projects in the budget and take steps towards a more equitable financial aid system.';
+const ASKED_INTRO = 'A veto rejects items in the budget bill. This was not a call to veto medical or cash aid.';
+const SIGNED_HEADING = 'The President has signed the 2027 budget.';
+const UNSIGNED_LAW_HEADING = 'The 2027 budget is law without the President’s signature.';
 const CHECKING = 'we are checking the official documents.';
 const CHECKING_SHARE_TEXT =
-  'A letter asked for vetoes on added projects and clear rules on aid. We are checking the official documents.';
+  'Civil society organizations asked for a veto of added projects and for rules-based financial aid. We are checking the official documents.';
 const EXECUTIVE_ORDER =
   'Rules on aid can still be issued, for example through an executive order, which is an instruction from the President to government agencies.';
 
 const CLOSING_NOTHING_VETOED =
-  'The added projects stay in the budget. The letter also asked for checks before money is released, and that can still be done.';
-const COMPARE = 'Compare the result with what the letter asked.';
+  'The added projects stay in the budget. Checks before the money is released can still be required.';
+const COMPARE = 'Compare the result with the full call.';
 const RESULT_SHARE_TEXT =
-  'A letter asked for vetoes on added projects and clear rules on aid. Here is the result so far.';
+  'Civil society organizations asked for a veto of added projects and for rules-based financial aid. Here is the result so far.';
 
 const regionsHappened = (published: boolean) =>
   published ? 'We have found these amounts published.' : 'We have not found these amounts published.';
 
+const HIGHLIGHTS_AFTER = {
+  amount: ['The call was for a veto that could cover', 'in House and Senate additions, in the bill Congress passed.'],
+  more: 'Using that money for something else would take a special law.',
+  calls: 'Civil society organizations called for three things:',
+} as const;
+
+/** What the page says once the groups are no longer asking. */
 const AFTER = {
-  requestsHeading: 'The letter asked for vetoes on projects, rules on aid, and wider reforms.',
+  calls: {
+    name: 'What they asked for, and what they did not',
+    asks: ['What they', 'asked for'],
+    doesNotAsk: ['What they did', 'ask for'],
+    proposal: 'The groups proposed a level playing field through a rules-based financial aid program.',
+  },
+  positions: {
+    aid: 'The groups lobbied for a more inclusive and rules-based financial aid program under PhilHealth to ensure a level playing field and single point of accountability. They also wanted published eligibility rules, with no aid released on a lawmaker’s referral or guarantee letter.',
+    projects: 'The groups lobbied for removal of the following:',
+  },
   uncertainAmounts:
     'Amounts for 2027 come from the bill Congress passed. They do not show what the President vetoed.',
-};
-const ASKED_LABEL = 'What the letter asked here';
-const ASK_CHECKING = {
-  label: ASKED_LABEL,
-  happened: { aid: CHECKING, projects: CHECKING, regions: CHECKING },
-};
+} as const;
+const HAPPENED_CHECKING = { aid: CHECKING, projects: CHECKING, regions: CHECKING };
 
 export function getStatusCopy(status: Status): StatusCopy {
   const asOf = formatDate(status.asOf);
@@ -131,22 +153,37 @@ export function getStatusCopy(status: Status): StatusCopy {
     case 'before':
       return {
         seo: {
-          title: 'The 2027 budget is waiting for a signature — CivicTech Journal',
+          title: 'Call for veto and reforms: the 2027 budget — CivicTech Journal',
           description:
-            'Before signing the 2027 budget, the President can still veto items in it. Three groups ask for vetoes on many added projects, and for clear rules on aid.',
-          // Not "waiting": social platforms keep old previews after the signing.
-          shareTitle: 'Who decides? Three groups write to the President about the 2027 budget',
+            'The President has not yet signed the 2027 budget bill. Civil society organizations ask him to remove non-compliant projects and take steps towards a more equitable financial aid system.',
+          // Not "not yet signed": social platforms keep old previews after the signing.
+          shareTitle: 'Call for veto and reforms: three groups write to the President about the 2027 budget',
           shareText:
-            'A letter asks the President to veto many added projects and set clear rules on aid. It does not ask for a veto of medical or cash aid.',
+            'Civil society organizations ask for a veto of projects that lack supporting documents, and for rules-based financial aid. This is not a call to remove cash aid or medical aid.',
         },
-        headline: 'The 2027 budget is waiting for a signature',
+        headline: 'Call for veto and reforms',
         subhead:
-          'Before signing, the President can still reject items in it. Three groups ask for a veto of many projects Congress added, and for rules that keep politicians out of aid.',
-        intro: 'A veto rejects items in the budget bill. The letter does not ask for a veto of medical or cash aid.',
+          'Civil society organizations ask President Bongbong Marcos to use his veto powers to remove non-compliant projects in the budget and take steps towards a more equitable financial aid system.',
+        intro: 'A veto rejects items in the budget bill. This is not a call to veto medical or cash aid.',
         statusLine: null,
         statusChecked: `Budget status checked on ${asOf}: not signed.`,
-        ask: { label: 'What the letter asks here', happened: null },
-        requestsHeading: 'The letter asks for vetoes on projects, rules on aid, and wider reforms.',
+        highlights: {
+          heading: 'The President has not yet signed the 2027 budget bill.',
+          amount: ['There is an opportunity for the President to pass a cleaner budget and put', 'to better use.'],
+          more: 'That is the most a veto of House and Senate additions in the bill Congress passed could cover. Using that money for something else would take a special law.',
+          calls: 'Civil society organizations are calling for three things:',
+        },
+        calls: {
+          name: 'What they are asking for, and what they are not',
+          asks: ['What they are', 'asking for'],
+          doesNotAsk: ['What they are', 'asking for'],
+          proposal: 'The groups are proposing a level playing field through a rules-based financial aid program.',
+        },
+        positions: {
+          aid: 'The groups are lobbying for a more inclusive and rules-based financial aid program under PhilHealth to ensure a level playing field and single point of accountability. They also want published eligibility rules, with no aid released on a lawmaker’s referral or guarantee letter.',
+          projects: 'The groups are lobbying for removal of the following:',
+        },
+        happened: null,
         next: {
           heading: 'The veto is decided when the President acts on the bill. Rules on aid can come later.',
           paragraphs: [
@@ -161,13 +198,14 @@ export function getStatusCopy(status: Status): StatusCopy {
       return {
         ...AFTER,
         seo: {
-          title: '2027 budget signed: we are checking the vetoes — CivicTech Journal',
+          title: 'Call for veto and reforms: the 2027 budget is signed — CivicTech Journal',
           description:
-            'The 2027 budget is signed. We are checking what happened to the projects Congress added and to the rules on aid.',
-          shareTitle: 'The 2027 budget is signed. We are checking the vetoes',
+            'The 2027 budget is signed. Civil society organizations had asked for a veto of non-compliant projects and a more equitable financial aid system. We are checking the result.',
+          shareTitle: 'Call for veto and reforms: the 2027 budget is signed',
           shareText: CHECKING_SHARE_TEXT,
         },
-        headline: 'The 2027 budget is signed. We are checking the result',
+        headline: 'Call for veto and reforms: the budget is signed',
+        highlights: { heading: SIGNED_HEADING, ...HIGHLIGHTS_AFTER },
         subhead: `${ASKED} We are comparing the official documents with what they asked.`,
         intro: ASKED_INTRO,
         statusLine: {
@@ -176,7 +214,7 @@ export function getStatusCopy(status: Status): StatusCopy {
           rules: 'Rules on aid: checking',
         },
         statusChecked: `Budget status checked on ${asOf}: signed on ${formatDate(status.signedOn)}. The results are still being checked.`,
-        ask: ASK_CHECKING,
+        happened: HAPPENED_CHECKING,
         next: {
           heading: 'The budget is signed. The results still need checking.',
           paragraphs: [
@@ -190,14 +228,15 @@ export function getStatusCopy(status: Status): StatusCopy {
       return {
         ...AFTER,
         seo: {
-          title: '2027 budget becomes law without a signature — CivicTech Journal',
+          title: 'Call for veto and reforms: law without a signature — CivicTech Journal',
           description:
-            'The 2027 budget is now law without the President’s signature. We are checking what this means for the added projects and the rules on aid.',
-          shareTitle: 'The 2027 budget is law without a signature',
+            'The 2027 budget is now law without the President’s signature. We are checking what this means for the added projects and for financial aid.',
+          shareTitle: 'Call for veto and reforms: the 2027 budget is law without a signature',
           shareText: CHECKING_SHARE_TEXT,
         },
-        headline: 'The 2027 budget is law without a signature',
-        subhead: `${ASKED} We are checking what that means for both requests.`,
+        headline: 'Call for veto and reforms: law without a signature',
+        highlights: { heading: UNSIGNED_LAW_HEADING, ...HIGHLIGHTS_AFTER },
+        subhead: `${ASKED} The budget is now law without his signature. We are checking what that means for both requests.`,
         intro: ASKED_INTRO,
         statusLine: {
           date: `As of ${asOf}: became law on ${formatDate(status.signedOn)}, without a signature`,
@@ -205,7 +244,7 @@ export function getStatusCopy(status: Status): StatusCopy {
           rules: 'Rules on aid: checking',
         },
         statusChecked: `Budget status checked on ${asOf}: became law on ${formatDate(status.signedOn)}, without a signature.`,
-        ask: ASK_CHECKING,
+        happened: HAPPENED_CHECKING,
         next: {
           heading: 'The budget is now law without a signature. We are checking what that means.',
           paragraphs: [
@@ -222,14 +261,15 @@ export function getStatusCopy(status: Status): StatusCopy {
       return {
         ...AFTER,
         seo: {
-          title: '2027 budget, law without a signature: what happened to the added projects — CivicTech Journal',
+          title: 'Call for veto and reforms: what happened — CivicTech Journal',
           description:
-            'The 2027 budget became law without the President’s signature. See what happened to the projects Congress added, and to the request for rules on aid.',
-          shareTitle: 'The 2027 budget is law without a signature. What happened to the added projects',
+            'The 2027 budget became law without the President’s signature. See what happened to the call for a veto of added projects and for rules-based financial aid.',
+          shareTitle: 'Call for veto and reforms: what happened',
           shareText: RESULT_SHARE_TEXT,
         },
-        headline: 'The 2027 budget is law without a signature',
-        subhead: `${ASKED} We found no veto of the added projects. ${rules.short}`,
+        headline: 'Call for veto and reforms: what happened',
+        highlights: { heading: UNSIGNED_LAW_HEADING, ...HIGHLIGHTS_AFTER },
+        subhead: `${ASKED} The budget is law without his signature. We found no veto of the added projects. ${rules.short}`,
         intro: ASKED_INTRO,
         statusLine: {
           date: `As of ${asOf}: became law on ${formatDate(status.signedOn)}, without a signature`,
@@ -237,10 +277,7 @@ export function getStatusCopy(status: Status): StatusCopy {
           rules: `Rules on aid: ${rules.line}`,
         },
         statusChecked: `Budget status checked on ${asOf}: became law on ${formatDate(status.signedOn)}, without a signature.`,
-        ask: {
-          label: ASKED_LABEL,
-          happened: { aid: rules.happened, projects: noVeto, regions: regionsHappened(status.regionalAmountsPublished) },
-        },
+        happened: { aid: rules.happened, projects: noVeto, regions: regionsHappened(status.regionalAmountsPublished) },
         next: {
           heading: rulesIssued
             ? 'The budget is law without a signature, and new rules on aid are out.'
@@ -257,13 +294,14 @@ export function getStatusCopy(status: Status): StatusCopy {
       return {
         ...AFTER,
         seo: {
-          title: '2027 budget: what happened to the added projects — CivicTech Journal',
+          title: 'Call for veto and reforms: what happened — CivicTech Journal',
           description:
-            'The 2027 budget is law. See what happened to the projects Congress added, and to the request for rules on aid.',
-          shareTitle: 'What happened to the projects added to the 2027 budget',
+            'The 2027 budget is law. See what happened to the call for a veto of added projects and for rules-based financial aid.',
+          shareTitle: 'Call for veto and reforms: what happened',
           shareText: RESULT_SHARE_TEXT,
         },
-        headline: 'The 2027 budget is law. Here is what happened',
+        headline: 'Call for veto and reforms: what happened',
+        highlights: { heading: SIGNED_HEADING, ...HIGHLIGHTS_AFTER },
         subhead: `${ASKED} ${veto.short} ${rules.short}`,
         intro: ASKED_INTRO,
         statusLine: {
@@ -272,14 +310,7 @@ export function getStatusCopy(status: Status): StatusCopy {
           rules: `Rules on aid: ${rules.line}`,
         },
         statusChecked: `Budget status checked on ${asOf}: signed on ${formatDate(status.signedOn)}.`,
-        ask: {
-          label: ASKED_LABEL,
-          happened: {
-            aid: rules.happened,
-            projects: veto.happened,
-            regions: regionsHappened(status.regionalAmountsPublished),
-          },
-        },
+        happened: { aid: rules.happened, projects: veto.happened, regions: regionsHappened(status.regionalAmountsPublished) },
         next: {
           heading: rulesIssued
             ? 'The President has acted on the bill, and new rules on aid are out.'
@@ -288,7 +319,7 @@ export function getStatusCopy(status: Status): StatusCopy {
             `${veto.happened} ${rules.happened}`,
             status.vetoResult === 'none'
               ? CLOSING_NOTHING_VETOED
-              : 'The letter also asked for checks before money is released for the projects that stay. That can still be done.',
+              : 'For the projects that stay, checks before the money is released can still be required.',
             COMPARE,
           ],
           vetoMessageUrl: status.vetoMessageUrl,
