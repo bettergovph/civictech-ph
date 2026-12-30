@@ -3,9 +3,8 @@ import { ENTRY_KINDS, LIMITS, STATUSES, type DirectoryEntry, type EntryKind, typ
 import { SECTORS, type Sector } from '../../src/data/sectors';
 import type { D1Database } from '../_lib/apiKeys';
 import { verifyApiOrClerkRequest } from '../_lib/clerkAuth';
-import { verifyTurnstile, type TurnstileConfig } from '../_lib/turnstile';
 
-export interface DirectoryEnv extends TurnstileConfig {
+export interface DirectoryEnv {
   DB?: D1Database;
   CLERK_ISSUER?: string;
   CLERK_SECRET_KEY?: string;
@@ -384,15 +383,6 @@ export async function handleDirectoryPost(
 
   const user = await verifyUser(request, env);
   const isPrivileged = Boolean(user && (user.role === 'admin' || user.role === 'editor'));
-
-  // Public (unauthenticated) submissions must always pass Turnstile; verifyTurnstile
-  // fails closed when the secret is missing, so a misconfigured deploy rejects them.
-  if (!user) {
-    const okTurnstile = await verifyTurnstile(request, body.turnstileToken, env, 'directory_submit');
-    if (!okTurnstile) {
-      return json({ ok: false, error: 'Please complete the verification check and try again.' }, 400);
-    }
-  }
 
   const action = body.action === 'update' ? 'update' : 'create';
   const currentEntries = await getMergedDirectoryEntries(env.DB);
