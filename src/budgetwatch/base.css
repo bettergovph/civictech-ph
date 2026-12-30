@@ -230,6 +230,11 @@ html body {
   font: var(--bw-text-link);
 }
 
+/* A word that may not break at its hyphen. */
+.bw-whole {
+  white-space: nowrap;
+}
+
 /* What the reader should see first. Strong is weight only; the key words are lit as well. */
 .bw-main :is(strong, mark) {
   color: var(--bw-ink-strong);
@@ -249,6 +254,7 @@ html body {
   border-radius: 0.5em;
   background: var(--bw-key-light) no-repeat;
   font-weight: var(--bw-weight-key);
+  word-spacing: var(--bw-word-space);
   text-shadow: var(--bw-key-glow);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;

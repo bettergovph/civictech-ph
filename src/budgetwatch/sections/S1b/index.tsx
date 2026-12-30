@@ -1,4 +1,4 @@
-import { Key, Marked } from '../../components/Emphasis';
+import { Key, Marked, Whole } from '../../components/Emphasis';
 import { Fact } from '../../components/Fact';
 import { Model } from '../../components/Model';
 import { Section } from '../../components/Section';
@@ -29,7 +29,7 @@ export function S1b({ copy }: SectionProps) {
               <strong>Removal of projects inserted only during</strong> the Bicameral Conference Committee <strong>(bicam)</strong> meetings, as
               these are last-minute insertions
             </li>
-            <li>Steps to move from a referral-based to <strong>a rules-based system</strong> for disbursement of financial aid</li>
+            <li>Steps to move from a <Whole>referral-based</Whole> to <strong>a <Whole>rules-based</Whole> system</strong> for disbursement of financial aid</li>
           </ul>
         </>
       }

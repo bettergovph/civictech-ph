@@ -92,8 +92,8 @@ export interface StatusCopy {
     /** The line above the three calls. */
     calls: string;
   };
-  /** The titles on the first letter, and the section's name for screen readers. */
-  calls: { name: string; asks: string; doesNotAsk: string; proposal: string };
+  /** The titles on the first letter, in two lines each ("NOT" opens the second line of the second), and the section's name for screen readers. */
+  calls: { name: string; asks: readonly [string, string]; doesNotAsk: readonly [string, string]; proposal: string };
   /** The words in the groups' letters that depend on whether they are still asking. */
   positions: { aid: string; projects: string };
   /** The sentence after "What happened:", below each letter. Null while the requests are open. */
@@ -134,8 +134,8 @@ const HIGHLIGHTS_AFTER = {
 const AFTER = {
   calls: {
     name: 'What they asked for, and what they did not',
-    asks: 'What they asked for',
-    doesNotAsk: 'What they did NOT ask for',
+    asks: ['What they', 'asked for'],
+    doesNotAsk: ['What they did', 'ask for'],
     proposal: 'The groups proposed a level playing field through a rules-based financial aid program.',
   },
   positions: {
@@ -177,8 +177,8 @@ export function getStatusCopy(status: Status): StatusCopy {
         },
         calls: {
           name: 'What they are asking for, and what they are not',
-          asks: 'What they are asking for',
-          doesNotAsk: 'What they are NOT asking for',
+          asks: ['What they are', 'asking for'],
+          doesNotAsk: ['What they are', 'asking for'],
           proposal: 'The groups are proposing a level playing field through a rules-based financial aid program.',
         },
         positions: {

@@ -1,4 +1,4 @@
-import { Key } from '../../components/Emphasis';
+import { Key, Marked, Whole } from '../../components/Emphasis';
 import { Panel, Paper } from '../../components/Letter';
 import type { SectionProps } from '../types';
 
@@ -10,22 +10,24 @@ export function S1c({ copy: { calls } }: SectionProps) {
         <Panel>
           <div className="bw-s1c-lists">
             <div>
-              <h2 className="bw-s1c-title"><span className="lit-type">{calls.asks}</span></h2>
+              <h2 className="bw-s1c-title"><span className="lit-type">{calls.asks[0]} <span>{calls.asks[1]}</span></span></h2>
               <ul>
                 <li>A veto of projects that <strong>lack supporting documents</strong></li>
                 <li>A veto of projects that were <strong>only added during the bicam</strong></li>
                 <li>
-                  Steps to move from referral-based to rules-based disbursement of financial aid: patients should receive aid{' '}
-                  <strong>because they qualified for it</strong>, not because a politician approved it
+                  Steps to move from <Whole>referral-based</Whole> to <Whole>rules-based</Whole> disbursement of financial aid: patients should
+                  receive aid <strong>because they qualified for it</strong>, not because a politician approved it
                 </li>
               </ul>
             </div>
             <div>
-              <h2 className="bw-s1c-title"><span className="lit-type">{calls.doesNotAsk}</span></h2>
+              <h2 className="bw-s1c-title">
+                <span className="lit-type">{calls.doesNotAsk[0]} <span><b>NOT</b> {calls.doesNotAsk[1]}</span></span>
+              </h2>
               <ul>
                 <li><Key>Removal of cash aid or medical aid</Key></li>
               </ul>
-              <p>{calls.proposal}</p>
+              <p><Marked text={calls.proposal} /></p>
             </div>
           </div>
         </Panel>

@@ -24,6 +24,10 @@
 
 /* On a phone the letters are enough: their wireframe body would run into the next line. */
 @media (max-width: 599px) {
+  .bw-headline {
+    word-spacing: var(--bw-word-space);
+  }
+
   .bw-headline .bw-deep {
     display: none;
   }
@@ -117,6 +121,13 @@
     grid-column: 1 / -1;
     max-width: 10.8em;
     text-wrap: balance;
+  }
+
+  /* A long headline is smaller, so that the button stays in the first window. */
+  .bw-headline.is-long {
+    max-width: 12.5em;
+    font: var(--bw-text-lead-long);
+    font-stretch: var(--bw-wide);
   }
 
   .bw-s1-text > * + * {

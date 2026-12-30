@@ -1,4 +1,4 @@
-import { Key } from '../../components/Emphasis';
+import { Key, Whole } from '../../components/Emphasis';
 import { Letter } from '../../components/Letter';
 import { Section } from '../../components/Section';
 import type { SectionProps } from '../types';
@@ -34,7 +34,7 @@ export function S3b({ copy }: SectionProps) {
             scrutiny.
           </li>
           <li>
-            Projects that are <strong>non-compliant due to lack of supporting documents</strong>. Such projects will likely have issues when it
+            Projects that are <strong><Whole>non-compliant</Whole> due to lack of supporting documents</strong>. Such projects will likely have issues when it
             comes to execution due to poor planning.
           </li>
         </ol>
