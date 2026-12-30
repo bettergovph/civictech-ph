@@ -137,6 +137,7 @@ function WriteStudio({
   const [activeReviewNote, setActiveReviewNote] = useState<{ note: string; by: string } | null>(null);
   const [isFeatured, setIsFeatured] = useState(false);
   const [isLongRead, setIsLongRead] = useState(false);
+  const [shareToSocials, setShareToSocials] = useState(true);
   const [eventDate, setEventDate] = useState('');
   const [eventLocation, setEventLocation] = useState('');
   const [eventUrl, setEventUrl] = useState('');
@@ -615,6 +616,7 @@ function WriteStudio({
     setActiveReviewNote(null);
     setIsFeatured(false);
     setIsLongRead(false);
+    setShareToSocials(true);
     setEventDate('');
     setEventLocation('');
     setEventUrl('');
@@ -672,6 +674,7 @@ function WriteStudio({
     );
     setIsFeatured(Boolean(art.is_featured));
     setIsLongRead(Boolean(art.is_long_read));
+    setShareToSocials(true);
     setEventDate(art.event_date || '');
     setEventLocation(art.event_location || '');
     setEventUrl(art.event_url || '');
@@ -777,6 +780,7 @@ function WriteStudio({
           ...(canReview && editingSlug && status === 'draft' ? { reviewNote } : {}),
           isFeatured: canReview ? isFeatured : false,
           isLongRead: canReview ? isLongRead : false,
+          shareToSocials: canReview ? shareToSocials : true,
           eventDate: category === 'events' ? eventDate : '',
           eventLocation: category === 'events' ? eventLocation : '',
           eventUrl: category === 'events' ? eventUrl : '',
@@ -2282,6 +2286,27 @@ function WriteStudio({
                   />
                   <span>
                     {isEn ? 'Pin as Long Read' : 'I-pin bilang Long Read'}
+                  </span>
+                </label>
+                <label
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontSize: 13,
+                    fontWeight: 600,
+                    color: '#222',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <input
+                    type="checkbox"
+                    checked={shareToSocials}
+                    onChange={(e) => setShareToSocials(e.target.checked)}
+                    style={{ width: 16, height: 16, accentColor: ACCENT, cursor: 'pointer' }}
+                  />
+                  <span>
+                    {isEn ? 'Share to socials on publish (Buffer)' : 'I-share sa socials pagka-publish (Buffer)'}
                   </span>
                 </label>
               </>
