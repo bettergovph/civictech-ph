@@ -1,7 +1,7 @@
 /* The five stops. Their line crosses the whole window, and two lights pass along it with the scroll. */
 .bw-s1b-stops {
   position: relative;
-  margin-block: 1.75rem 0;
+  margin-block: 1.5rem 0;
 }
 
 .bw-s1b-stops ol {
@@ -59,7 +59,7 @@
 }
 
 .bw-s1b-text {
-  padding-top: 1.5rem;
+  padding-top: 1.25rem;
 }
 
 .bw-s1b-text .bw-object {
@@ -68,7 +68,7 @@
 
 @media (min-width: 900px) {
   .bw-s1b-stops {
-    margin-block: 4.5rem 0;
+    margin-block: 3.25rem 0;
   }
 
   .bw-s1b-stops ol {
@@ -88,7 +88,7 @@
   }
 
   .bw-s1b-text {
-    padding-top: 3rem;
+    padding-top: 2.25rem;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 48px;

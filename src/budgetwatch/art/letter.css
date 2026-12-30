@@ -8,14 +8,15 @@
  * The paper is finished pictures: the flaps (public/budgetwatch/art/letter-*.webp) with their typed lines and edges, and the panels.
  * A browser that draws them from gradients on every frame, while they turn, falls to half speed.
  */
-.letter { --lean: -1.6deg; --open: 1; --lamp: 1; --lit: 1; overflow: clip; padding-block: 3rem; }
+.letter { --lean: -1.6deg; --open: 1; --lamp: 1; --lit: 1; overflow: clip; padding-block: 2.25rem; }
 .letter-sheet {
   position: relative; width: min(100% - 3rem, 77rem); margin-inline: auto; perspective: 1100px; perspective-origin: 50% 50%;
   transform: translateY(calc((1 - var(--open)) * 5rem)) rotate(var(--lean)) scale(calc(0.9 + var(--open) * 0.1));
 }
 .letter-panel { position: relative; isolation: isolate; background: var(--paper-low); }
-.letter-panel { overflow: hidden; padding: clamp(1.6rem, 4.5vw, 4rem) clamp(1.5rem, 6vw, 5.5rem); }
+.letter-panel { overflow: hidden; padding: clamp(1.35rem, 3.6vw, 3.25rem) clamp(1.5rem, 6vw, 5.5rem); }
 .letter-flap { position: relative; display: block; height: clamp(9rem, 17vw, 14rem); }
+.letter-flap.is-foot { height: clamp(7.5rem, 13vw, 10.5rem); }
 .letter-flap picture img { display: block; width: 100%; height: 100%; }
 .letter-flap.is-top { transform-origin: 50% 100%; transform: rotateX(calc((1 - var(--open)) * -84deg - 7deg)); }
 .letter-flap.is-foot { transform-origin: 50% 0; transform: rotateX(calc((1 - var(--open)) * 84deg + 7deg)); }

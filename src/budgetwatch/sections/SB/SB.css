@@ -3,7 +3,8 @@
 .bw-bridge {
   position: relative;
   height: 104vh;
-  margin-top: 0;
+  /* The land has faded there, so the next words may begin on it. */
+  margin-bottom: -11vh;
 }
 
 .bw-bridge-land {
@@ -57,6 +58,7 @@
 @media (min-width: 900px) {
   .bw-bridge {
     height: 118vh;
+    margin-bottom: -14vh;
   }
 
   .bw-bridge-before {
@@ -74,6 +76,7 @@
   .bw-bridge-layout > * {
     position: static;
     height: auto;
+    margin-bottom: 0;
     transform: none;
   }
 

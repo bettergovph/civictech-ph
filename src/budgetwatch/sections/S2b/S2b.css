@@ -2,8 +2,8 @@
 .bw-cases {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 2.25rem 3rem;
-  margin-top: 2.25rem;
+  gap: 1.75rem 3rem;
+  margin-top: 1.75rem;
 }
 
 .bw-cases > * {
@@ -43,7 +43,7 @@
 @media (min-width: 48rem) {
   .bw-cases {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 4rem;
+    margin-top: 3rem;
   }
 
   .bw-cases-bill {
@@ -65,7 +65,7 @@
 
 /* The photo does not belong to the chart. */
 .photo-place + .bw-s2b {
-  padding-top: 2.5rem;
+  padding-top: 1.75rem;
 }
 
 .bw-s2b .bw-finding-row {
@@ -73,7 +73,7 @@
 }
 
 .bw-s2b-group {
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
 }
 
 .bw-s2b-label {
@@ -89,7 +89,7 @@
 }
 
 .bw-s2b-program + .bw-s2b-program {
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
 }
 
 .bw-s2b-name {
@@ -105,7 +105,7 @@
 }
 
 .bw-s2b-rows {
-  margin-top: 16px;
+  margin-top: 12px;
   display: grid;
   gap: 6px;
 }
@@ -165,7 +165,7 @@
 
 @media (min-width: 900px) {
   .bw-s2b-group {
-    margin-top: 4.5rem;
+    margin-top: 3.25rem;
   }
 
   .bw-s2b-program {
@@ -175,7 +175,7 @@
   }
 
   .bw-s2b-program + .bw-s2b-program {
-    margin-top: 4rem;
+    margin-top: 3rem;
   }
 
   .bw-s2b-rows {

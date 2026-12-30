@@ -21,7 +21,7 @@ import { REGIONS } from '../src/budgetwatch/sections/S4/Regions';
 function layOut(kind: Exclude<Kind, 'lead-in'>, width: number, tall: number) {
   const wide = width >= 900;
   const middle = width / 2;
-  const [start, before, after] = kind === 'road' ? (wide ? [477, 470, 370] : [246, 300, 190]) : wide ? [361, 380, 350] : [209, 176, 190];
+  const [start, before, after] = kind === 'road' ? (wide ? [477, 400, 290] : [246, 244, 140]) : wide ? [361, 290, 270] : [209, 132, 140];
   const across = wide ? Math.min(width - 340, 860) : Math.min(width - 68, 448);
   const box = (x: number, y: number, w: number, h: number) => ({ x, y, width: w, height: h });
   const sides = box(middle - across / 2, start + before, across, tall);

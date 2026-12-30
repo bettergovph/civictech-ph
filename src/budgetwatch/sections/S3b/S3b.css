@@ -1,5 +1,5 @@
 .bw-s3b-lights {
-  padding-top: var(--bw-between);
+  padding-top: 1.75rem;
 }
 
 .bw-s3b-how {
@@ -7,7 +7,7 @@
 }
 
 .bw-lights {
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
 }
 
 .bw-lights-label {
@@ -206,7 +206,7 @@
   --bw-across: 0px;
   position: relative;
   margin-top: 0;
-  padding: 18px 0 20px 22px;
+  padding: 14px 0 14px 22px;
 }
 
 .bw-lights-result::before {

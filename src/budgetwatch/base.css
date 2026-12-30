@@ -189,7 +189,7 @@ html body {
 }
 
 .bw-text > * + * {
-  margin-top: 1em;
+  margin-top: 0.85em;
 }
 
 .bw-text ul {
@@ -208,7 +208,7 @@ html body {
 
 .bw-notes-below {
   max-width: 44rem;
-  margin-top: 1.75rem;
+  margin-top: 1.25rem;
 }
 
 .bw-notes-below > * + * {

@@ -20,7 +20,7 @@
 
 /* The words after a way, under its end. */
 .bw-way-after {
-  padding-top: 1.25rem;
+  padding-top: 1rem;
 }
 
 /* Status, button */
@@ -227,7 +227,7 @@
 .bw-stop-sides {
   position: relative;
   width: min(100% - 68px, 28rem);
-  margin: 300px auto 0;
+  margin: 244px auto 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   column-gap: 14px;
@@ -290,7 +290,7 @@
 }
 
 .bw-way-sources {
-  padding-top: 1.25rem;
+  padding-top: 0.75rem;
 }
 
 .bw-mark {
@@ -315,7 +315,7 @@
 
 .bw-stop-end {
   width: 280px;
-  margin: 190px auto 0;
+  margin: 140px auto 0;
 }
 
 .bw-stop-end .bw-object {
@@ -339,11 +339,11 @@
 }
 
 .bw-way-line .bw-stop-sides {
-  margin-top: 176px;
+  margin-top: 132px;
 }
 
 .bw-way-line .bw-stop-end {
-  margin-top: 190px;
+  margin-top: 140px;
 }
 
 /* When the loop with both answers stands in the middle of the window, the picture waits there for a
@@ -375,11 +375,15 @@
 @media (max-width: 767px) {
   .letter {
     --lean: -1.2deg;
-    padding-block: 1.5rem;
+    padding-block: 1rem;
   }
 
   .letter-flap {
-    height: 6rem;
+    height: 5.25rem;
+  }
+
+  .letter-flap.is-foot {
+    height: 4.25rem;
   }
 }
 
@@ -534,7 +538,7 @@ button.bw-bar:hover i {
 
   .bw-stop-sides {
     width: min(100% - 340px, 860px);
-    margin-top: 470px;
+    margin-top: 400px;
     column-gap: 56px;
   }
 
@@ -543,7 +547,7 @@ button.bw-bar:hover i {
     padding-left: 1.75rem;
   }
 
-  /* The whole loop, 340px more than its words, fits the window. */
+  /* The whole loop, 275px more than its words, fits the window. */
   .bw-stop-sides .bw-object {
     height: clamp(120px, 100vh - 720px, 280px);
     margin-bottom: 6px;
@@ -557,7 +561,7 @@ button.bw-bar:hover i {
 
   .bw-stop-end {
     width: 620px;
-    margin-top: 370px;
+    margin-top: 290px;
   }
 
   .bw-stop-end .bw-object {
@@ -575,11 +579,11 @@ button.bw-bar:hover i {
   }
 
   .bw-way-line .bw-stop-sides {
-    margin-top: 380px;
+    margin-top: 290px;
   }
 
   .bw-way-line .bw-stop-end {
-    margin-top: 350px;
+    margin-top: 270px;
   }
 }
 

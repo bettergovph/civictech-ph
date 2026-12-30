@@ -2,8 +2,7 @@
 .bw-tales {
   display: grid;
   align-content: center;
-  min-height: 48vh;
-  margin-top: 1.5rem;
+  margin-top: 2rem;
 }
 
 .bw-poster {
@@ -38,8 +37,7 @@
 
 @media (min-width: 900px) {
   .bw-tales {
-    min-height: 0;
-    padding-top: 14vh;
+    padding-top: 8vh;
   }
 
   .bw-tales .bw-wrap {
