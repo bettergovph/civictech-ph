@@ -60,6 +60,21 @@ test('postArticleToBuffer uploads cover image via tus and retries Instagram and 
       );
     }
 
+    if (body.query?.includes('GetChannels')) {
+      return new Response(
+        JSON.stringify({
+          data: {
+            channels: [
+              { id: 'ch_x', service: 'twitter' },
+              { id: 'ch_ig', service: 'instagram' },
+              { id: 'ch_fb', service: 'facebook' },
+            ],
+          },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
     const vars = body.variables?.input ?? {};
     const igType = vars.metadata?.instagram?.type;
     const fbType = vars.metadata?.facebook?.type;
@@ -124,11 +139,12 @@ test('postArticleToBuffer uploads cover image via tus and retries Instagram and 
     assert.deepEqual(result.errors, []);
     assert.equal(createRequests.length, 5); // ch_x + ch_ig (initial+retry) + ch_fb (initial+retry)
     assert.ok(createRequests.every((r) => r.hasAsset));
-    assert.ok(createRequests.every((r) => r.text.length <= 275));
+    const xReq = createRequests.find((r) => r.channelId === 'ch_x');
     const igRetry = createRequests.find((r) => r.channelId === 'ch_ig' && r.igType === 'post');
     const fbRetry = createRequests.find((r) => r.channelId === 'ch_fb' && r.fbType === 'post');
-    assert.ok(igRetry);
-    assert.ok(fbRetry);
+    assert.ok(xReq && xReq.text.length <= 275);
+    assert.ok(igRetry && igRetry.text.includes('A'.repeat(300)));
+    assert.ok(fbRetry && fbRetry.text.includes('A'.repeat(300)));
 
     // Also verify reading cover image directly from R2 UPLOADS without HTTP self-fetch.
     let r2KeyRead = '';

@@ -34,6 +34,15 @@ const ACCOUNT_ORG_QUERY = `
   }
 `;
 
+const CHANNELS_QUERY = `
+  query GetChannels($organizationId: OrganizationId!) {
+    channels(input: { organizationId: $organizationId }) {
+      id
+      service
+    }
+  }
+`;
+
 const CREATE_POST_MUTATION = `
   mutation CreatePost($input: CreatePostInput!) {
     createPost(input: $input) {
@@ -51,12 +60,33 @@ const CREATE_POST_MUTATION = `
   }
 `;
 
-function buildSocialText(input: BufferPublishInput, siteUrl: string): string {
+function buildSocialText(
+  input: BufferPublishInput,
+  siteUrl: string,
+  service?: string
+): string {
   const base = siteUrl.replace(/\/+$/, '');
   const articleUrl = `${base}/article/${encodeURIComponent(input.slug)}`;
   const title = input.title.trim();
   const deck = input.deck.trim();
   const full = deck ? `${title}\n\n${deck}\n\n${articleUrl}` : `${title}\n\n${articleUrl}`;
+
+  if (service && service !== 'twitter') {
+    const maxLen = 2000;
+    if (full.length <= maxLen) return full;
+    if (deck) {
+      const overhead = title.length + articleUrl.length + 5; // "\n\n" x2 + ellipsis
+      const maxDeck = maxLen - overhead;
+      if (maxDeck >= 40) {
+        return `${title}\n\n${deck.slice(0, maxDeck).trimEnd()}…\n\n${articleUrl}`;
+      }
+    }
+    const compact = `${title}\n\n${articleUrl}`;
+    if (compact.length <= maxLen) return compact;
+    const maxTitle = Math.max(40, maxLen - articleUrl.length - 5);
+    return `${title.slice(0, maxTitle).trimEnd()}…\n\n${articleUrl}`;
+  }
+
   if (full.length <= 275) return full;
   const compact = `${title}\n\n${articleUrl}`;
   if (compact.length <= 275) return compact;
@@ -105,6 +135,39 @@ async function fetchOrganizationId(apiKey: string): Promise<string | null> {
   } catch {
     return null;
   }
+}
+
+async function fetchChannelServices(
+  apiKey: string,
+  organizationId: string
+): Promise<Map<string, string>> {
+  const map = new Map<string, string>();
+  try {
+    const res = await fetch(BUFFER_GRAPHQL_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        query: CHANNELS_QUERY,
+        variables: { organizationId },
+      }),
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return map;
+    const data = (await res.json()) as {
+      data?: { channels?: Array<{ id?: string; service?: string }> };
+    };
+    for (const ch of data.data?.channels || []) {
+      if (ch.id && ch.service) {
+        map.set(ch.id.trim(), ch.service.trim().toLowerCase());
+      }
+    }
+  } catch {
+    // Non-fatal: falls back to short text if channel services cannot be queried.
+  }
+  return map;
 }
 
 function inferImageContentType(pathOrUrl: string): string {
@@ -303,15 +366,14 @@ export async function postArticleToBuffer(
   const postMode = (env.BUFFER_POST_MODE || '').trim();
   const isDraft = postMode === 'draft';
   const mode = postMode === 'shareNow' ? 'shareNow' : 'addToQueue';
-  const text = buildSocialText(article, siteUrl);
+
+  const orgId = await fetchOrganizationId(apiKey);
+  const channelServices = orgId ? await fetchChannelServices(apiKey, orgId) : new Map<string, string>();
 
   let assetId: string | null = null;
   const coverImageUrl = resolveCoverImageUrl(article, siteUrl);
-  if (coverImageUrl) {
-    const orgId = await fetchOrganizationId(apiKey);
-    if (orgId) {
-      assetId = await uploadImageToBuffer(env, apiKey, orgId, coverImageUrl, siteUrl);
-    }
+  if (coverImageUrl && orgId) {
+    assetId = await uploadImageToBuffer(env, apiKey, orgId, coverImageUrl, siteUrl);
   }
 
   let postedCount = 0;
@@ -320,6 +382,8 @@ export async function postArticleToBuffer(
   await Promise.all(
     channelIds.map(async (channelId) => {
       try {
+        const service = channelServices.get(channelId);
+        const text = buildSocialText(article, siteUrl, service);
         const baseInput: Record<string, unknown> = {
           text,
           channelId,
