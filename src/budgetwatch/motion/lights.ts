@@ -9,7 +9,7 @@ export const spacing = (width: number) => Math.max(4.1875, width / 160);
 
 /** Sizes of the road and its gates, in pixels. `across` is the width of the loose cloud on the road. */
 const ROAD = {
-  narrow: { middle: 76, road: 104, gate: [132, 56], across: 92, lines: { edge: 1.2, detail: 0.9 }, dots: 1.1 },
+  narrow: { middle: 68, road: 95, gate: [120, 51], across: 84, lines: { edge: 1.2, detail: 0.9 }, dots: 1.1 },
   wide: { middle: 190, road: 252, gate: [320, 132], across: 224, lines: { edge: 1.7, detail: 1.2 }, dots: 1.8 },
 } as const;
 /** These two widths count in rem, as in S3b.css: with large text a wide window gets the narrower layout. */

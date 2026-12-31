@@ -55,15 +55,20 @@ export function S2b({ copy }: SectionProps) {
           </li>
           <li>A referral letter does not guarantee approval, priority processing or a higher amount of assistance.</li>
         </Case>
-        <p className="bw-cases-bill">
+        <p>
           The 2027 bill says elected officials may not influence or take part in the <Fact id="F-144" /> of cash aid. The rule{' '}
-          <Key>does not mention referrals or guarantee letters</Key>, which promise a hospital payment. The bill also tells House and Senate
-          offices to <Fact id="F-588" /> for medical aid.
+          <Key>does not mention referrals</Key>. The bill also tells House and Senate offices to <Fact id="F-588" /> for medical aid.
         </p>
-        <p className="bw-note bw-cases-bill">
+        <p>
+          The Senate finance chair said politicians can <strong>only refer</strong> patients, not sign guarantee letters, which promise a
+          hospital payment. We found <Key>no ban on guarantee letters</Key> in the text of the bill.
+        </p>
+        <p className="bw-note bw-cases-sources">
           Sources: Department of Health, Administrative Order 2026-0031 (25 February 2026), section VI; DOH Cagayan Valley office
           (Region 2), MAIFIP page, read on 30 December 2026; the DSWD, as reported by the Daily Tribune on{' '}
-          13 November and 28 December 2026; the 2027 bill, Volume I-A, page 1069, and Volume I-B, page 744 (section 20); the letter, page 11.
+          13 November and 28 December 2026; the Senate finance chair, as reported by the Daily Tribune on 22 December 2026; the 2027 bill,
+          Volume I-A, page 1069, and Volume I-B, page 744 (section 20), with all four volumes searched for guarantee letters; the letter,
+          page 11.
         </p>
       </div>
 

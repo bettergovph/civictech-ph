@@ -79,15 +79,15 @@
 }
 
 /* Phone: the name over its poverty line, and the amount over its bar. */
-.bw-s4-table tr:not(.bw-s4-sum) {
+.bw-s4-table tr:not(.bw-s4-sum, .bw-s4-remark) {
   position: relative;
   display: grid;
   grid-template-columns: 42% 1fr;
   column-gap: 14px;
 }
 
-.bw-s4-table tbody tr:not(.bw-s4-sum) {
-  grid-template-rows: 25px 18px;
+.bw-s4-table tbody tr:not(.bw-s4-sum, .bw-s4-remark) {
+  grid-template-rows: 1.5625rem 1.125rem;
   align-items: center;
 }
 
@@ -203,6 +203,19 @@
   filter: brightness(1.15);
 }
 
+/* A remark on the rate of one region, under its number. */
+.bw-s4-remark {
+  display: block;
+  padding: 2px 0 8px;
+}
+
+.bw-s4-table .bw-s4-remark td {
+  display: block;
+  font: var(--bw-text-by);
+  color: var(--bw-ink-quiet);
+  text-wrap: balance;
+}
+
 .bw-s4-sum {
   display: block;
   padding: 6px 0 10px;
@@ -229,7 +242,30 @@
   margin-top: 1rem;
 }
 
-@media (min-width: 700px) {
+/* A phone with very large text: the name, then the rate and the amount, then the bar. This width counts in rem. */
+@media (max-width: 19rem) {
+  .bw-s4-table tbody tr:not(.bw-s4-sum, .bw-s4-remark) {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto;
+    padding-bottom: 14px;
+  }
+
+  .bw-s4-table tbody td:nth-child(3) > data {
+    grid-row: 2;
+  }
+
+  .bw-s4-table .bw-track {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .bw-s4-table .bw-measure {
+    display: none;
+  }
+}
+
+/* This width counts in rem, so that large text gets the narrower layout. */
+@media (min-width: 43.75rem) {
   .bw-s4-chart {
     padding-top: 2.5rem;
   }
@@ -242,13 +278,13 @@
     gap: 0 40px;
   }
 
-  .bw-s4-table tr:not(.bw-s4-sum) {
-    grid-template-columns: minmax(220px, 2fr) minmax(230px, 3fr) 5fr 72px;
+  .bw-s4-table tr:not(.bw-s4-sum, .bw-s4-remark) {
+    grid-template-columns: minmax(220px, 2fr) minmax(230px, 3fr) 5fr 4.5rem;
     column-gap: 28px;
   }
 
-  .bw-s4-table tbody tr:not(.bw-s4-sum) {
-    grid-template-rows: 40px;
+  .bw-s4-table tbody tr:not(.bw-s4-sum, .bw-s4-remark) {
+    grid-template-rows: minmax(40px, auto);
   }
 
   .bw-s4-table thead th:first-child {
@@ -277,6 +313,19 @@
     --bw-bar-inset: 6px;
     grid-column: 3;
     grid-row: 1;
+  }
+
+  /* The same columns as the rows, so the remark stands under the rate. */
+  .bw-s4-remark {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) minmax(230px, 3fr) 5fr 4.5rem;
+    column-gap: 28px;
+    padding: 0 0 8px;
+  }
+
+  .bw-s4-remark td {
+    grid-column: 2 / 4;
+    margin-top: -4px;
   }
 
   .bw-s4-sum {

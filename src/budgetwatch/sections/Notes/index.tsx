@@ -50,8 +50,7 @@ export function Notes({ copy }: Pick<SectionProps, 'copy'>) {
             guarantee letters are no longer allowed for hospital bills (DZRH, 8 January 2026), but the department’s order of February 2026 does
             not say so. The Senate’s public assistance office describes a guarantee letter on its website as a promise of payment for care in
             public hospitals (assist.senate.gov.ph, undated, read on 30 December 2026). <strong>The Supreme Court has not ruled</strong> on
-            guarantee letters, as the letter says. We found no ban on guarantee letters in the text of the 2027 bill (Volumes I-A, I-B, I-C and
-            II).
+            guarantee letters, as the letter says.
           </p>
         </Note>
 
