@@ -1,0 +1,245 @@
+/*
+ * The homepage's way to /budgetwatch, in that page's look: a violet night with film grain and thin wireframe lines.
+ * The colours are those of src/budgetwatch/tokens.css. Only this banner uses them here.
+ */
+.budget-banner {
+  --night: #05030f;
+  --violet: #1d1147;
+  --glow: #46289a;
+  --ink: #eaf6f8;
+  --quiet: #c3c4e6;
+  --icy: #ddf1f4;
+  --line: #5d5a96;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  min-height: 6.5rem;
+  margin-bottom: 24px;
+  padding: 0.875rem 1.75rem;
+  background: var(--night);
+  color: var(--ink);
+  text-decoration: none;
+  /* Out of sight, the browser skips the banner and rests its movement. The size keeps its room. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 6.5rem;
+}
+
+/* The night's glow, at the far side from the words. It is larger than the banner, so its drift shows no edge. */
+.budget-banner::before {
+  content: '';
+  position: absolute;
+  z-index: -2;
+  inset: -40% -10%;
+  background:
+    radial-gradient(34% 62% at 88% 78%, var(--glow), transparent),
+    radial-gradient(30% 50% at 60% 18%, #2b1868, transparent),
+    radial-gradient(50% 90% at 70% 40%, var(--violet), transparent),
+    radial-gradient(22% 60% at 4% 96%, var(--violet), transparent);
+  animation: budget-banner-glow 22s ease-in-out infinite alternate;
+}
+
+/* Film grain over the glow and the lines, under the words. */
+.budget-banner::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: url('../budgetwatch/art/type-grain.png') 0 0 / 128px;
+  opacity: 0.7;
+}
+
+.budget-banner-lines {
+  position: absolute;
+  z-index: -2;
+  inset: 0 -1.5rem 0 auto;
+  width: max(52%, 28rem);
+  height: 100%;
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+  -webkit-mask-image: linear-gradient(90deg, transparent 6%, #000 32%);
+  mask-image: linear-gradient(90deg, transparent 6%, #000 32%);
+  animation: budget-banner-land 30s ease-in-out infinite alternate;
+  transition: stroke 0.3s;
+}
+
+/* Lines keep their weight at every size. */
+.budget-banner-lines path {
+  vector-effect: non-scaling-stroke;
+}
+
+.budget-banner-land {
+  opacity: 0.6;
+}
+
+.budget-banner-road {
+  stroke: #a9b6ec;
+  stroke-width: 1.1;
+}
+
+.budget-banner-way {
+  stroke: var(--icy);
+  stroke-width: 2;
+  stroke-dasharray: 9 8;
+}
+
+.budget-banner-words {
+  display: grid;
+  gap: 0.2rem;
+  max-width: 46rem;
+}
+
+.budget-banner-label {
+  color: var(--quiet);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.budget-banner-title {
+  font-size: clamp(1.25rem, 1.9vw, 1.625rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Lit, grainy letters, as on the page. The darkest tone still has ten times the night's light. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .budget-banner-title {
+    background: url('../budgetwatch/art/type-grain.png') 0 0 / 128px, linear-gradient(176deg, #f4feff 20%, #b4baf0);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.budget-banner-support {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+/* The page's own button: a flat, lit face with a thin wireframe a few pixels behind it. */
+.budget-banner-more {
+  position: relative;
+  padding: 0.7rem 1.1rem;
+  background: linear-gradient(176deg, #f4feff, #b4baf0);
+  color: var(--night);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.budget-banner-more::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--icy);
+  transform: translate(4px, 4px);
+  transition: transform 0.25s;
+}
+
+.budget-banner-more span {
+  display: inline-block;
+  transition: transform 0.25s;
+}
+
+.budget-banner:is(:hover, :focus-visible) {
+  color: #fff;
+}
+
+.budget-banner:is(:hover, :focus-visible) .budget-banner-lines {
+  stroke: #7f7cc0;
+}
+
+.budget-banner:is(:hover, :focus-visible) .budget-banner-title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+}
+
+.budget-banner:is(:hover, :focus-visible) .budget-banner-more::after {
+  transform: none;
+}
+
+.budget-banner:is(:hover, :focus-visible) .budget-banner-more span {
+  transform: translateX(4px);
+}
+
+.budget-banner:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 3px;
+}
+
+@keyframes budget-banner-glow {
+  to { transform: translate3d(-7%, 5%, 0); }
+}
+
+@keyframes budget-banner-land {
+  to { transform: translate3d(-1.5rem, 0, 0); }
+}
+
+/* On a phone the words, then the way in, and the road in the free corner beside it. This width counts in rem, so that
+   large text gets the same layout on any screen. */
+@media (max-width: 59.99rem) {
+  .budget-banner {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 8rem;
+    margin-bottom: 20px;
+    padding: 0.875rem 1rem;
+    contain-intrinsic-size: auto 8rem;
+  }
+
+  .budget-banner-support {
+    display: none;
+  }
+
+  .budget-banner-lines {
+    inset: auto -1.5rem 0 auto;
+    width: calc(100% - 11rem);
+    height: 3.75rem;
+  }
+
+  .budget-banner-way {
+    stroke-width: 1.5;
+    stroke-dasharray: 5 4;
+  }
+
+  .budget-banner-more {
+    justify-self: start;
+    padding: 0.45rem 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .budget-banner::before,
+  .budget-banner-lines {
+    animation: none;
+  }
+
+  .budget-banner *,
+  .budget-banner *::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .budget-banner {
+    border: 1px solid;
+  }
+
+  .budget-banner-title {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
