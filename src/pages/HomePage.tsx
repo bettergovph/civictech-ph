@@ -1,5 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react';
 import { BRAND } from '../brand';
+import { BudgetWatchBanner } from '../components/BudgetWatchBanner';
 import { Footer } from '../components/Footer';
 import { NewsletterBand } from '../components/NewsletterBand';
 import { SiteHeader } from '../components/SiteHeader';
@@ -274,6 +275,8 @@ export function HomePage({
             )}
           </p>
         </section>
+
+        <BudgetWatchBanner />
 
         {/* Lead + rail */}
         <section
